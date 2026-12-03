@@ -7,4 +7,5 @@ export default [
   { name: 'Placement', title: 'Placement' },
   { name: 'Delay', title: 'Delay' },
   { name: 'HideArrow', title: 'Hide arrow' },
+  { name: 'Group', title: 'Group' },
 ]

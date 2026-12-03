@@ -14,10 +14,12 @@ import {
   useFocus,
   useRole,
   useDismiss,
+  useDelayGroup,
   safePolygon,
   OffsetOptions,
   ShiftOptions,
 } from '@floating-ui/react'
+import { TooltipGroupContext } from './TooltipGroup'
 
 interface TooltipProps {
   /**
@@ -142,9 +144,17 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
     whileElementsMounted: autoUpdate,
   })
 
+  const inGroup = React.useContext(TooltipGroupContext)
+  // A tooltip forced open with `open` stays out of the group so it doesn't
+  // close its siblings
+  const { delay: groupDelay } = useDelayGroup({
+    ...context,
+    open: open && !_open,
+  })
+
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useHover(context, {
-      delay,
+      delay: inGroup ? groupDelay : delay,
       handleClose: interactive ? safePolygon() : undefined,
       enabled: !disabled && !_open,
     }),

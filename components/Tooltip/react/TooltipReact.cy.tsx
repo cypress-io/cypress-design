@@ -3,8 +3,14 @@
 import * as React from 'react'
 import { mount } from 'cypress/react'
 import type { Placement } from '@floating-ui/react'
-import assertions, { waitForTooltipsToPosition } from '../assertions'
+import assertions, {
+  GROUP_ITEMS,
+  groupAssertions,
+  waitForTooltipsToPosition,
+  type GroupStoryOptions,
+} from '../assertions'
 import Tooltip, { type TooltipDelay } from './Tooltip'
+import TooltipGroup from './TooltipGroup'
 
 const TooltipStoryMulti = ({
   color = 'light',
@@ -102,6 +108,26 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
   }
 
   assertions(mountStory, 'react')
+
+  groupAssertions((options: GroupStoryOptions = {}) => {
+    mount(
+      <div className="m-4 flex flex-col gap-20">
+        <TooltipGroup {...options}>
+          {GROUP_ITEMS.map((item) => (
+            <Tooltip
+              key={item}
+              className="w-[150px] bg-indigo-200 p-4"
+              placement="right"
+              tabIndex={0}
+              popper={`Tip ${item}`}
+            >
+              Trigger {item}
+            </Tooltip>
+          ))}
+        </TooltipGroup>
+      </div>,
+    )
+  })
 
   it('open', () => {
     mount(

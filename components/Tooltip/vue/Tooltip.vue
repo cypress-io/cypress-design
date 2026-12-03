@@ -14,8 +14,10 @@ import {
   onBeforeMount,
   onMounted,
   onBeforeUnmount,
+  inject,
 } from 'vue'
 import type { TooltipDelay } from './types'
+import { TooltipGroupKey } from './group'
 
 const props = withDefaults(
   defineProps<{
@@ -215,27 +217,66 @@ async function placeTooltip() {
 let openTimer: ReturnType<typeof setTimeout> | undefined
 let closeTimer: ReturnType<typeof setTimeout> | undefined
 
+const group = inject(TooltipGroupKey, null)
+const groupId = Symbol('Tooltip')
+let groupTimer: ReturnType<typeof setTimeout> | undefined
+
 function getDelay(type: 'open' | 'close') {
-  return typeof props.delay === 'number'
-    ? props.delay
-    : props.delay?.[type] ?? 0
+  if (group && type === 'open' && group.currentId.value) return 0
+  const delay = group ? group.delay.value : props.delay
+  return typeof delay === 'number' ? delay : delay?.[type] ?? 0
+}
+
+function joinGroup() {
+  if (!group) return
+  clearTimeout(groupTimer)
+  group.currentId.value = groupId
+}
+
+function leaveGroup() {
+  if (!group || group.currentId.value !== groupId) return
+  const unset = () => {
+    if (group.currentId.value === groupId) group.currentId.value = null
+  }
+  clearTimeout(groupTimer)
+  if (group.timeoutMs.value > 0) {
+    groupTimer = setTimeout(unset, group.timeoutMs.value)
+  } else {
+    unset()
+  }
+}
+
+if (group) {
+  watch(group.currentId, (id) => {
+    if (id && id !== groupId && !props.open) {
+      tooltipHovered.value = false
+      closeNow()
+    }
+  })
 }
 
 function clearTimers() {
   clearTimeout(openTimer)
   clearTimeout(closeTimer)
+  clearTimeout(groupTimer)
   openTimer = undefined
   closeTimer = undefined
 }
 
 function openNow() {
   clearTimers()
+  joinGroup()
   placeTooltip()
 }
 
 function closeNow() {
-  clearTimers()
+  clearTimeout(openTimer)
+  clearTimeout(closeTimer)
+  openTimer = undefined
+  closeTimer = undefined
+  const wasShown = show.value
   show.value = false
+  if (wasShown) leaveGroup()
 }
 
 function scheduleOpen() {
@@ -309,7 +350,10 @@ function onTooltipMouseleave() {
   if (props.interactive) scheduleClose()
 }
 
-onBeforeUnmount(clearTimers)
+onBeforeUnmount(() => {
+  clearTimers()
+  if (group?.currentId.value === groupId) group.currentId.value = null
+})
 
 onMounted(() => {
   watch(

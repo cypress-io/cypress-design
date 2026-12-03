@@ -29,6 +29,27 @@ Install and import: [React](https://design.cypress.io/agents/components/Tooltip/
 
 In React, Floating UI's handlers are spread after yours, so `onFocus`, `onBlur`, `onMouseMove`, `onMouseLeave`, `onPointerDown`, `onPointerEnter`, `onKeyDown` and `aria-describedby` passed to the Tooltip are overridden. Put those on the trigger element instead. In Vue, listeners passed to the Tooltip merge with its own.
 
+## TooltipGroup
+
+Wrap tooltips in `TooltipGroup` so they share an open state: only one is open at a time, and once one is open, moving to another opens it straight away instead of waiting for the open delay. Use it for rows of icon buttons or toolbars where people scan from one tooltip to the next.
+
+| Prop        | Type                                          | Default | Description                                                                           |
+| ----------- | --------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `delay`     | `number \| { open?: number; close?: number }` | `0`     | Hover delay for every tooltip in the group. Replaces each tooltip's own `delay`       |
+| `timeoutMs` | `number`                                      | `0`     | How long after the last tooltip closes the group keeps skipping the open delay, in ms |
+
+`TooltipGroup` renders no element of its own. A tooltip forced open with `open` stays out of the group and doesn't close its siblings. In React the group reads `delay` and `timeoutMs` once, when it mounts.
+
+```tsx
+import Tooltip, { TooltipGroup } from '@cypress-design/react-tooltip'
+;<TooltipGroup delay={{ open: 500, close: 100 }}>
+  <Tooltip popper="Edit">…</Tooltip>
+  <Tooltip popper="Delete">…</Tooltip>
+</TooltipGroup>
+```
+
+Vue exports `TooltipGroup` from `@cypress-design/vue-tooltip` with the same props.
+
 ## Events
 
 _None_ — the tooltip manages its own show/hide via hover and focus (or the `open` prop).

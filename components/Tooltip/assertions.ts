@@ -171,3 +171,78 @@ export default function assertions(
     cy.percySnapshot(`tooltip-hide-arrow-${fw}`)
   })
 }
+
+export interface GroupStoryOptions {
+  delay?: number | { open?: number; close?: number }
+  timeoutMs?: number
+}
+
+export const GROUP_ITEMS = ['One', 'Two', 'Three'] as const
+
+export function groupAssertions(
+  mountGroup: (options?: GroupStoryOptions) => void,
+): void {
+  describe('TooltipGroup', () => {
+    it('keeps only one tooltip open at a time', () => {
+      mountGroup()
+      cy.contains('Trigger One').realHover()
+      shouldShowTooltip('Tip One')
+      cy.contains('Trigger Two').realHover()
+      shouldShowTooltip('Tip Two')
+      shouldShowTooltip('Tip One', false)
+    })
+
+    it('closes the open tooltip when another one gets keyboard focus', () => {
+      mountGroup()
+      cy.contains('[tabindex="0"]', 'Trigger One').focus()
+      shouldShowTooltip('Tip One')
+      cy.contains('[tabindex="0"]', 'Trigger Two').focus()
+      shouldShowTooltip('Tip Two')
+      shouldShowTooltip('Tip One', false)
+    })
+
+    it('skips the open delay while a tooltip in the group is open', () => {
+      cy.clock()
+      mountGroup({ delay: { open: 500, close: 200 } })
+      cy.contains('Trigger One').realHover()
+      cy.tick(400)
+      shouldShowTooltip('Tip One', false)
+      cy.tick(100)
+      shouldShowTooltip('Tip One')
+      cy.contains('Trigger Two').realHover()
+      cy.tick(1)
+      shouldShowTooltip('Tip Two')
+      shouldShowTooltip('Tip One', false)
+    })
+
+    it('waits for the open delay again once the group has closed', () => {
+      cy.clock()
+      mountGroup({ delay: { open: 500, close: 200 } })
+      cy.contains('Trigger One').realHover()
+      cy.tick(500)
+      shouldShowTooltip('Tip One')
+      moveMouseAway()
+      cy.tick(200)
+      shouldShowTooltip('Tip One', false)
+      cy.contains('Trigger Two').realHover()
+      cy.tick(400)
+      shouldShowTooltip('Tip Two', false)
+      cy.tick(100)
+      shouldShowTooltip('Tip Two')
+    })
+
+    it('keeps opening at once for timeoutMs after the last tooltip closes', () => {
+      cy.clock()
+      mountGroup({ delay: { open: 500 }, timeoutMs: 1000 })
+      cy.contains('Trigger One').realHover()
+      cy.tick(500)
+      shouldShowTooltip('Tip One')
+      moveMouseAway()
+      shouldShowTooltip('Tip One', false)
+      cy.tick(500)
+      cy.contains('Trigger Two').realHover()
+      cy.tick(1)
+      shouldShowTooltip('Tip Two')
+    })
+  })
+}
