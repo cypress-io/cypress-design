@@ -52,4 +52,21 @@ describe('Accordion', () => {
 
     cy.get('summary').find('svg').should('have.length', 2)
   })
+
+  it('adds a className from summaryAttributes to the summary classes', () => {
+    mount(
+      <Accordion
+        title="hi"
+        headingClassName="bg-gray-50"
+        summaryAttributes={{ className: 'extra-class' }}
+      >
+        Content
+      </Accordion>,
+    )
+
+    cy.get('summary')
+      .should('have.class', 'extra-class')
+      .and('have.class', 'bg-gray-50')
+      .and('have.class', 'card')
+  })
 })

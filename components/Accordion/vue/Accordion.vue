@@ -1,6 +1,7 @@
 <template>
   <details ref="$details" :open="initialOpen">
     <summary
+      v-bind="summaryAttributes"
       ref="$summary"
       :class="[CssClasses.summary, headingClassName ?? CssClasses.summaryColor]"
     >
@@ -52,7 +53,15 @@
 </template>
 
 <script lang="ts" setup>
-import { Component, onMounted, ref, toRaw, useSlots, watch } from 'vue'
+import {
+  Component,
+  type HTMLAttributes,
+  onMounted,
+  ref,
+  toRaw,
+  useSlots,
+  watch,
+} from 'vue'
 import { CssClasses } from '@cypress-design/constants-accordion'
 import { DetailsAnimation } from '@cypress-design/details-animation'
 import { IconChevronDownSmall } from '@cypress-design/vue-icon'
@@ -106,6 +115,13 @@ const props = defineProps<{
    * @param open - The new open state of the accordion.
    */
   onToggle?: (open: boolean) => void
+  /**
+   * Attributes added to the `<summary>` element, such as `data-cy` or `aria-*`.
+   * A `class` here is added to the summary's own classes.
+   */
+  summaryAttributes?: HTMLAttributes & {
+    [key: `data-${string}`]: string | number | boolean | undefined
+  }
 }>()
 
 const $content = ref(null)
