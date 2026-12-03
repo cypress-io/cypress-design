@@ -68,6 +68,94 @@ describe('Modal', () => {
     cy.get('@onClose').should('have.been.calledOnce')
   })
 
+  it('names the dialog after a rich title', () => {
+    mount(
+      <Modal
+        show
+        title={
+          <span>
+            Delete <strong>main</strong>
+          </span>
+        }
+      >
+        <p>Contents</p>
+      </Modal>,
+    )
+    cy.findByRole('dialog', { name: 'Delete main' }).within(() => {
+      cy.get('strong').should('have.text', 'main')
+    })
+  })
+
+  it('gives each open modal its own title id', () => {
+    mount(
+      <>
+        <Modal show title="First">
+          <p>One</p>
+        </Modal>
+        <Modal show title="Second">
+          <p>Two</p>
+        </Modal>
+      </>,
+    )
+    cy.findByRole('dialog', { name: 'First' }).should('exist')
+    cy.findByRole('dialog', { name: 'Second' }).should('exist')
+  })
+
+  it('leaves focus where onClose moved it', () => {
+    const FocusElsewhere = () => {
+      const [visible, setVisible] = React.useState(false)
+      const otherRef = React.useRef<HTMLButtonElement>(null)
+      return (
+        <>
+          <button onClick={() => setVisible(true)}>Open Modal</button>
+          <button ref={otherRef}>Other</button>
+          <Modal
+            show={visible}
+            title="Modal"
+            onClose={() => {
+              setVisible(false)
+              setTimeout(() => otherRef.current?.focus())
+            }}
+          >
+            <p>Contents</p>
+          </Modal>
+        </>
+      )
+    }
+    mount(<FocusElsewhere />)
+    cy.findByRole('button', { name: 'Open Modal' }).click()
+    cy.findByRole('button', { name: 'Close' }).click()
+    cy.findByRole('dialog').should('not.exist')
+    cy.findByRole('button', { name: 'Other' }).should('have.focus')
+  })
+
+  it('returns focus to the trigger when unmounted while open', () => {
+    const Unmounting = () => {
+      const [mounted, setMounted] = React.useState(false)
+      return (
+        <>
+          <button onClick={() => setMounted(true)}>Open Modal</button>
+          {mounted ? (
+            <Modal show title="Modal">
+              <button onClick={() => setMounted(false)}>Done</button>
+            </Modal>
+          ) : null}
+        </>
+      )
+    }
+    mount(
+      <React.StrictMode>
+        <Unmounting />
+      </React.StrictMode>,
+    )
+    cy.findByRole('button', { name: 'Open Modal' }).click()
+    cy.findByRole('dialog').should('be.visible')
+    cy.findByRole('button', { name: 'Close' }).should('have.focus')
+    cy.findByRole('button', { name: 'Done' }).click()
+    cy.findByRole('dialog').should('not.exist')
+    cy.findByRole('button', { name: 'Open Modal' }).should('have.focus')
+  })
+
   it('stays open and scroll-locked on repeated Escape when the parent keeps it open', () => {
     const onClose = cy.stub().as('onClose')
     mount(

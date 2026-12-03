@@ -17,13 +17,18 @@ import {
   ClassModalStandardDimensions,
   ClassTitle,
   ClassTitleBox,
+  createFocusReturn,
   disableBodyScroll,
   freeBodyScroll,
   type ModalSize,
 } from '@cypress-design/constants-modal'
 
 interface ModalProps {
-  title?: string
+  /**
+   * Content of the header bar. Also names the dialog for assistive technology
+   * through `aria-labelledby`.
+   */
+  title?: React.ReactNode
   helpLink?: string
   helpLinkLabel?: string
   children?: React.ReactNode
@@ -73,6 +78,9 @@ const Modal: React.FC<ModalProps> = ({
   closeIcon,
 }) => {
   const dialogRef = React.useRef<HTMLDialogElement>(null)
+  const [focusReturn] = React.useState(createFocusReturn)
+  const titleId = React.useId()
+  const hasTitle = title != null && title !== false && title !== ''
   const showRef = React.useRef(show)
   showRef.current = show
   // Set while handling `cancel`, so the native `close` that may follow the
@@ -84,19 +92,22 @@ const Modal: React.FC<ModalProps> = ({
 
   React.useEffect(() => {
     if (show) {
+      focusReturn.capture(dialogRef.current)
       disableBodyScroll()
       dialogRef.current?.showModal()
     } else {
       dialogRef.current?.close()
       freeBodyScroll()
+      focusReturn.restore()
     }
-  }, [show, onClose])
+  }, [show, onClose, focusReturn])
 
   React.useEffect(
     () => () => {
       freeBodyScroll()
+      focusReturn.restore()
     },
-    [],
+    [focusReturn],
   )
 
   const handleBackdropClick = React.useCallback<
@@ -159,6 +170,7 @@ const Modal: React.FC<ModalProps> = ({
     createPortal(
       <dialog
         ref={dialogRef}
+        aria-labelledby={hasTitle ? titleId : undefined}
         className={twMerge(
           show ? ClassModal : null,
           fullscreen
@@ -175,7 +187,7 @@ const Modal: React.FC<ModalProps> = ({
       >
         <div className={twMerge(ClassTitleBox, titleBoxClassName)}>
           <div id="cy_modal_label" className={ClassTitle}>
-            {title}
+            <div id={titleId}>{title}</div>
           </div>
           {helpLink ? <div className={ClassHelpLinkDash} /> : null}
           {helpLink ? (

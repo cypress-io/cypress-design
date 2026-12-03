@@ -226,6 +226,48 @@ export default function assertions(
     })
   })
 
+  describe('labelling', () => {
+    it('names the dialog after its title', () => {
+      mountStory({ title: 'Send feedback' })
+      openModal()
+      cy.findByRole('dialog', { name: 'Send feedback' }).should('be.visible')
+    })
+
+    it('has no aria-labelledby without a title', () => {
+      mountStory()
+      openModal()
+      cy.findByRole('dialog').should('not.have.attr', 'aria-labelledby')
+    })
+  })
+
+  describe('focus return', () => {
+    it('returns focus to the trigger after the close button', () => {
+      mountStory({ title: 'Modal' })
+      openModal()
+      cy.findByRole('button', { name: 'Close' }).click()
+      cy.findByRole('dialog').should('not.exist')
+      cy.findByRole('button', { name: 'Open Modal' }).should('have.focus')
+    })
+
+    it('returns focus to the trigger after Escape', () => {
+      mountStory({ title: 'Modal' })
+      cy.findByRole('button', { name: 'Open Modal' }).focus()
+      cy.realPress('Enter')
+      cy.findByRole('button', { name: 'Close' }).should('have.focus')
+      cy.realPress('Escape')
+      cy.findByRole('dialog').should('not.exist')
+      cy.findByRole('button', { name: 'Open Modal' }).should('have.focus')
+    })
+
+    it('returns focus to the trigger after a backdrop click', () => {
+      mountStory({ title: 'Modal' })
+      openModal()
+      cy.get('body').realClick({ x: 4, y: 4 })
+      cy.findByRole('dialog').should('not.exist')
+      cy.findByRole('button', { name: 'Open Modal' }).should('have.focus')
+    })
+  })
+
   describe('close button focus', () => {
     it('shows a focus ring when reached from the keyboard', () => {
       mountStory({ title: 'Modal' })

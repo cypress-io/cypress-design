@@ -1,5 +1,17 @@
+<script lang="ts">
+let modalCount = 0
+</script>
+
 <script lang="ts" setup>
-import { normalizeClass, onMounted, onUnmounted, ref, watch } from 'vue'
+import {
+  computed,
+  normalizeClass,
+  onMounted,
+  onUnmounted,
+  ref,
+  useSlots,
+  watch,
+} from 'vue'
 import { twMerge } from 'tailwind-merge'
 import {
   ClassModal,
@@ -13,6 +25,7 @@ import {
   ClassCloseButton,
   ClassContent,
   ClassFooter,
+  createFocusReturn,
   disableBodyScroll,
   freeBodyScroll,
   type ModalSize,
@@ -66,6 +79,7 @@ const props = withDefaults(
 
 defineSlots<{
   default?: () => unknown
+  title?: () => unknown
   closeIcon?: () => unknown
   footer?: () => unknown
 }>()
@@ -85,6 +99,10 @@ function dialogClass(attrClass: unknown) {
 }
 
 const $dialog = ref<HTMLDialogElement>()
+const focusReturn = createFocusReturn()
+const titleId = `cy-modal-title-${++modalCount}`
+const slots = useSlots()
+const hasTitle = computed(() => !!props.title || !!slots.title)
 
 watch(
   () => props.show,
@@ -103,6 +121,7 @@ onMounted(() => {
   // Mounted with `show` already true: the watcher below only reacts to
   // changes, so open it as a real modal (backdrop, top layer, scroll lock).
   if (internalShow.value) {
+    focusReturn.capture($dialog.value)
     disableBodyScroll()
     $dialog.value?.showModal()
   }
@@ -110,11 +129,13 @@ onMounted(() => {
 
 watch(internalShow, (val) => {
   if (val) {
+    focusReturn.capture($dialog.value)
     disableBodyScroll()
     $dialog.value?.showModal()
   } else {
     $dialog.value?.close()
     freeBodyScroll()
+    focusReturn.restore()
   }
 
   emit('update:show', val)
@@ -125,6 +146,7 @@ watch(internalShow, (val) => {
 
 onUnmounted(() => {
   freeBodyScroll()
+  focusReturn.restore()
 })
 
 function handleBackdropClick(event: MouseEvent) {
@@ -177,6 +199,7 @@ function handleNativeClose() {
 <template>
   <dialog
     ref="$dialog"
+    :aria-labelledby="hasTitle ? titleId : undefined"
     v-bind="{ ...$attrs, class: undefined }"
     :class="dialogClass($attrs.class)"
     @click="handleBackdropClick"
@@ -186,7 +209,9 @@ function handleNativeClose() {
   >
     <div :class="twMerge(ClassTitleBox, titleBoxClassName)">
       <div id="cy_modal_label" :class="ClassTitle">
-        {{ title }}
+        <div :id="titleId">
+          <slot name="title">{{ title }}</slot>
+        </div>
       </div>
       <div v-if="helpLink" :class="ClassHelpLinkDash" />
       <a

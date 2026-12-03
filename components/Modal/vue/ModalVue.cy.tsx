@@ -136,6 +136,38 @@ describe('<Modal/>', () => {
     cy.findByRole('dialog').should('not.exist')
   })
 
+  it('names the dialog after the title slot', () => {
+    mount(() => (
+      <Modal show>
+        {{
+          title: () => (
+            <span>
+              Delete <strong>main</strong>
+            </span>
+          ),
+          default: () => <p>Contents</p>,
+        }}
+      </Modal>
+    ))
+    cy.findByRole('dialog', { name: 'Delete main' }).within(() => {
+      cy.get('strong').should('have.text', 'main')
+    })
+  })
+
+  it('gives each modal its own title id', () => {
+    mount(() => (
+      <div>
+        <Modal title="Closed">
+          <p>Hidden</p>
+        </Modal>
+        <Modal show title="Open">
+          <p>Shown</p>
+        </Modal>
+      </div>
+    ))
+    cy.findByRole('dialog', { name: 'Open' }).should('be.visible')
+  })
+
   it('opens as a real modal when mounted with show already true', () => {
     mount(() => (
       <Modal show title="Open on mount">
