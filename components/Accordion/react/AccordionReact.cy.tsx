@@ -69,4 +69,24 @@ describe('Accordion', () => {
       .and('have.class', 'bg-gray-50')
       .and('have.class', 'card')
   })
+
+  // Checked by the type-check, not at runtime: these values would crash or
+  // silently do nothing on the summary.
+  it('keeps content and click props out of summaryAttributes', () => {
+    type SummaryAttributes = React.ComponentProps<
+      typeof Accordion
+    >['summaryAttributes']
+    // @ts-expect-error header clicks go through onClickSummary
+    const withClick: SummaryAttributes = { onClick: () => {} }
+    const withHtml: SummaryAttributes = {
+      // @ts-expect-error the summary always renders its own content
+      dangerouslySetInnerHTML: { __html: 'x' },
+    }
+    const valid: SummaryAttributes = {
+      'data-cy': 'collapsible-header',
+      'aria-label': 'Toggle details',
+      className: 'extra-class',
+    }
+    expect([withClick, withHtml, valid]).to.have.length(3)
+  })
 })

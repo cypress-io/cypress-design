@@ -118,8 +118,9 @@ const props = defineProps<{
   /**
    * Attributes added to the `<summary>` element, such as `data-cy` or `aria-*`.
    * A `class` here is added to the summary's own classes.
+   * Use `onClickSummary` to handle header clicks.
    */
-  summaryAttributes?: HTMLAttributes & {
+  summaryAttributes?: Omit<HTMLAttributes, 'innerHTML' | 'onClick'> & {
     [key: `data-${string}`]: string | number | boolean | undefined
   }
 }>()

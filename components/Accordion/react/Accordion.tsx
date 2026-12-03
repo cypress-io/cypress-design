@@ -57,8 +57,12 @@ interface AccordionProps {
   /**
    * Attributes added to the `<summary>` element, such as `data-cy` or `aria-*`.
    * A `className` here is added to the summary's own classes.
+   * Use `onClickSummary` to handle header clicks.
    */
-  summaryAttributes?: React.HTMLAttributes<HTMLElement> & {
+  summaryAttributes?: Omit<
+    React.HTMLAttributes<HTMLElement>,
+    'children' | 'dangerouslySetInnerHTML' | 'onClick'
+  > & {
     [key: `data-${string}`]: string | number | boolean | undefined
   }
 }
