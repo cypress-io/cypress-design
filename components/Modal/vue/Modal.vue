@@ -199,7 +199,7 @@ function handleNativeClose() {
 <template>
   <dialog
     ref="$dialog"
-    :aria-labelledby="hasTitle ? titleId : undefined"
+    :aria-labelledby="hasTitle && !$attrs['aria-label'] ? titleId : undefined"
     v-bind="{ ...$attrs, class: undefined }"
     :class="dialogClass($attrs.class)"
     @click="handleBackdropClick"

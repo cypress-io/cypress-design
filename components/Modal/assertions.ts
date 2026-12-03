@@ -11,6 +11,7 @@ export interface ModalStoryOptions {
   titleBoxClassName?: string
   contentClassName?: string
   footerClassName?: string
+  'aria-label'?: string
   /** Text rendered in the footer (React `footer` prop, Vue `footer` slot). */
   footer?: string
 }
@@ -231,6 +232,24 @@ export default function assertions(
       mountStory({ title: 'Send feedback' })
       openModal()
       cy.findByRole('dialog', { name: 'Send feedback' }).should('be.visible')
+    })
+
+    it('names an untitled dialog with aria-label', () => {
+      mountStory({ 'aria-label': 'Unsaved changes' })
+      openModal()
+      cy.findByRole('dialog', { name: 'Unsaved changes' }).should(
+        'not.have.attr',
+        'aria-labelledby',
+      )
+    })
+
+    it('lets aria-label override the title as the name', () => {
+      mountStory({ title: 'Delete', 'aria-label': 'Delete the main branch' })
+      openModal()
+      cy.findByRole('dialog', { name: 'Delete the main branch' }).should(
+        'not.have.attr',
+        'aria-labelledby',
+      )
     })
 
     it('has no aria-labelledby without a title', () => {

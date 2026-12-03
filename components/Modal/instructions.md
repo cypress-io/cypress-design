@@ -23,12 +23,13 @@ description: 'Modal API — native <dialog> modal: props (title, size, class ove
 | `footerClassName`      | `string`                            | —             | Extra classes on the footer bar, merged so they override the defaults. Only used when there is a footer                        |
 | `footer` (React)       | `ReactNode`                         | —             | Content of a footer bar below the body, separated by a divider. In Vue, use the `footer` slot                                  |
 | `closeIcon` (React)    | `ReactNode`                         | —             | Replaces the default ✕ icon inside the close button. In Vue, use the `closeIcon` slot                                          |
+| `aria-label`           | `string`                            | —             | Accessible name for the dialog. Use it when there is no `title`. Overrides the title as the name when both are set             |
 
 The close button is always shown, and it always closes the modal, whatever `closeOnBackdropClick` and `closeOnEscape` are set to. It shows a focus ring when reached from the keyboard.
 
 ## Accessibility
 
-- **Name:** the dialog's `aria-labelledby` points at the title, so screen readers announce it and tests can find it with `findByRole('dialog', { name })`. Without a title the attribute is left off, so give every modal a title when you can. In Vue, `aria-label` on `<Modal>` reaches the `<dialog>`.
+- **Name:** the dialog's `aria-labelledby` points at the title, so screen readers announce it and tests can find it with `findByRole('dialog', { name })`. A modal without a visible title needs `aria-label` instead, or the dialog has no name. When both are set, `aria-label` wins and `aria-labelledby` is left off.
 - **Focus:** opening focuses the first focusable element in the modal, which is the close button unless there is a help link. Closing, by any path, returns focus to the element that had it when the modal opened. If your close handler moves focus somewhere else, the modal leaves it there.
 
 The modal sets its own padding, borders and button styles, so it renders the same in apps that disable Tailwind's preflight.

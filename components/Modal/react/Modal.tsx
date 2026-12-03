@@ -57,6 +57,11 @@ interface ModalProps {
   contentClassName?: string
   footerClassName?: string
   closeIcon?: React.ReactNode
+  /**
+   * Accessible name for the dialog. Use it when there is no `title`, or to
+   * name the dialog differently from what the title shows.
+   */
+  'aria-label'?: string
 }
 
 const Modal: React.FC<ModalProps> = ({
@@ -76,6 +81,7 @@ const Modal: React.FC<ModalProps> = ({
   contentClassName,
   footerClassName,
   closeIcon,
+  'aria-label': ariaLabel,
 }) => {
   const dialogRef = React.useRef<HTMLDialogElement>(null)
   const [focusReturn] = React.useState(createFocusReturn)
@@ -170,7 +176,8 @@ const Modal: React.FC<ModalProps> = ({
     createPortal(
       <dialog
         ref={dialogRef}
-        aria-labelledby={hasTitle ? titleId : undefined}
+        aria-label={ariaLabel}
+        aria-labelledby={hasTitle && !ariaLabel ? titleId : undefined}
         className={twMerge(
           show ? ClassModal : null,
           fullscreen

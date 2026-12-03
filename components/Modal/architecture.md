@@ -49,7 +49,7 @@ React reports closes through `onClose` and reopens the dialog when the parent ke
 
 ## Title and accessible name
 
-The `<dialog>` gets `aria-labelledby` pointing at an element that wraps the title, only when there is a title (React: any renderable `title`; Vue: the `title` prop or slot). Its id is unique per instance (`React.useId()`; a module counter in Vue, which supports Vue versions without `useId`). Vue modals stay in the DOM while closed, so a shared id would name every dialog after the first one on the page.
+The `<dialog>` gets `aria-labelledby` pointing at an element that wraps the title, only when there is a title (React: any renderable `title`; Vue: the `title` prop or slot) and no `aria-label`. `aria-labelledby` outranks `aria-label` in the accessible name, so the modal drops it to let an explicit `aria-label` win. In Vue, `aria-label` reaches the `<dialog>` through `$attrs`; React takes it as a prop. Its id is unique per instance (`React.useId()`; a module counter in Vue, which supports Vue versions without `useId`). Vue modals stay in the DOM while closed, so a shared id would name every dialog after the first one on the page.
 
 The outer title element keeps `id="cy_modal_label"` because consumer specs select it. It isn't unique, so nothing in the modal references it.
 
