@@ -1,6 +1,6 @@
 ---
 name: components/Modal/architecture
-description: "How Modal is built: file layout, preflight independence, size presets, class merging, the footer, how Escape and backdrop clicks close (or don't), the close button focus ring, type bundling, and why there are no Percy snapshots. Fetch alongside instructions.md when changing Modal; skip when only using it."
+description: "How Modal is built: file layout, preflight independence, size presets, class merging, the footer, how Escape and backdrop clicks close (or don't), the title's accessible name, focus return, the close button focus ring, type bundling, and why there are no Percy snapshots. Fetch alongside instructions.md when changing Modal; skip when only using it."
 ---
 
 # Modal: architecture
@@ -13,6 +13,7 @@ For usage, see [instructions.md](https://design.cypress.io/agents/components/Mod
 components/Modal/
   constants/src/index.ts   class strings, ClassModalSizes, ModalSize
   constants/src/bodyScroll.ts   page scroll lock while open
+  constants/src/focusReturn.ts  returns focus to the trigger on close
   react/Modal.tsx          portal into document.body, controlled by `show`
   vue/Modal.vue            always rendered, `show` synced to internal state
   assertions.ts            behavior shared by both frameworks' specs
@@ -45,6 +46,16 @@ The parent decides when the modal closes, and each path can be turned off except
 - **Native close the component didn't start:** a repeated Escape can't be cancelled, and `<form method="dialog">` or `dialog.close()` close the dialog directly. A `keydown` handler records an Escape in flight, so the `close` handler can tell a blocked Escape (reopen the dialog) from the other cases (sync state and close).
 
 React reports closes through `onClose` and reopens the dialog when the parent keeps `show` true. Vue changes its internal state, which emits `update:show` and `close`.
+
+## Title and accessible name
+
+The `<dialog>` gets `aria-labelledby` pointing at an element that wraps the title, only when there is a title (React: any renderable `title`; Vue: the `title` prop or slot). Its id is unique per instance (`React.useId()`; a module counter in Vue, which supports Vue versions without `useId`). Vue modals stay in the DOM while closed, so a shared id would name every dialog after the first one on the page.
+
+The outer title element keeps `id="cy_modal_label"` because consumer specs select it. It isn't unique, so nothing in the modal references it.
+
+## Focus return
+
+`createFocusReturn()` records `document.activeElement` before `showModal()` and focuses it again on close or unmount. It is needed in React because the dialog is unmounted with `show`, and removing a focused element drops focus on `<body>`; in Vue the browser usually restores focus on `close()`, and the helper covers browsers that don't. It doesn't steal focus the parent moved elsewhere in its close handler: it only acts when focus is on `<body>` or still inside the dialog. `capture` keeps the first trigger and `restore` skips a dialog that is still open and connected, so React StrictMode's simulated unmount and remount neither moves focus nor records the dialog's own close button as the trigger.
 
 ## Close button focus
 
