@@ -72,4 +72,41 @@ describe('compileIcon', () => {
       }),
     ).not.toHaveProperty('interactiveColorsOnGroup')
   })
+
+  it('should compile every color channel of the severity icons', () => {
+    for (const name of [
+      'status-severity-low',
+      'status-severity-medium',
+      'status-severity-high',
+    ] as const) {
+      expect(
+        compileIcon({
+          name,
+          strokeColor: 'orange-600',
+          fillColor: 'orange-400',
+          secondaryStrokeColor: 'gray-100',
+        }).compiledClasses,
+      ).toEqual([
+        'icon-dark-orange-600',
+        'icon-light-orange-400',
+        'icon-dark-secondary-gray-100',
+      ])
+    }
+  })
+
+  it('should let monochrome technology logos follow the stroke color', () => {
+    for (const name of [
+      'technology-logo-circleci',
+      'technology-logo-cursor',
+      'technology-logo-nextjs',
+    ] as const) {
+      const { body, compiledClasses } = compileIcon({
+        name,
+        strokeColor: 'white',
+      })
+      expect(body).toContain('fill="currentColor"')
+      expect(body).toContain('class="icon-dark"')
+      expect(compiledClasses).toEqual(['icon-dark-white'])
+    }
+  })
 })
