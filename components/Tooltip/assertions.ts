@@ -17,20 +17,20 @@ export function waitForTooltipsToPosition(): void {
 
 // React unmounts a closed tooltip while Vue hides it with `visibility: hidden`,
 // so a plain `should('not.be.visible')` can't cover both
-export function isTooltipShown(text: string): boolean {
+function isTooltipShown(text: string): boolean {
   const tooltip = Cypress.$('[role="tooltip"]')
     .filter((_, el) => el.textContent?.includes(text) ?? false)
     .get(0)
   return !!tooltip && Cypress.dom.isVisible(tooltip)
 }
 
-export function shouldShowTooltip(text: string, shown = true): void {
+function shouldShowTooltip(text: string, shown = true): void {
   cy.wrap(null).should(() => {
     expect(isTooltipShown(text), `tooltip "${text}" shown`).to.equal(shown)
   })
 }
 
-export function moveMouseAway(): void {
+function moveMouseAway(): void {
   cy.get('body').realMouseMove(790, 790, { position: 'topLeft' })
 }
 

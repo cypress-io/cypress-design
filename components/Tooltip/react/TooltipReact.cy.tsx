@@ -116,7 +116,7 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
           {GROUP_ITEMS.map((item) => (
             <Tooltip
               key={item}
-              className="w-[150px] bg-indigo-200 p-4"
+              className="w-40 bg-indigo-200 p-4"
               placement="right"
               tabIndex={0}
               popper={`Tip ${item}`}

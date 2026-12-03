@@ -117,7 +117,7 @@ describe('<Tooltip />', { viewportHeight: 800, viewportWidth: 800 }, () => {
         <TooltipGroup {...options}>
           {GROUP_ITEMS.map((item) => (
             <Tooltip
-              class="w-[150px] bg-indigo-200 p-4"
+              class="w-40 bg-indigo-200 p-4"
               placement="right"
               // @ts-expect-error TSX in volar has a tendency to be a bit wrong
               tabindex={0}
