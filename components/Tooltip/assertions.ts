@@ -15,6 +15,25 @@ export function waitForTooltipsToPosition(): void {
   })
 }
 
+// React unmounts a closed tooltip while Vue hides it with `visibility: hidden`,
+// so a plain `should('not.be.visible')` can't cover both
+export function isTooltipShown(text: string): boolean {
+  const tooltip = Cypress.$('[role="tooltip"]')
+    .filter((_, el) => el.textContent?.includes(text) ?? false)
+    .get(0)
+  return !!tooltip && Cypress.dom.isVisible(tooltip)
+}
+
+export function shouldShowTooltip(text: string, shown = true): void {
+  cy.wrap(null).should(() => {
+    expect(isTooltipShown(text), `tooltip "${text}" shown`).to.equal(shown)
+  })
+}
+
+export function moveMouseAway(): void {
+  cy.get('body').realMouseMove(790, 790, { position: 'topLeft' })
+}
+
 export default function assertions(
   mountStory: (options?: any) => void,
   fw: 'react' | 'vue',
@@ -85,5 +104,70 @@ export default function assertions(
         2,
       )
     })
+  })
+
+  describe('delay', () => {
+    it('waits for the open delay before showing on hover', () => {
+      cy.clock()
+      mountStory({ single: true, delay: { open: 500 } })
+      cy.contains('[tabindex="0"]', 'Lorem ipsum').realHover()
+      cy.tick(400)
+      shouldShowTooltip('popit:', false)
+      cy.tick(100)
+      shouldShowTooltip('popit:')
+    })
+
+    it('waits for the close delay before hiding', () => {
+      cy.clock()
+      mountStory({ single: true, delay: { close: 300 } })
+      cy.contains('[tabindex="0"]', 'Lorem ipsum').realHover()
+      shouldShowTooltip('popit:')
+      moveMouseAway()
+      cy.tick(200)
+      shouldShowTooltip('popit:')
+      cy.tick(100)
+      shouldShowTooltip('popit:', false)
+    })
+
+    it('applies a number to both open and close', () => {
+      cy.clock()
+      mountStory({ single: true, delay: 200 })
+      cy.contains('[tabindex="0"]', 'Lorem ipsum').realHover()
+      cy.tick(150)
+      shouldShowTooltip('popit:', false)
+      cy.tick(50)
+      shouldShowTooltip('popit:')
+      moveMouseAway()
+      cy.tick(150)
+      shouldShowTooltip('popit:')
+      cy.tick(50)
+      shouldShowTooltip('popit:', false)
+    })
+
+    it('cancels a pending open when the pointer leaves', () => {
+      cy.clock()
+      mountStory({ single: true, delay: { open: 500 } })
+      cy.contains('[tabindex="0"]', 'Lorem ipsum').realHover()
+      cy.tick(300)
+      moveMouseAway()
+      cy.tick(500)
+      shouldShowTooltip('popit:', false)
+    })
+
+    it('opens immediately on keyboard focus', () => {
+      cy.clock()
+      mountStory({ single: true, delay: 1000 })
+      cy.contains('[tabindex="0"]', 'Lorem ipsum').focus()
+      shouldShowTooltip('popit:')
+    })
+  })
+
+  it('hides the arrow', () => {
+    mountStory({ single: true, placement: 'bottom', hideArrow: true })
+    cy.contains('[tabindex="0"]', 'Lorem ipsum').focus()
+    shouldShowTooltip('popit:')
+    waitForTooltipsToPosition()
+    cy.get('[role="tooltip"] svg').should('not.exist')
+    cy.percySnapshot(`tooltip-hide-arrow-${fw}`)
   })
 }

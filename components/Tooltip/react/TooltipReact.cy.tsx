@@ -4,7 +4,7 @@ import * as React from 'react'
 import { mount } from 'cypress/react'
 import type { Placement } from '@floating-ui/react'
 import assertions, { waitForTooltipsToPosition } from '../assertions'
-import Tooltip from './Tooltip'
+import Tooltip, { type TooltipDelay } from './Tooltip'
 
 const TooltipStoryMulti = ({
   color = 'light',
@@ -72,9 +72,11 @@ const TooltipStoryMulti = ({
 
 describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
   function mountStory(
-    options: { single?: boolean } & Parameters<
-      typeof TooltipStoryMulti
-    >[0] = {},
+    options: {
+      single?: boolean
+      delay?: TooltipDelay
+      hideArrow?: boolean
+    } & Parameters<typeof TooltipStoryMulti>[0] = {},
   ) {
     const { single, tabindex = 0, ...rest } = options
     if (single) {

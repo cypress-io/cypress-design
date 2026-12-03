@@ -5,4 +5,6 @@ export default [
   { name: 'Default', title: 'Default' },
   { name: 'Dark', title: 'Dark' },
   { name: 'Placement', title: 'Placement' },
+  { name: 'Delay', title: 'Delay' },
+  { name: 'HideArrow', title: 'Hide arrow' },
 ]

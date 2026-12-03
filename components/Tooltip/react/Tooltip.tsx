@@ -68,7 +68,19 @@ interface TooltipProps {
    * The default is 16px
    */
   offsetOptions?: OffsetOptions | number
+  /**
+   * Milliseconds to wait before opening and closing on hover. A number applies
+   * to both. Keyboard focus always opens immediately. Inside a `TooltipGroup`,
+   * the group's delay is used instead.
+   */
+  delay?: TooltipDelay
+  /**
+   * Hide the arrow pointing at the trigger.
+   */
+  hideArrow?: boolean
 }
+
+export type TooltipDelay = number | { open?: number; close?: number }
 
 const ROTATE_MAP = {
   bottom: 180,
@@ -93,6 +105,8 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
     padding: 16,
   },
   offsetOptions = 16,
+  delay = 0,
+  hideArrow = false,
   ...rest
 }) => {
   const arrowRef = React.useRef(null)
@@ -123,13 +137,14 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
       shift(shiftOptions),
       // The arrow must come after shift so it points at the reference, not
       // where the tooltip was before shift moved it back into view
-      arrow({ element: arrowRef, padding: arrowPadding }),
+      hideArrow ? false : arrow({ element: arrowRef, padding: arrowPadding }),
     ],
     whileElementsMounted: autoUpdate,
   })
 
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useHover(context, {
+      delay,
       handleClose: interactive ? safePolygon() : undefined,
       enabled: !disabled && !_open,
     }),
@@ -211,29 +226,31 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
                     colors.block,
                   ])}
                 >
-                  <svg
-                    ref={arrowRef}
-                    viewBox="0 0 48 24"
-                    width="24"
-                    height="12"
-                    className={clsx('absolute z-10', colors.svg)}
-                    style={{
-                      transform: `rotate(${arrowRotate}deg)`,
-                      filter:
-                        placementSide === 'bottom' || color === 'dark'
-                          ? 'drop-shadow(0 1px 1px rgba(225, 227, 237, .3))'
-                          : 'drop-shadow(0 1px 1px rgba(225, 227, 237, .8))',
-                      [arrowXRule]: `${arrowX ?? -16}px`,
-                      [arrowYRule]: `${arrowY ? arrowY + 6 : -10}px`,
-                    }}
-                    fill="none"
-                  >
-                    <rect x="0" y="0" width="48" height="4" strokeWidth="0" />
-                    <path
-                      d="M 0 3 C 12 3 18 18 24 18 C 30 18 36 3 48 3"
-                      strokeWidth="2"
-                    />
-                  </svg>
+                  {hideArrow ? null : (
+                    <svg
+                      ref={arrowRef}
+                      viewBox="0 0 48 24"
+                      width="24"
+                      height="12"
+                      className={clsx('absolute z-10', colors.svg)}
+                      style={{
+                        transform: `rotate(${arrowRotate}deg)`,
+                        filter:
+                          placementSide === 'bottom' || color === 'dark'
+                            ? 'drop-shadow(0 1px 1px rgba(225, 227, 237, .3))'
+                            : 'drop-shadow(0 1px 1px rgba(225, 227, 237, .8))',
+                        [arrowXRule]: `${arrowX ?? -16}px`,
+                        [arrowYRule]: `${arrowY ? arrowY + 6 : -10}px`,
+                      }}
+                      fill="none"
+                    >
+                      <rect x="0" y="0" width="48" height="4" strokeWidth="0" />
+                      <path
+                        d="M 0 3 C 12 3 18 18 24 18 C 30 18 36 3 48 3"
+                        strokeWidth="2"
+                      />
+                    </svg>
+                  )}
                   <div
                     className={clsx(
                       'relative z-20 min-w-[160px] rounded p-[8px] text-center text-[16px] leading-[24px]',
