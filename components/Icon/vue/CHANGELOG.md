@@ -1,5 +1,18 @@
 # @cypress-design/vue-icon
 
+## 3.6.0
+
+### Minor Changes
+
+- [#820](https://github.com/cypress-io/cypress-design/pull/820) [`db302fe`](https://github.com/cypress-io/cypress-design/commit/db302fe1178c67aa28408524ce412e349e2d1dbb) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Adding icons status-severity-low, status-severity-medium and status-severity-high (x16)
+
+- [#820](https://github.com/cypress-io/cypress-design/pull/820) [`db302fe`](https://github.com/cypress-io/cypress-design/commit/db302fe1178c67aa28408524ce412e349e2d1dbb) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Adding technology logo icons (x16): angular, aws-codebuild, bitbucket, circleci, cursor, gitlab, nextjs, react, svelte, vite, vue, webpack. The monochrome circleci, cursor and nextjs marks follow `strokeColor` so they can be recolored on dark surfaces.
+
+### Patch Changes
+
+- Updated dependencies [[`db302fe`](https://github.com/cypress-io/cypress-design/commit/db302fe1178c67aa28408524ce412e349e2d1dbb), [`db302fe`](https://github.com/cypress-io/cypress-design/commit/db302fe1178c67aa28408524ce412e349e2d1dbb)]:
+  - @cypress-design/icon-registry@3.6.0
+
 ## 3.5.0
 
 ### Minor Changes
