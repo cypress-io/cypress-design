@@ -73,7 +73,8 @@ interface TooltipProps {
   /**
    * Milliseconds to wait before opening and closing on hover. A number applies
    * to both. Keyboard focus always opens immediately. Inside a `TooltipGroup`,
-   * the group's delay is used instead.
+   * this overrides the group's delay, and the open delay is skipped while
+   * another tooltip in the group is open.
    */
   delay?: TooltipDelay
   /**
@@ -107,7 +108,7 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
     padding: 16,
   },
   offsetOptions = 16,
-  delay = 0,
+  delay,
   hideArrow = false,
   ...rest
 }) => {
@@ -147,14 +148,28 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
   const inGroup = React.useContext(TooltipGroupContext)
   // A tooltip forced open with `open` stays out of the group so it doesn't
   // close its siblings
-  const { delay: groupDelay } = useDelayGroup({
+  const { delay: groupDelay, currentId: groupCurrentId } = useDelayGroup({
     ...context,
     open: open && !_open,
   })
 
+  // Floating UI's group switches to a 1ms open delay while a member is open;
+  // a tooltip with its own delay keeps that behavior and only its close delay
+  let hoverDelay: TooltipDelay = delay ?? 0
+  if (inGroup) {
+    if (delay === undefined) {
+      hoverDelay = groupDelay
+    } else if (groupCurrentId) {
+      hoverDelay = {
+        open: 1,
+        close: typeof delay === 'number' ? delay : delay.close,
+      }
+    }
+  }
+
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useHover(context, {
-      delay: inGroup ? groupDelay : delay,
+      delay: hoverDelay,
       handleClose: interactive ? safePolygon() : undefined,
       enabled: !disabled && !_open,
     }),

@@ -175,6 +175,8 @@ export default function assertions(
 export interface GroupStoryOptions {
   delay?: number | { open?: number; close?: number }
   timeoutMs?: number
+  /** Own delay for the tooltip on "Trigger Three" */
+  memberDelay?: number | { open?: number; close?: number }
 }
 
 export const GROUP_ITEMS = ['One', 'Two', 'Three'] as const
@@ -224,11 +226,35 @@ export function groupAssertions(
       moveMouseAway()
       cy.tick(200)
       shouldShowTooltip('Tip One', false)
+      // The group stays open for one more tick after its last tooltip closes
+      cy.tick(1)
       cy.contains('Trigger Two').realHover()
       cy.tick(400)
       shouldShowTooltip('Tip Two', false)
       cy.tick(100)
       shouldShowTooltip('Tip Two')
+    })
+
+    it("uses a tooltip's own delay over the group's", () => {
+      cy.clock()
+      mountGroup({ delay: { open: 500 }, memberDelay: { open: 100 } })
+      cy.contains('Trigger Three').realHover()
+      cy.tick(50)
+      shouldShowTooltip('Tip Three', false)
+      cy.tick(50)
+      shouldShowTooltip('Tip Three')
+    })
+
+    it("skips a tooltip's own open delay while another in the group is open", () => {
+      cy.clock()
+      mountGroup({ delay: { open: 500 }, memberDelay: { open: 1000 } })
+      cy.contains('Trigger One').realHover()
+      cy.tick(500)
+      shouldShowTooltip('Tip One')
+      cy.contains('Trigger Three').realHover()
+      cy.tick(1)
+      shouldShowTooltip('Tip Three')
+      shouldShowTooltip('Tip One', false)
     })
 
     it('keeps opening at once for timeoutMs after the last tooltip closes', () => {

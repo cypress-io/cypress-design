@@ -111,7 +111,7 @@ describe('<Tooltip />', { viewportHeight: 800, viewportWidth: 800 }, () => {
 
   assertions(mountStory, 'vue')
 
-  groupAssertions((options: GroupStoryOptions = {}) => {
+  groupAssertions(({ memberDelay, ...options }: GroupStoryOptions = {}) => {
     mount(() => (
       <div class="m-4 flex flex-col gap-20">
         <TooltipGroup {...options}>
@@ -119,6 +119,7 @@ describe('<Tooltip />', { viewportHeight: 800, viewportWidth: 800 }, () => {
             <Tooltip
               class="w-40 bg-indigo-200 p-4"
               placement="right"
+              delay={item === 'Three' ? memberDelay : undefined}
               // @ts-expect-error TSX in volar has a tendency to be a bit wrong
               tabindex={0}
             >

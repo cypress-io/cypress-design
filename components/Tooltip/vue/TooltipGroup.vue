@@ -6,8 +6,9 @@ import { TooltipGroupKey } from './group'
 const props = withDefaults(
   defineProps<{
     /**
-     * Milliseconds to wait before opening and closing on hover, for every
-     * tooltip in the group. Once one tooltip is open, the next opens at once.
+     * Milliseconds to wait before opening and closing on hover, for tooltips
+     * in the group without their own `delay`. Once one tooltip is open, the
+     * next opens at once.
      */
     delay?: TooltipDelay
     /**

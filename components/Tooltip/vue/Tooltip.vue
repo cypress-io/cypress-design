@@ -62,7 +62,8 @@ const props = withDefaults(
     /**
      * Milliseconds to wait before opening and closing on hover. A number
      * applies to both. Keyboard focus always opens immediately. Inside a
-     * `TooltipGroup`, the group's delay is used instead.
+     * `TooltipGroup`, this overrides the group's delay, and the open delay is
+     * skipped while another tooltip in the group is open.
      */
     delay?: TooltipDelay
     /**
@@ -75,7 +76,7 @@ const props = withDefaults(
     arrowPadding: 24,
     shiftOptions: () => ({ padding: 16 }),
     offsetOptions: 16,
-    delay: 0,
+    delay: undefined,
     hideArrow: false,
   },
 )
@@ -223,7 +224,7 @@ let groupTimer: ReturnType<typeof setTimeout> | undefined
 
 function getDelay(type: 'open' | 'close') {
   if (group && type === 'open' && group.currentId.value) return 0
-  const delay = group ? group.delay.value : props.delay
+  const delay = props.delay ?? group?.delay.value ?? 0
   return typeof delay === 'number' ? delay : delay?.[type] ?? 0
 }
 
@@ -239,11 +240,10 @@ function leaveGroup() {
     if (group.currentId.value === groupId) group.currentId.value = null
   }
   clearTimeout(groupTimer)
-  if (group.timeoutMs.value > 0) {
-    groupTimer = setTimeout(unset, group.timeoutMs.value)
-  } else {
-    unset()
-  }
+  // Even with no timeout, wait a tick: moving straight onto a sibling fires
+  // this tooltip's mouseout before the sibling's mouseover, and the sibling
+  // should still see the group as open
+  groupTimer = setTimeout(unset, group.timeoutMs.value)
 }
 
 if (group) {

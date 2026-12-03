@@ -109,7 +109,7 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
 
   assertions(mountStory, 'react')
 
-  groupAssertions((options: GroupStoryOptions = {}) => {
+  groupAssertions(({ memberDelay, ...options }: GroupStoryOptions = {}) => {
     mount(
       <div className="m-4 flex flex-col gap-20">
         <TooltipGroup {...options}>
@@ -119,6 +119,7 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
               className="w-40 bg-indigo-200 p-4"
               placement="right"
               tabIndex={0}
+              delay={item === 'Three' ? memberDelay : undefined}
               popper={`Tip ${item}`}
             >
               Trigger {item}
