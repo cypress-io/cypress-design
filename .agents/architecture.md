@@ -60,6 +60,8 @@ Packages publish to npm through Changesets: add a `.changeset/*.md` intent file 
 
 An `@cypress-design/*` package in a published package's `dependencies` must use `workspace:^<its current version>`, so a major release of a dependency republishes its dependents. `scripts/check-internal-deps.mjs` enforces this in PR CI (its header explains why), and `scripts/changesets-workspace-ranges.test.mjs` holds Changesets to it. Because Changesets rewrites those ranges, the `version-packages` script also updates `yarn.lock` — keep that step, or the version PR fails `yarn install --immutable` (PR #722). `yarn release` resolves `workspace:` ranges to plain semver (`scripts/set-version.mjs`) before publishing.
 
+A release run that opens a version PR instead of publishing then runs `scripts/check-unpublished.mjs`, which fails if any public package's version on `main` isn't on npm. That failure means an earlier release run was cancelled or failed. Merging the open version PR publishes the missing versions too.
+
 ## Hosted styles
 
 `yarn workspace @cypress-design/css build:colors-css` (`css/src/generate-colors-css.ts`) writes `colors.css` and `tokens.css` into `docs/public/`, so build-free consumers can load them from `https://design.cypress.io/colors.css` and `https://design.cypress.io/tokens.css`.

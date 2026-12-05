@@ -67,3 +67,13 @@ jobs:
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # When Changesets opens a version PR instead of publishing, any version
+      # already on this commit should be on npm. One that isn't means an
+      # earlier release run was cancelled or failed. The version step leaves
+      # the version PR branch checked out, so check the pushed commit.
+      - name: Check for unpublished versions
+        if: steps.changesets.outputs.published != 'true'
+        run: |
+          git checkout --force ${{ github.sha }}
+          node scripts/check-unpublished.mjs
