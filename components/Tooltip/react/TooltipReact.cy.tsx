@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { mount } from 'cypress/react'
-import type { Placement } from '@floating-ui/react'
+import { FloatingDelayGroup, type Placement } from '@floating-ui/react'
 import assertions, {
   GROUP_ITEMS,
   groupAssertions,
@@ -82,6 +82,7 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
       single?: boolean
       delay?: TooltipDelay
       hideArrow?: boolean
+      interactive?: boolean
     } & Parameters<typeof TooltipStoryMulti>[0] = {},
   ) {
     const { single, tabindex = 0, ...rest } = options
@@ -110,24 +111,57 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
   assertions(mountStory, 'react')
 
   groupAssertions(({ memberDelay, ...options }: GroupStoryOptions = {}) => {
+    let setFirstDisabled: (disabled: boolean) => void = () => {}
+    const GroupStory = () => {
+      const [firstDisabled, setDisabled] = React.useState(false)
+      setFirstDisabled = setDisabled
+      return (
+        <div className="m-4 flex flex-col gap-20">
+          <TooltipGroup {...options}>
+            {GROUP_ITEMS.map((item) => (
+              <Tooltip
+                key={item}
+                className="w-40 bg-indigo-200 p-4"
+                placement="right"
+                tabIndex={0}
+                disabled={item === 'One' && firstDisabled}
+                delay={item === 'Three' ? memberDelay : undefined}
+                popper={`Tip ${item}`}
+              >
+                Trigger {item}
+              </Tooltip>
+            ))}
+          </TooltipGroup>
+        </div>
+      )
+    }
+    mount(<GroupStory />)
+    return { setFirstDisabled: (disabled) => setFirstDisabled(disabled) }
+  })
+
+  it("stays out of a consumer's own FloatingDelayGroup", () => {
     mount(
       <div className="m-4 flex flex-col gap-20">
-        <TooltipGroup {...options}>
-          {GROUP_ITEMS.map((item) => (
+        <FloatingDelayGroup delay={0}>
+          {GROUP_ITEMS.slice(0, 2).map((item) => (
             <Tooltip
               key={item}
               className="w-40 bg-indigo-200 p-4"
               placement="right"
               tabIndex={0}
-              delay={item === 'Three' ? memberDelay : undefined}
               popper={`Tip ${item}`}
             >
               Trigger {item}
             </Tooltip>
           ))}
-        </TooltipGroup>
+        </FloatingDelayGroup>
       </div>,
     )
+    cy.contains('[tabindex="0"]', 'Trigger One').focus()
+    cy.findByText('Tip One').should('be.visible')
+    cy.contains('Trigger Two').realHover()
+    cy.findByText('Tip Two').should('be.visible')
+    cy.findByText('Tip One').should('be.visible')
   })
 
   it('open', () => {

@@ -151,7 +151,12 @@ watch(
   },
 )
 
+// Bumped on every close so a position calculation still in flight can't
+// reopen a tooltip that closed while it waited
+let closeCount = 0
+
 async function placeTooltip() {
+  const closeCountAtStart = closeCount
   if (
     props.disabled ||
     !reference.value ||
@@ -183,6 +188,7 @@ async function placeTooltip() {
         : arrow({ element: arrowRef.value, padding: props.arrowPadding }),
     ],
   })
+  if (closeCountAtStart !== closeCount && !props.open) return
   const placementSide = placement.split('-')[0] as Side
   left.value = x
   top.value = y
@@ -265,6 +271,7 @@ function clearTimers() {
 
 function openNow() {
   clearTimers()
+  if (props.disabled || props.open) return
   joinGroup()
   placeTooltip()
 }
@@ -274,9 +281,9 @@ function closeNow() {
   clearTimeout(closeTimer)
   openTimer = undefined
   closeTimer = undefined
-  const wasShown = show.value
+  closeCount++
   show.value = false
-  if (wasShown) leaveGroup()
+  leaveGroup()
 }
 
 function scheduleOpen() {
@@ -315,6 +322,10 @@ function isInsideReference(target: EventTarget | null) {
   return target instanceof Node && !!reference.value?.contains(target)
 }
 
+function isInsideTooltip(target: EventTarget | null) {
+  return target instanceof Node && !!tooltip.value?.contains(target)
+}
+
 function onReferenceMouseover(event: MouseEvent) {
   if (isInsideReference(event.relatedTarget)) return
   scheduleOpen()
@@ -322,6 +333,7 @@ function onReferenceMouseover(event: MouseEvent) {
 
 function onReferenceMouseout(event: MouseEvent) {
   if (isInsideReference(event.relatedTarget)) return
+  if (props.interactive && isInsideTooltip(event.relatedTarget)) return
   scheduleClose()
 }
 
@@ -344,10 +356,12 @@ function onTooltipMouseenter() {
   }
 }
 
-function onTooltipMouseleave() {
+function onTooltipMouseleave(event: MouseEvent) {
   if (props.open) return
   tooltipHovered.value = false
-  if (props.interactive) scheduleClose()
+  if (props.interactive && !isInsideReference(event.relatedTarget)) {
+    scheduleClose()
+  }
 }
 
 onBeforeUnmount(() => {
@@ -368,12 +382,21 @@ onMounted(() => {
     ],
     () => {
       if (props.open && !props.disabled) {
+        clearTimers()
         placeTooltip()
       } else {
-        show.value = false
+        closeNow()
       }
     },
     { immediate: true },
+  )
+  // Runs after render so the arrow exists before it's positioned
+  watch(
+    () => props.hideArrow,
+    () => {
+      if (show.value) placeTooltip()
+    },
+    { flush: 'post' },
   )
 })
 </script>

@@ -85,6 +85,8 @@ interface TooltipProps {
 
 export type TooltipDelay = number | { open?: number; close?: number }
 
+const ignoreOpenChange = () => {}
+
 const ROTATE_MAP = {
   bottom: 180,
   left: 270,
@@ -147,10 +149,12 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
 
   const inGroup = React.useContext(TooltipGroupContext)
   // A tooltip forced open with `open` stays out of the group so it doesn't
-  // close its siblings
+  // close its siblings. Outside a TooltipGroup, the tooltip must not join or
+  // be closed by a consumer's own FloatingDelayGroup.
   const { delay: groupDelay, currentId: groupCurrentId } = useDelayGroup({
     ...context,
-    open: open && !_open,
+    open: inGroup && open && !_open,
+    onOpenChange: inGroup ? context.onOpenChange : ignoreOpenChange,
   })
 
   // Floating UI's group switches to a 1ms open delay while a member is open;

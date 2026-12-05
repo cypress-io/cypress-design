@@ -162,6 +162,23 @@ export default function assertions(
     })
   })
 
+  it('keeps an interactive tooltip open while the pointer moves between it and the trigger', () => {
+    cy.clock()
+    mountStory({
+      single: true,
+      placement: 'bottom',
+      interactive: true,
+      delay: { open: 500 },
+    })
+    cy.contains('[tabindex="0"]', 'Lorem ipsum').realHover()
+    cy.tick(500)
+    shouldShowTooltip('popit:')
+    cy.contains('div', 'popit: Lorem ipsum').realHover()
+    shouldShowTooltip('popit:')
+    cy.contains('[tabindex="0"]', 'Lorem ipsum').realHover()
+    shouldShowTooltip('popit:')
+  })
+
   it('hides the arrow', () => {
     mountStory({ single: true, placement: 'bottom', hideArrow: true })
     cy.contains('[tabindex="0"]', 'Lorem ipsum').focus()
@@ -181,8 +198,13 @@ export interface GroupStoryOptions {
 
 export const GROUP_ITEMS = ['One', 'Two', 'Three'] as const
 
+export interface GroupStoryControls {
+  /** Resolves once the change has rendered, so later `cy.tick` calls see it */
+  setFirstDisabled: (disabled: boolean) => void | Promise<void>
+}
+
 export function groupAssertions(
-  mountGroup: (options?: GroupStoryOptions) => void,
+  mountGroup: (options?: GroupStoryOptions) => GroupStoryControls,
 ): void {
   describe('TooltipGroup', () => {
     it('keeps only one tooltip open at a time', () => {
@@ -226,7 +248,8 @@ export function groupAssertions(
       moveMouseAway()
       cy.tick(200)
       shouldShowTooltip('Tip One', false)
-      // The group stays open for one more tick after its last tooltip closes
+      // Vue keeps the group open for one more tick after its last tooltip
+      // closes, so moving straight onto a sibling still skips the delay
       cy.tick(1)
       cy.contains('Trigger Two').realHover()
       cy.tick(400)
@@ -255,6 +278,38 @@ export function groupAssertions(
       cy.tick(1)
       shouldShowTooltip('Tip Three')
       shouldShowTooltip('Tip One', false)
+    })
+
+    it('returns to the full open delay after the open tooltip is disabled', () => {
+      cy.clock()
+      const story = mountGroup({ delay: { open: 500 } })
+      cy.contains('Trigger One').realHover()
+      cy.tick(500)
+      shouldShowTooltip('Tip One')
+      cy.then(() => story.setFirstDisabled(true))
+      shouldShowTooltip('Tip One', false)
+      cy.tick(1)
+      cy.contains('Trigger Two').realHover()
+      cy.tick(400)
+      shouldShowTooltip('Tip Two', false)
+      cy.tick(100)
+      shouldShowTooltip('Tip Two')
+    })
+
+    it('stays out of the group when disabled while waiting to open', () => {
+      cy.clock()
+      const story = mountGroup({ delay: { open: 500 } })
+      cy.contains('Trigger One').realHover()
+      cy.tick(300)
+      cy.then(() => story.setFirstDisabled(true))
+      cy.tick(200)
+      shouldShowTooltip('Tip One', false)
+      cy.tick(1)
+      cy.contains('Trigger Two').realHover()
+      cy.tick(400)
+      shouldShowTooltip('Tip Two', false)
+      cy.tick(100)
+      shouldShowTooltip('Tip Two')
     })
 
     it('keeps opening at once for timeoutMs after the last tooltip closes', () => {

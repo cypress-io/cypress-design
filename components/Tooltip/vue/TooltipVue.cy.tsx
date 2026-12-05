@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 import { mount } from 'cypress/vue'
+import { nextTick, ref } from 'vue'
 import assertions, {
   GROUP_ITEMS,
   groupAssertions,
@@ -112,6 +113,7 @@ describe('<Tooltip />', { viewportHeight: 800, viewportWidth: 800 }, () => {
   assertions(mountStory, 'vue')
 
   groupAssertions(({ memberDelay, ...options }: GroupStoryOptions = {}) => {
+    const firstDisabled = ref(false)
     mount(() => (
       <div class="m-4 flex flex-col gap-20">
         <TooltipGroup {...options}>
@@ -119,6 +121,7 @@ describe('<Tooltip />', { viewportHeight: 800, viewportWidth: 800 }, () => {
             <Tooltip
               class="w-40 bg-indigo-200 p-4"
               placement="right"
+              disabled={item === 'One' && firstDisabled.value}
               delay={item === 'Three' ? memberDelay : undefined}
               // @ts-expect-error TSX in volar has a tendency to be a bit wrong
               tabindex={0}
@@ -132,6 +135,44 @@ describe('<Tooltip />', { viewportHeight: 800, viewportWidth: 800 }, () => {
         </TooltipGroup>
       </div>
     ))
+    return {
+      setFirstDisabled: (disabled) => {
+        firstDisabled.value = disabled
+        return nextTick()
+      },
+    }
+  })
+
+  it('positions the arrow when hideArrow turns off while open', () => {
+    const hideArrow = ref(true)
+    mount(() => (
+      <div class="text-center">
+        <Tooltip
+          class="m-16 inline-block border p-3"
+          placement="bottom"
+          hideArrow={hideArrow.value}
+          open
+        >
+          {{
+            default: () => 'trigger',
+            popper: () => <div>arrow toggles</div>,
+          }}
+        </Tooltip>
+      </div>
+    ))
+    cy.findByText('arrow toggles').should('be.visible')
+    cy.get('[role="tooltip"] svg').should('not.exist')
+    cy.then(() => {
+      hideArrow.value = false
+    })
+    cy.get('[role="tooltip"] svg').should(($arrow) => {
+      const reference = Cypress.$('.m-16')[0].getBoundingClientRect()
+      const arrow = $arrow[0].getBoundingClientRect()
+      expect(arrow.left + arrow.width / 2).to.be.closeTo(
+        reference.left + reference.width / 2,
+        2,
+      )
+    })
   })
 
   it('open', () => {
