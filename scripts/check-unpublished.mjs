@@ -16,8 +16,8 @@ const { getPackages } = manypkg.getPackages ? manypkg : manypkg.default
 
 const REGISTRY = 'https://registry.npmjs.org'
 
-export async function isPublished(name, version, fetchImpl = fetch) {
-  const res = await fetchImpl(`${REGISTRY}/${name}/${version}`)
+async function isPublished(name, version) {
+  const res = await fetch(`${REGISTRY}/${name}/${version}`)
   if (res.status === 404) return false
   // Only a 404 means unpublished. Anything else could be a registry outage.
   if (!res.ok) {
@@ -26,35 +26,28 @@ export async function isPublished(name, version, fetchImpl = fetch) {
   return true
 }
 
-export async function findUnpublished(packages, fetchImpl = fetch) {
-  const candidates = packages.filter((pkg) => !pkg.private)
-  const published = await Promise.all(
-    candidates.map((pkg) => isPublished(pkg.name, pkg.version, fetchImpl)),
+export async function findUnpublished(packages) {
+  const unpublished = await Promise.all(
+    packages
+      .filter((pkg) => !pkg.private)
+      .map(async ({ name, version }) =>
+        (await isPublished(name, version)) ? null : `${name}@${version}`,
+      ),
   )
-  return candidates
-    .filter((_, i) => !published[i])
-    .map((pkg) => `${pkg.name}@${pkg.version}`)
-    .sort()
+  return unpublished.filter(Boolean).sort()
 }
 
 async function main() {
   const { packages } = await getPackages(repoRoot)
-  let unpublished
-  try {
-    unpublished = await findUnpublished(packages.map((p) => p.packageJson))
-  } catch (error) {
-    console.error(`::error::Couldn't check npm: ${error.message}`)
-    process.exit(2)
-  }
+  const unpublished = await findUnpublished(packages.map((p) => p.packageJson))
 
   if (unpublished.length === 0) {
     console.log('Every public package version is on npm.')
     return
   }
 
-  const list = unpublished.join(', ')
   console.error(
-    `::error title=Unpublished versions::These versions are on this branch but not on npm: ${list}. ` +
+    `::error title=Unpublished versions::These versions are on this branch but not on npm: ${unpublished.join(', ')}. ` +
       'A release run was probably cancelled or failed. Merging the open version PR publishes them, or re-run the release.',
   )
   process.exit(1)
