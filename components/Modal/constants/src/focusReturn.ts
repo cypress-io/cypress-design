@@ -5,28 +5,35 @@
  * browser restores focus when a dialog closes, so the modal does it itself.
  */
 export function createFocusReturn() {
+  let captured = false
   let trigger: HTMLElement | null = null
   let dialog: HTMLDialogElement | null = null
 
   return {
     /**
-     * Call before `showModal()`. Keeps the first trigger until `restore` runs,
-     * so a repeated open (React StrictMode) doesn't record the dialog itself.
+     * Call before anything inside the modal can take focus. Only the first
+     * call before `restore` records the trigger; later calls only fill in the
+     * dialog, so a repeated open (React StrictMode, a re-run effect) never
+     * records an element inside the modal.
      */
-    capture(target: HTMLDialogElement | null | undefined) {
-      if (trigger) return
+    capture(target?: HTMLDialogElement | null) {
+      if (target) dialog = target
+      if (captured) return
+      captured = true
       const active = document.activeElement
       trigger =
-        active instanceof HTMLElement && active !== document.body
+        active instanceof HTMLElement &&
+        active !== document.body &&
+        !target?.contains(active)
           ? active
           : null
-      dialog = target ?? null
     },
     restore() {
       // Still on screen: StrictMode's simulated unmount, not a real close.
       if (dialog?.isConnected && dialog.open) return
       const target = trigger
       const closedDialog = dialog
+      captured = false
       trigger = null
       dialog = null
       if (!target?.isConnected) return

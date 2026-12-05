@@ -1,14 +1,12 @@
-<script lang="ts">
-let modalCount = 0
-</script>
-
 <script lang="ts" setup>
+import * as Vue from 'vue'
 import {
-  computed,
+  getCurrentInstance,
   normalizeClass,
   onMounted,
   onUnmounted,
   ref,
+  useAttrs,
   useSlots,
   watch,
 } from 'vue'
@@ -100,9 +98,22 @@ function dialogClass(attrClass: unknown) {
 
 const $dialog = ref<HTMLDialogElement>()
 const focusReturn = createFocusReturn()
-const titleId = `cy-modal-title-${++modalCount}`
+// `useId` (Vue 3.5+) matches between server and client renders. cypress-design
+// builds against Vue 3.4, so fall back to the instance uid as Select does.
+const vueUseId = (Vue as { useId?: () => string }).useId
+const titleId = vueUseId
+  ? `cy-modal-title-${vueUseId()}`
+  : `cy-modal-title-${getCurrentInstance()?.uid ?? 0}`
 const slots = useSlots()
-const hasTitle = computed(() => !!props.title || !!slots.title)
+const attrs = useAttrs()
+
+// Called from the template so it re-reads slots and attrs on every render;
+// neither is reactive, so a computed would keep its first answer.
+function labelledBy() {
+  const hasTitle = !!props.title || !!slots.title
+  const hasLabel = attrs['aria-label'] != null || attrs.ariaLabel != null
+  return hasTitle && !hasLabel ? titleId : undefined
+}
 
 watch(
   () => props.show,
@@ -199,7 +210,7 @@ function handleNativeClose() {
 <template>
   <dialog
     ref="$dialog"
-    :aria-labelledby="hasTitle && !$attrs['aria-label'] ? titleId : undefined"
+    :aria-labelledby="labelledBy()"
     v-bind="{ ...$attrs, class: undefined }"
     :class="dialogClass($attrs.class)"
     @click="handleBackdropClick"

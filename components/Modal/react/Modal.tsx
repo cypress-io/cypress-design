@@ -96,6 +96,10 @@ const Modal: React.FC<ModalProps> = ({
   // can be told apart from `<form method="dialog">` or `dialog.close()`.
   const pressedEscape = React.useRef(false)
 
+  // Read the trigger during render: by the time any effect runs, the modal's
+  // children have mounted and an `autoFocus` field may already hold focus.
+  if (show) focusReturn.capture()
+
   React.useEffect(() => {
     if (show) {
       focusReturn.capture(dialogRef.current)

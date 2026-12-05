@@ -168,6 +168,59 @@ describe('<Modal/>', () => {
     cy.findByRole('dialog', { name: 'Open' }).should('be.visible')
   })
 
+  it('names the dialog once a title slot appears after mount', () => {
+    const loaded = ref(false)
+    mount(() => (
+      <Modal show>
+        {{
+          ...(loaded.value ? { title: () => <span>Delete main</span> } : {}),
+          default: () => <p>Contents</p>,
+        }}
+      </Modal>
+    ))
+    cy.get('dialog').should('not.have.attr', 'aria-labelledby')
+    cy.then(() => (loaded.value = true))
+    cy.findByRole('dialog', { name: 'Delete main' }).should('be.visible')
+    cy.then(() => (loaded.value = false))
+    cy.get('dialog').should('not.have.attr', 'aria-labelledby')
+  })
+
+  it('lets a camelCase ariaLabel override the title', () => {
+    mount(() => (
+      <Modal
+        show
+        title="Delete"
+        {...({ ariaLabel: 'Delete the main branch' } as Record<
+          string,
+          unknown
+        >)}
+      >
+        <p>Contents</p>
+      </Modal>
+    ))
+    cy.findByRole('dialog', { name: 'Delete the main branch' }).should(
+      'not.have.attr',
+      'aria-labelledby',
+    )
+  })
+
+  it('returns focus to the trigger when a field in the modal autofocuses', () => {
+    const visible = ref(false)
+    mount(() => (
+      <div>
+        <button onClick={() => (visible.value = true)}>Rename</button>
+        <Modal v-model:show={visible.value} title="Rename">
+          <input aria-label="Name" autofocus />
+        </Modal>
+      </div>
+    ))
+    cy.findByRole('button', { name: 'Rename' }).click()
+    cy.findByRole('textbox', { name: 'Name' }).should('have.focus')
+    cy.realPress('Escape')
+    cy.findByRole('dialog').should('not.exist')
+    cy.findByRole('button', { name: 'Rename' }).should('have.focus')
+  })
+
   it('opens as a real modal when mounted with show already true', () => {
     mount(() => (
       <Modal show title="Open on mount">

@@ -101,22 +101,20 @@ describe('Modal', () => {
     cy.findByRole('dialog', { name: 'Second' }).should('exist')
   })
 
-  it('leaves focus where onClose moved it', () => {
+  it('leaves focus where the parent moved it on close', () => {
     const FocusElsewhere = () => {
       const [visible, setVisible] = React.useState(false)
       const otherRef = React.useRef<HTMLButtonElement>(null)
+      // A layout effect runs before the modal restores focus, so this only
+      // passes if the modal respects focus the parent already moved.
+      React.useLayoutEffect(() => {
+        if (!visible) otherRef.current?.focus()
+      }, [visible])
       return (
         <>
           <button onClick={() => setVisible(true)}>Open Modal</button>
           <button ref={otherRef}>Other</button>
-          <Modal
-            show={visible}
-            title="Modal"
-            onClose={() => {
-              setVisible(false)
-              setTimeout(() => otherRef.current?.focus())
-            }}
-          >
+          <Modal show={visible} title="Modal" onClose={() => setVisible(false)}>
             <p>Contents</p>
           </Modal>
         </>
@@ -127,6 +125,30 @@ describe('Modal', () => {
     cy.findByRole('button', { name: 'Close' }).click()
     cy.findByRole('dialog').should('not.exist')
     cy.findByRole('button', { name: 'Other' }).should('have.focus')
+  })
+
+  it('returns focus to the trigger when a field in the modal autofocuses', () => {
+    const WithAutoFocus = () => {
+      const [visible, setVisible] = React.useState(false)
+      return (
+        <>
+          <button onClick={() => setVisible(true)}>Rename</button>
+          <Modal
+            show={visible}
+            title="Rename"
+            onClose={() => setVisible(false)}
+          >
+            <input aria-label="Name" autoFocus />
+          </Modal>
+        </>
+      )
+    }
+    mount(<WithAutoFocus />)
+    cy.findByRole('button', { name: 'Rename' }).click()
+    cy.findByRole('dialog').should('be.visible')
+    cy.realPress('Escape')
+    cy.findByRole('dialog').should('not.exist')
+    cy.findByRole('button', { name: 'Rename' }).should('have.focus')
   })
 
   it('returns focus to the trigger when unmounted while open', () => {
