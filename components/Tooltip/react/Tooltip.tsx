@@ -121,6 +121,12 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
     setOpen(_open)
   }, [_open])
 
+  // Disabling only stops rendering the popper; without this the tooltip stays
+  // open, keeps its group's delay skipped, and reappears when re-enabled
+  React.useEffect(() => {
+    if (disabled && !_open) setOpen(false)
+  }, [disabled, _open])
+
   const {
     floatingStyles,
     refs,
@@ -153,7 +159,7 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
   // be closed by a consumer's own FloatingDelayGroup.
   const { delay: groupDelay, currentId: groupCurrentId } = useDelayGroup({
     ...context,
-    open: inGroup && open && !_open,
+    open: inGroup && open && !_open && !disabled,
     onOpenChange: inGroup ? context.onOpenChange : ignoreOpenChange,
   })
 

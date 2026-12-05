@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import * as React from 'react'
+import { flushSync } from 'react-dom'
 import { mount } from 'cypress/react'
 import { FloatingDelayGroup, type Placement } from '@floating-ui/react'
 import assertions, {
@@ -140,9 +141,19 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
       )
     }
     mount(<GroupStory />)
+    // Render the change now, then wait a task for the updates its effects
+    // schedule. cy.clock fakes timers and animation frames, not MessageChannel.
+    const update = (apply: () => void) => {
+      flushSync(apply)
+      return new Promise<void>((resolve) => {
+        const channel = new MessageChannel()
+        channel.port1.onmessage = () => resolve()
+        channel.port2.postMessage(null)
+      })
+    }
     return {
-      setFirstDisabled: (disabled) => setFirstDisabled(disabled),
-      setFirstOpen: (open) => setFirstOpen(open),
+      setFirstDisabled: (disabled) => update(() => setFirstDisabled(disabled)),
+      setFirstOpen: (open) => update(() => setFirstOpen(open)),
     }
   })
 

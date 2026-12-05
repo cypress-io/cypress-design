@@ -96,7 +96,6 @@ const positionComputed = ref(false)
 const dropShadowFilter: Ref<string | undefined> = ref(undefined)
 const placementSideFinal = ref(props.placement)
 const show = ref(false)
-const tooltipHovered = ref(false)
 
 const ROTATE_MAP = {
   bottom: 180,
@@ -281,7 +280,6 @@ function closeNow() {
   closeTimer = undefined
   closeCount++
   show.value = false
-  tooltipHovered.value = false
   leaveGroup()
 }
 
@@ -302,12 +300,16 @@ function scheduleOpen() {
   }
 }
 
-function scheduleClose() {
+// An interactive tooltip sits 16px (the default offset) from its trigger;
+// this gives the pointer time to cross before the tooltip hides
+const INTERACTIVE_CLOSE_GRACE_MS = 100
+
+function scheduleClose(minDelay = 0) {
   if (props.open) return
   clearTimeout(openTimer)
   openTimer = undefined
   if (closeTimer) return
-  const delay = getDelay('close')
+  const delay = Math.max(getDelay('close'), minDelay)
   if (delay > 0) {
     closeTimer = setTimeout(closeNow, delay)
   } else {
@@ -333,7 +335,7 @@ function onReferenceMouseover(event: MouseEvent) {
 function onReferenceMouseout(event: MouseEvent) {
   if (isInsideReference(event.relatedTarget)) return
   if (props.interactive && isInsideTooltip(event.relatedTarget)) return
-  scheduleClose()
+  scheduleClose(props.interactive ? INTERACTIVE_CLOSE_GRACE_MS : 0)
 }
 
 function onReferenceFocus() {
@@ -348,7 +350,6 @@ function onReferenceBlur() {
 
 function onTooltipMouseenter() {
   if (props.open) return
-  tooltipHovered.value = true
   if (props.interactive) {
     clearTimeout(closeTimer)
     closeTimer = undefined
@@ -357,9 +358,8 @@ function onTooltipMouseenter() {
 
 function onTooltipMouseleave(event: MouseEvent) {
   if (props.open) return
-  tooltipHovered.value = false
   if (props.interactive && !isInsideReference(event.relatedTarget)) {
-    scheduleClose()
+    scheduleClose(INTERACTIVE_CLOSE_GRACE_MS)
   }
 }
 
@@ -375,6 +375,8 @@ onMounted(() => {
     () => {
       if (props.open && !props.disabled) {
         clearTimers()
+        // A forced-open tooltip stays out of the group
+        leaveGroup()
         placeTooltip()
       } else {
         closeNow()
@@ -431,11 +433,7 @@ onMounted(() => {
         class="absolute"
         :class="[
           {
-            invisible:
-              !show &&
-              positionComputed &&
-              !(tooltipHovered && props.interactive) &&
-              !open,
+            invisible: !show && positionComputed && !open,
             'invisible -top-[10000px]': !positionComputed,
           },
           props.interactive ? 'p-[16px]' : undefined,

@@ -179,6 +179,24 @@ export default function assertions(
     shouldShowTooltip('popit:')
   })
 
+  it('keeps an interactive tooltip open while the pointer crosses the gap to it', () => {
+    cy.clock()
+    mountStory({ single: true, placement: 'bottom', interactive: true })
+    cy.contains('[tabindex="0"]', 'Lorem ipsum').as('trigger').realHover()
+    shouldShowTooltip('popit:')
+    cy.get('@trigger').then(($trigger) => {
+      const { width, height } = $trigger[0].getBoundingClientRect()
+      const x = width / 2
+      // Bottom edge of the trigger, the 16px gap, then inside the tooltip
+      cy.wrap($trigger)
+        .realMouseMove(x, height - 2, { position: 'topLeft' })
+        .realMouseMove(x, height + 8, { position: 'topLeft' })
+        .realMouseMove(x, height + 40, { position: 'topLeft' })
+    })
+    cy.tick(1000)
+    shouldShowTooltip('popit:')
+  })
+
   it('hides an interactive tooltip on Escape while the pointer is inside it', () => {
     mountStory({ single: true, placement: 'bottom', interactive: true })
     cy.contains('[tabindex="0"]', 'Lorem ipsum').focus()
@@ -331,6 +349,33 @@ export function groupAssertions(
       moveMouseAway()
       cy.then(() => story.setFirstOpen(true))
       cy.tick(1001)
+      cy.contains('Trigger Two').realHover()
+      cy.tick(400)
+      shouldShowTooltip('Tip Two', false)
+      cy.tick(100)
+      shouldShowTooltip('Tip Two')
+    })
+
+    it('does not reopen a disabled tooltip when it is enabled again', () => {
+      const story = mountGroup()
+      cy.contains('Trigger One').realHover()
+      shouldShowTooltip('Tip One')
+      cy.then(() => story.setFirstDisabled(true))
+      shouldShowTooltip('Tip One', false)
+      moveMouseAway()
+      cy.then(() => story.setFirstDisabled(false))
+      shouldShowTooltip('Tip One', false)
+    })
+
+    it('leaves the group when the current tooltip is forced open', () => {
+      cy.clock()
+      const story = mountGroup({ delay: { open: 500 } })
+      cy.contains('Trigger One').realHover()
+      cy.tick(500)
+      shouldShowTooltip('Tip One')
+      cy.then(() => story.setFirstOpen(true))
+      moveMouseAway()
+      cy.tick(1)
       cy.contains('Trigger Two').realHover()
       cy.tick(400)
       shouldShowTooltip('Tip Two', false)
