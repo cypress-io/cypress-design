@@ -114,6 +114,7 @@ describe('<Tooltip />', { viewportHeight: 800, viewportWidth: 800 }, () => {
 
   groupAssertions(({ memberDelay, ...options }: GroupStoryOptions = {}) => {
     const firstDisabled = ref(false)
+    const firstOpen = ref(false)
     mount(() => (
       <div class="m-4 flex flex-col gap-20">
         <TooltipGroup {...options}>
@@ -122,6 +123,7 @@ describe('<Tooltip />', { viewportHeight: 800, viewportWidth: 800 }, () => {
               class="w-40 bg-indigo-200 p-4"
               placement="right"
               disabled={item === 'One' && firstDisabled.value}
+              open={item === 'One' && firstOpen.value}
               delay={item === 'Three' ? memberDelay : undefined}
               // @ts-expect-error TSX in volar has a tendency to be a bit wrong
               tabindex={0}
@@ -140,7 +142,37 @@ describe('<Tooltip />', { viewportHeight: 800, viewportWidth: 800 }, () => {
         firstDisabled.value = disabled
         return nextTick()
       },
+      setFirstOpen: (open) => {
+        firstOpen.value = open
+        return nextTick()
+      },
     }
+  })
+
+  it('keeps a delayed open pending when the parent re-renders', () => {
+    cy.clock()
+    const renders = ref(0)
+    mount(() => (
+      <Tooltip
+        class="m-4 inline-block p-4"
+        delay={{ open: 500 }}
+        // A new object on every render, as an inline template binding is
+        shiftOptions={{ padding: 16 + renders.value * 0 }}
+      >
+        {{
+          default: () => 'trigger',
+          popper: () => 'still opens',
+        }}
+      </Tooltip>
+    ))
+    cy.contains('trigger').realHover()
+    cy.tick(300)
+    cy.then(() => {
+      renders.value++
+      return nextTick()
+    })
+    cy.tick(200)
+    cy.findByText('still opens').should('be.visible')
   })
 
   it('positions the arrow when hideArrow turns off while open', () => {

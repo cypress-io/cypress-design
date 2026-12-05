@@ -255,7 +255,6 @@ function leaveGroup() {
 if (group) {
   watch(group.currentId, (id) => {
     if (id && id !== groupId && !props.open) {
-      tooltipHovered.value = false
       closeNow()
     }
   })
@@ -264,7 +263,6 @@ if (group) {
 function clearTimers() {
   clearTimeout(openTimer)
   clearTimeout(closeTimer)
-  clearTimeout(groupTimer)
   openTimer = undefined
   closeTimer = undefined
 }
@@ -283,6 +281,7 @@ function closeNow() {
   closeTimer = undefined
   closeCount++
   show.value = false
+  tooltipHovered.value = false
   leaveGroup()
 }
 
@@ -366,20 +365,13 @@ function onTooltipMouseleave(event: MouseEvent) {
 
 onBeforeUnmount(() => {
   clearTimers()
+  clearTimeout(groupTimer)
   if (group?.currentId.value === groupId) group.currentId.value = null
 })
 
 onMounted(() => {
   watch(
-    () => [
-      props.open,
-      props.disabled,
-      props.arrowPadding,
-      props.placement,
-      props.forcePlacement,
-      props.shiftOptions,
-      props.offsetOptions,
-    ],
+    () => [props.open, props.disabled],
     () => {
       if (props.open && !props.disabled) {
         clearTimers()
@@ -389,6 +381,20 @@ onMounted(() => {
       }
     },
     { immediate: true },
+  )
+  // Inline object props are new on every parent render, so these only
+  // reposition: closing here would cancel a pending delayed open
+  watch(
+    () => [
+      props.arrowPadding,
+      props.placement,
+      props.forcePlacement,
+      props.shiftOptions,
+      props.offsetOptions,
+    ],
+    () => {
+      if (show.value) placeTooltip()
+    },
   )
   // Runs after render so the arrow exists before it's positioned
   watch(

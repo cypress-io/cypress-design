@@ -179,6 +179,15 @@ export default function assertions(
     shouldShowTooltip('popit:')
   })
 
+  it('hides an interactive tooltip on Escape while the pointer is inside it', () => {
+    mountStory({ single: true, placement: 'bottom', interactive: true })
+    cy.contains('[tabindex="0"]', 'Lorem ipsum').focus()
+    shouldShowTooltip('popit:')
+    cy.contains('div', 'popit: Lorem ipsum').realHover()
+    cy.realPress('Escape')
+    shouldShowTooltip('popit:', false)
+  })
+
   it('hides the arrow', () => {
     mountStory({ single: true, placement: 'bottom', hideArrow: true })
     cy.contains('[tabindex="0"]', 'Lorem ipsum').focus()
@@ -201,6 +210,7 @@ export const GROUP_ITEMS = ['One', 'Two', 'Three'] as const
 export interface GroupStoryControls {
   /** Resolves once the change has rendered, so later `cy.tick` calls see it */
   setFirstDisabled: (disabled: boolean) => void | Promise<void>
+  setFirstOpen: (open: boolean) => void | Promise<void>
 }
 
 export function groupAssertions(
@@ -305,6 +315,22 @@ export function groupAssertions(
       cy.tick(200)
       shouldShowTooltip('Tip One', false)
       cy.tick(1)
+      cy.contains('Trigger Two').realHover()
+      cy.tick(400)
+      shouldShowTooltip('Tip Two', false)
+      cy.tick(100)
+      shouldShowTooltip('Tip Two')
+    })
+
+    it('still lets the group reset after a closed tooltip is forced open', () => {
+      cy.clock()
+      const story = mountGroup({ delay: { open: 500 }, timeoutMs: 1000 })
+      cy.contains('Trigger One').realHover()
+      cy.tick(500)
+      shouldShowTooltip('Tip One')
+      moveMouseAway()
+      cy.then(() => story.setFirstOpen(true))
+      cy.tick(1001)
       cy.contains('Trigger Two').realHover()
       cy.tick(400)
       shouldShowTooltip('Tip Two', false)

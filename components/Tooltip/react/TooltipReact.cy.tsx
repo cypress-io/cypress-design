@@ -112,9 +112,12 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
 
   groupAssertions(({ memberDelay, ...options }: GroupStoryOptions = {}) => {
     let setFirstDisabled: (disabled: boolean) => void = () => {}
+    let setFirstOpen: (open: boolean) => void = () => {}
     const GroupStory = () => {
       const [firstDisabled, setDisabled] = React.useState(false)
       setFirstDisabled = setDisabled
+      const [firstOpen, setOpen] = React.useState(false)
+      setFirstOpen = setOpen
       return (
         <div className="m-4 flex flex-col gap-20">
           <TooltipGroup {...options}>
@@ -125,6 +128,7 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
                 placement="right"
                 tabIndex={0}
                 disabled={item === 'One' && firstDisabled}
+                open={item === 'One' && firstOpen}
                 delay={item === 'Three' ? memberDelay : undefined}
                 popper={`Tip ${item}`}
               >
@@ -136,7 +140,10 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
       )
     }
     mount(<GroupStory />)
-    return { setFirstDisabled: (disabled) => setFirstDisabled(disabled) }
+    return {
+      setFirstDisabled: (disabled) => setFirstDisabled(disabled),
+      setFirstOpen: (open) => setFirstOpen(open),
+    }
   })
 
   it("stays out of a consumer's own FloatingDelayGroup", () => {
