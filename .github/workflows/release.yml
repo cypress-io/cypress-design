@@ -67,3 +67,11 @@ jobs:
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The version step leaves the version PR branch, with its bumped
+      # versions, checked out.
+      - name: Check for unpublished versions
+        if: steps.changesets.outputs.published != 'true'
+        run: |
+          git checkout --force ${{ github.sha }}
+          node scripts/check-unpublished.mjs

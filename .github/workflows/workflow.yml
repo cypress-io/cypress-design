@@ -10,7 +10,8 @@ on:
 
 concurrency:
   group: test-${{ github.ref_name }}
-  cancel-in-progress: true
+  # Cancelling a push run on main partway through can skip its release.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   make-nonce:
