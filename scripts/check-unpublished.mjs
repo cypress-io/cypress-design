@@ -1,11 +1,9 @@
 /**
  * Fail when a public package's version on this checkout isn't on npm.
  *
- * The release workflow runs this when Changesets opens a version PR instead
- * of publishing. Changesets only publishes when no changesets are pending, so
- * if a merged version PR's release run is cancelled or fails, the next push
- * opens a new version PR and the earlier versions stay unpublished with every
- * run green. This turns that into a failed run that names the packages.
+ * Changesets only publishes when no changesets are pending, so if a merged
+ * version PR's release run is cancelled or fails, the next push opens a new
+ * version PR and the earlier versions stay unpublished with every run green.
  */
 import * as url from 'url'
 import manypkg from '@manypkg/get-packages'
@@ -18,21 +16,16 @@ const { getPackages } = manypkg.getPackages ? manypkg : manypkg.default
 
 const REGISTRY = 'https://registry.npmjs.org'
 
-/**
- * Resolves `true` when `name@version` is on npm and `false` when the registry
- * answers 404. Any other answer throws, so a registry outage isn't reported
- * as an unpublished version.
- */
 export async function isPublished(name, version, fetchImpl = fetch) {
   const res = await fetchImpl(`${REGISTRY}/${name}/${version}`)
   if (res.status === 404) return false
+  // Only a 404 means unpublished. Anything else could be a registry outage.
   if (!res.ok) {
     throw new Error(`${REGISTRY} answered ${res.status} for ${name}@${version}`)
   }
   return true
 }
 
-/** `packages` is a list of `package.json` contents. */
 export async function findUnpublished(packages, fetchImpl = fetch) {
   const candidates = packages.filter((pkg) => !pkg.private)
   const published = await Promise.all(

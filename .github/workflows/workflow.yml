@@ -10,8 +10,7 @@ on:
 
 concurrency:
   group: test-${{ github.ref_name }}
-  # Only PR runs cancel each other. Cancelling a push run on main can skip a
-  # release, so pushes queue instead.
+  # Cancelling a push run on main partway through can skip its release.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
