@@ -1,5 +1,11 @@
 # @cypress-design/vue-accordion
 
+## 1.3.0
+
+### Minor Changes
+
+- [#823](https://github.com/cypress-io/cypress-design/pull/823) [`8998673`](https://github.com/cypress-io/cypress-design/commit/8998673767fc3400e501c2c430d183ba389c6aa9) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Add a `summaryAttributes` prop to Accordion that passes attributes such as `data-cy` or `aria-*` to the `<summary>` header element.
+
 ## 1.2.0
 
 ### Minor Changes
