@@ -72,4 +72,39 @@ describe('<Accordion/>', () => {
 
     cy.get('summary').find('svg').should('have.length', 2)
   })
+
+  it('adds a class from summaryAttributes to the summary classes', () => {
+    mount(() => (
+      <Accordion
+        title="hi"
+        headingClassName="bg-gray-50"
+        summaryAttributes={{ class: 'extra-class' }}
+      >
+        Content
+      </Accordion>
+    ))
+
+    cy.get('summary')
+      .should('have.class', 'extra-class')
+      .and('have.class', 'bg-gray-50')
+      .and('have.class', 'card')
+  })
+
+  // Checked by the type-check, not at runtime: these values would replace
+  // the summary's content or bypass onClickSummary.
+  it('keeps content and click props out of summaryAttributes', () => {
+    type SummaryAttributes = InstanceType<
+      typeof Accordion
+    >['$props']['summaryAttributes']
+    // @ts-expect-error header clicks go through onClickSummary
+    const withClick: SummaryAttributes = { onClick: () => {} }
+    // @ts-expect-error the summary always renders its own content
+    const withHtml: SummaryAttributes = { innerHTML: 'x' }
+    const valid: SummaryAttributes = {
+      'data-cy': 'collapsible-header',
+      'aria-label': 'Toggle details',
+      class: 'extra-class',
+    }
+    expect([withClick, withHtml, valid]).to.have.length(3)
+  })
 })

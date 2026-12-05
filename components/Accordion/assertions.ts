@@ -13,6 +13,7 @@ export interface AccordionStoryOptions {
   descriptionClassName?: string
   onClickSummary?: (event: MouseEvent) => boolean | undefined
   onToggle?: (open: boolean) => void
+  summaryAttributes?: Record<string, string>
 }
 
 export default function assertions(
@@ -147,6 +148,21 @@ export default function assertions(
     cy.then(() => {
       expect(onToggle).not.to.have.been.called
     })
+  })
+
+  it('passes summaryAttributes to the summary element', () => {
+    mountStory({
+      summaryAttributes: {
+        'data-cy': 'collapsible-header',
+        'aria-label': 'Toggle details',
+      },
+    })
+
+    cy.get('summary[data-cy="collapsible-header"]')
+      .should('have.attr', 'aria-label', 'Toggle details')
+      .click()
+    cy.get('details').should('have.attr', 'open')
+    cy.contains('Lorem ipsum, dolor sit amet').should('be.visible')
   })
 
   it('should not show a separator if no icon is provided', () => {
