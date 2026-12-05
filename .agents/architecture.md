@@ -60,6 +60,15 @@ Packages publish to npm through Changesets: add a `.changeset/*.md` intent file 
 
 An `@cypress-design/*` package in a published package's `dependencies` must use `workspace:^<its current version>`, so a major release of a dependency republishes its dependents. `scripts/check-internal-deps.mjs` enforces this in PR CI (its header explains why), and `scripts/changesets-workspace-ranges.test.mjs` holds Changesets to it. Because Changesets rewrites those ranges, the `version-packages` script also updates `yarn.lock` — keep that step, or the version PR fails `yarn install --immutable` (PR #722). `yarn release` resolves `workspace:` ranges to plain semver (`scripts/set-version.mjs`) before publishing.
 
+Releases publish through npm trusted publishing: the release job proves it is `workflow.yml` in this repo through GitHub's OIDC token, so no npm token is stored anywhere. npm attaches provenance to each publish and rejects it (E422) when the package's `repository` field doesn't name this repo, so every published package carries `repository` with its own `directory`. The component templates in `_templates/` include it, and `scripts/check-repository-field.mjs` enforces it in PR CI.
+
+A brand-new package needs two manual steps, because npm only accepts a trusted publisher for a package that already exists:
+
+1. A maintainer publishes its first version by hand, from an npm account that can publish `@cypress-design`.
+2. That maintainer registers the trusted publisher: `npm trust github <package> --file workflow.yml --repo cypress-io/cypress-design --allow-publish` (npm 11.15 or later; npm asks for 2FA).
+
+Until both are done, the release job fails to publish that package. `scripts/register-trusted-publishers.sh` registers every published package at once.
+
 ## Hosted styles
 
 `yarn workspace @cypress-design/css build:colors-css` (`css/src/generate-colors-css.ts`) writes `colors.css` and `tokens.css` into `docs/public/`, so build-free consumers can load them from `https://design.cypress.io/colors.css` and `https://design.cypress.io/tokens.css`.
