@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/vue-tabs",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "Deprecated: use @cypress-design/react-tabs instead. This Vue package no longer receives updates.",
   "repository": {
     "type": "git",
