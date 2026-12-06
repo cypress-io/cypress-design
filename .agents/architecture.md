@@ -45,7 +45,7 @@ Tooling enforces class order and token use:
 
 - Yarn version: `packageManager` in `package.json`. Setup steps, including fixing a global Yarn 1 shadowing Corepack, are in `ReadMe.md` under "Set up Node and Yarn".
 - Scripts: the root `package.json` `scripts`. The usual ones are `yarn dev` (watchers + Astro dev server) and `yarn build:docs`.
-- CI: `.github/workflows/`. `auto-approve-low-risk.yml` approves a PR as `cypress-bot[bot]` when Cursor Bugbot grades its current head **Low Risk**; a PR that touches a path in its `protectedPatterns` list always needs a human review. It runs on `pull_request_target`, so it runs as it is on `main` and must never check out or run PR code.
+- CI: `.github/workflows/`. `auto-approve-low-risk.yml` can approve a PR as `cypress-bot[bot]` without a person; its comments say when, and which paths always need a human review.
 - Before you push: run the checks in `ReadMe.md` under "Before you push". The pre-commit hook covers only ESLint, Prettier, and markdownlint, on staged files.
 
 ### Gotcha: editing source doesn't change what consumers see

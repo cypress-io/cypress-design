@@ -20,8 +20,10 @@ permissions:
 concurrency:
   group: auto-approve-low-risk-${{ github.event.pull_request.number }}
   # Runs queue per PR instead of cancelling, so a dismissal is never cut off
-  # mid-flight. GitHub keeps only one pending run per group and drops the rest;
-  # the head-SHA reconciliation below still converges when that happens.
+  # mid-flight. GitHub keeps only one pending run per group and drops the rest.
+  # That's safe: every run reads the PR's current state instead of trusting
+  # the event that started it, so whichever run survives reaches the same
+  # decision.
   cancel-in-progress: false
 
 env:
@@ -38,15 +40,43 @@ jobs:
       github.repository == 'cypress-io/cypress-design' &&
       github.event.pull_request.head.repo.full_name == github.repository
     steps:
+      # Reads the PR's current body, head and last body editor instead of the
+      # event payload, which can be stale by the time a queued run starts.
       - name: Extract risk level and reviewed SHA from CURSOR_SUMMARY
         id: risk-check
         uses: actions/github-script@v9
         with:
           script: |
-            const body = context.payload.pull_request.body || '';
+            const { repository } = await github.graphql(
+              `query($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequest(number: $number) {
+                    body
+                    headRefOid
+                    editor { __typename login }
+                  }
+                }
+              }`,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                number: context.payload.pull_request.number,
+              },
+            );
+            const pr = repository.pullRequest;
+            const body = pr.body || '';
 
+            // GraphQL names a GitHub App's bot by its slug (`cursor`); REST
+            // adds the `[bot]` suffix. Accept either.
+            const editor = pr.editor;
+            const summaryByBugbot =
+              editor?.__typename === 'Bot' && ['cursor', 'cursor[bot]'].includes(editor.login);
+
+            core.setOutput('head_sha', pr.headRefOid);
+            core.setOutput('summary_by_bugbot', String(summaryByBugbot));
             core.setOutput('is_low_risk', 'false');
             core.setOutput('reviewed_sha', '');
+            core.info(`Body last edited by ${editor ? `${editor.login} (${editor.__typename})` : 'nobody since it was opened'}.`);
 
             const summaryMatches = [...body.matchAll(/<!-- CURSOR_SUMMARY -->([\s\S]*?)<!-- \/CURSOR_SUMMARY -->/g)];
             if (summaryMatches.length === 0) {
@@ -93,13 +123,21 @@ jobs:
             const protectedPatterns = [
               /^\.github\//,
               /^\.cursor\//,
+              // Agent and review instructions. `.claude/commands/` symlinks
+              // into `.agents/skills/`, so both sides are protected.
               /^\.claude\//,
+              /^AGENTS\.md$/,
+              /^CLAUDE\.md$/,
+              /^\.agents\/skills\//,
+              /^\.agents\/(architecture|review-checklist)\.md$/,
               /^\.husky\//,
               /^\.yarn\//,
               /^\.yarnrc\.yml$/,
               /(^|\/)package\.json$/,
               /^yarn\.lock$/,
               /^\.nvmrc$/,
+              // Changeset intent files (`.changeset/*.md`) stay unprotected,
+              // majors included: a Low Risk grade covers the release it ships.
               /^\.changeset\/config\.json$/,
               /^scripts\//,
               /^turbo\.json$/,
@@ -115,6 +153,8 @@ jobs:
               /^\.markdownlint-cli2\.jsonc$/,
               /^\.vale(\.ini$|\/)/,
               /^cypress\.config\.ts$/,
+              /^cypress\/support\//,
+              /^_templates\//,
               /^\.percy\.yml$/,
               // Build configs, shared and per package, and the tooling they
               // run: these decide what every published package contains.
@@ -123,6 +163,8 @@ jobs:
               /(^|\/)tsconfig[^/]*\.json$/,
               /^packages\/rollup-plugin-tailwind-keep\//,
               /^icon-registry\/[^/]+\.m?js$/,
+              /(^|\/)postcss\.config\.[cm]?js$/,
+              /^css\/src\/generate-colors-css\.ts$/,
             ];
 
             const pr = context.payload.pull_request;
@@ -181,9 +223,8 @@ jobs:
           TOUCHES_PROTECTED: ${{ steps.path-check.outputs.touches_protected }}
           REVIEW_ID: ${{ steps.existing-approval.outputs.review_id }}
           APPROVAL_SHA: ${{ steps.existing-approval.outputs.commit_id }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          SENDER_TYPE: ${{ github.event.sender.type }}
-          SENDER_LOGIN: ${{ github.event.sender.login }}
+          HEAD_SHA: ${{ steps.risk-check.outputs.head_sha }}
+          SUMMARY_BY_BUGBOT: ${{ steps.risk-check.outputs.summary_by_bugbot }}
           AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
         run: |
           SHOULD_DISMISS=false
@@ -205,16 +246,18 @@ jobs:
             fi
           fi
 
-          # Approve only when Bugbot itself just wrote the summary (a person
-          # editing the body never triggers an approval), the commit it graded
-          # is the current head, no protected path changed, and the author is a
-          # person. Bot-opened PRs, such as the Changesets "version packages"
-          # PR that publishes to npm on merge, always get a human review.
+          # Approve only when Bugbot was the last to edit the body, so the
+          # summary is its own, the commit it graded is the current head, no
+          # protected path changed, and the author is a person. A person
+          # editing the body after Bugbot makes them the last editor, so the PR
+          # falls back to a human review. Bot-opened PRs, such as the
+          # Changesets "version packages" PR that publishes to npm on merge,
+          # always get a human review. The job-level `if` and the write-access
+          # step below add the same-repo and write-access conditions.
           if [ "$IS_LOW_RISK" = "true" ] \
              && [ "$TOUCHES_PROTECTED" = "false" ] \
              && [ "$AUTHOR_TYPE" = "User" ] \
-             && [ "$SENDER_TYPE" = "Bot" ] \
-             && [ "$SENDER_LOGIN" = "cursor[bot]" ] \
+             && [ "$SUMMARY_BY_BUGBOT" = "true" ] \
              && [ "$REVIEWED_SHA" = "$HEAD_SHA" ]; then
             if [ -z "$REVIEW_ID" ] || [ "$SHOULD_DISMISS" = "true" ]; then
               SHOULD_APPROVE=true
@@ -226,7 +269,7 @@ jobs:
           echo "dismiss_reason=$DISMISS_REASON" >> "$GITHUB_OUTPUT"
 
           if [ "$SHOULD_DISMISS" = "false" ] && [ "$SHOULD_APPROVE" = "false" ]; then
-            echo "::notice::No reconciliation needed (is_low_risk=$IS_LOW_RISK, touches_protected=$TOUCHES_PROTECTED, author_type=$AUTHOR_TYPE, reviewed_sha=${REVIEWED_SHA:0:7}, head_sha=${HEAD_SHA:0:7}, approval=${REVIEW_ID:-none} for ${APPROVAL_SHA:0:7})."
+            echo "::notice::No reconciliation needed (is_low_risk=$IS_LOW_RISK, touches_protected=$TOUCHES_PROTECTED, author_type=$AUTHOR_TYPE, summary_by_bugbot=$SUMMARY_BY_BUGBOT, reviewed_sha=${REVIEWED_SHA:0:7}, head_sha=${HEAD_SHA:0:7}, approval=${REVIEW_ID:-none} for ${APPROVAL_SHA:0:7})."
           fi
 
       - name: Generate Cypress Bot App token
@@ -244,11 +287,27 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           DISMISS_MESSAGE: ${{ steps.action.outputs.dismiss_reason }}
+          REVIEW_URL: /repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/reviews/${{ steps.existing-approval.outputs.review_id }}
         run: |
-          gh api \
-            --method PUT \
-            "/repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/reviews/${{ steps.existing-approval.outputs.review_id }}/dismissals" \
-            -f message="$DISMISS_MESSAGE"
+          # GitHub dismisses approvals on push by itself when "Dismiss stale
+          # pull request approvals" is on, which can beat this step. An
+          # approval that's already gone counts as dismissed, so the approve
+          # step below still runs.
+          still_approved() {
+            [ "$(gh api "$REVIEW_URL" --jq '.state')" = "APPROVED" ]
+          }
+
+          if ! still_approved; then
+            echo "::notice::The approval was already dismissed."
+            exit 0
+          fi
+
+          if ! gh api --method PUT "$REVIEW_URL/dismissals" -f message="$DISMISS_MESSAGE"; then
+            if still_approved; then
+              exit 1
+            fi
+            echo "::notice::The approval was dismissed while this step ran."
+          fi
 
       - name: Verify PR author has write access
         if: steps.action.outputs.should_approve == 'true'
@@ -281,5 +340,5 @@ jobs:
           gh api \
             --method POST \
             "/repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/reviews" \
-            -f commit_id="${{ github.event.pull_request.head.sha }}" \
+            -f commit_id="${{ steps.risk-check.outputs.head_sha }}" \
             -f event="APPROVE"
