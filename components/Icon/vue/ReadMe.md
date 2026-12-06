@@ -1,5 +1,7 @@
 # Icon
 
+> **Deprecated.** `@cypress-design/vue-icon` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-icon`](https://www.npmjs.com/package/@cypress-design/react-icon) instead.
+
 ## Install
 
 ```bash

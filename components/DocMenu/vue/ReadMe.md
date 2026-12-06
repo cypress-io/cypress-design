@@ -1,5 +1,7 @@
 # DocMenu
 
+> **Deprecated.** `@cypress-design/vue-docmenu` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-docmenu`](https://www.npmjs.com/package/@cypress-design/react-docmenu) instead.
+
 ## Install
 
 ```bash

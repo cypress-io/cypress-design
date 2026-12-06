@@ -36,21 +36,15 @@ Components need the css package to work properly. Make sure you have fully setup
 
 To make sure each component fix is never blocked by an ongoing refactoring, we decided to publish each component as its own package.
 
-If you want to install the Cypress Button, run
-
-```bash
-npm install @cypress-design/vue-button
-```
-
-At Cypress, we prefer using Vuejs to build new apps.
-
-Since some projects at Cypress already use React as a framework, we decided to still publish each component as a react version and a vue version.
-
-If you want to install the Cypress Button, and your project still uses React, install the react version
+Install the React package for each component you need. For the Cypress Button, run
 
 ```bash
 npm install @cypress-design/react-button
 ```
+
+### Vue packages are deprecated
+
+The `@cypress-design/vue-*` packages are deprecated. They stay in this repo and on npm, but they get no new features, fixes, or releases. All forward changes and releases are for the React packages. If your project uses a Vue package, plan to move to its React counterpart.
 
 See [Published packages](#published-packages) for every component package, and [the docs](https://design.cypress.io) for how to use each one.
 
@@ -58,7 +52,7 @@ See [Published packages](#published-packages) for every component package, and [
 
 Each badge shows the package name and its latest version on npm. Select a badge to open the package page.
 
-| Vue                                                                                                                                                                                                                           | React                                                                                                                                                                                                                                     |
+| Vue (deprecated)                                                                                                                                                                                                              | React                                                                                                                                                                                                                                     |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [![@cypress-design/vue-accordion](https://img.shields.io/npm/v/@cypress-design/vue-accordion?label=%40cypress-design%2Fvue-accordion&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-accordion)         | [![@cypress-design/react-accordion](https://img.shields.io/npm/v/@cypress-design/react-accordion?label=%40cypress-design%2Freact-accordion&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-accordion)             |
 | [![@cypress-design/vue-alert](https://img.shields.io/npm/v/@cypress-design/vue-alert?label=%40cypress-design%2Fvue-alert&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-alert)                         | [![@cypress-design/react-alert](https://img.shields.io/npm/v/@cypress-design/react-alert?label=%40cypress-design%2Freact-alert&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-alert)                             |
@@ -97,7 +91,7 @@ Each badge shows the package name and its latest version on npm. Select a badge 
 
 - Reusable UI element used across 2+ Cypress products
 - Has a clear, documented API (props, variants, states)
-- Needs both React and Vue implementations
+- Ships as a React package (Vue packages are deprecated; don't add new ones)
 - Example: Button, Modal, Tabs, Menu
 
 **When to add to `/packages` instead:**
@@ -156,7 +150,7 @@ yarn new:component
 
 The system will ask you to provide the name of the component and generate all the files needed to start writing it.
 
-In the new directory, you will find a React and a Vuejs version to complete. Each framework folder will also contain a stories file.
+In the new directory, you will find a React and a Vue version. Complete the React version and delete the generated `vue/` folder: Vue packages are deprecated.
 
 ### Adding a new icon
 
@@ -175,7 +169,7 @@ Once added, adjust the SVG attributes for the icon generation tool:
 
 Verify your icon: `yarn dev`, navigate to the `icons` page, search for it, and adjust colors as needed.
 
-When adding or updating an icon, bump the minor version in a Changeset for `@cypress-design/icon-registry`, `@cypress-design/react-icon`, and `@cypress-design/vue-icon` (use `yarn changeset`).
+When adding or updating an icon, bump the minor version in a Changeset for `@cypress-design/icon-registry` and `@cypress-design/react-icon` (use `yarn changeset`). `@cypress-design/vue-icon` is deprecated and no longer released.
 
 ### Updating the component generator
 

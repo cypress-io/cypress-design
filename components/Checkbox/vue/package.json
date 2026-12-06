@@ -1,6 +1,7 @@
 {
   "name": "@cypress-design/vue-checkbox",
   "version": "1.2.0",
+  "description": "Deprecated: use @cypress-design/react-checkbox instead. This Vue package no longer receives updates.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cypress-io/cypress-design.git",

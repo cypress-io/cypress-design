@@ -1,6 +1,7 @@
 {
   "name": "@cypress-design/vue-favicon",
   "version": "1.0.0",
+  "description": "Deprecated: use @cypress-design/react-favicon instead. This Vue package no longer receives updates.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cypress-io/cypress-design.git",

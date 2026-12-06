@@ -1,5 +1,7 @@
 # Select
 
+> **Deprecated.** `@cypress-design/vue-select` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-select`](https://www.npmjs.com/package/@cypress-design/react-select) instead.
+
 ## Install
 
 ```bash

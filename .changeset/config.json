@@ -7,13 +7,7 @@
     }
   ],
   "commit": false,
-  "fixed": [
-    [
-      "@cypress-design/icon-registry",
-      "@cypress-design/react-icon",
-      "@cypress-design/vue-icon"
-    ]
-  ],
+  "fixed": [["@cypress-design/icon-registry", "@cypress-design/react-icon"]],
   "linked": [],
   "access": "public",
   "baseBranch": "main",

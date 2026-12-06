@@ -1,6 +1,7 @@
 {
   "name": "@cypress-design/vue-statusicon",
   "version": "1.0.2",
+  "description": "Deprecated: use @cypress-design/react-statusicon instead. This Vue package no longer receives updates.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cypress-io/cypress-design.git",
