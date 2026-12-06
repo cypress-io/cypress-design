@@ -46,7 +46,7 @@ npm install @cypress-design/react-button
 
 The `@cypress-design/vue-*` packages are deprecated. They stay in this repo and on npm, but they get no new features, fixes, or releases. All forward changes and releases are for the React packages. If your project uses a Vue package, plan to move to its React counterpart. See [Deprecated Vue packages](#deprecated-vue-packages) for each one.
 
-Changesets ignores the Vue packages (`ignore` in `.changeset/config.json`), so a changeset can't give them a new version to publish. If a Vue package needs an emergency fix, such as a security issue, follow [`.agents/skills/emergency-vue-release.md`](.agents/skills/emergency-vue-release.md).
+If a Vue package needs an emergency fix, such as a security issue, follow [`.agents/skills/emergency-vue-release.md`](.agents/skills/emergency-vue-release.md).
 
 See [Published packages](#published-packages) for every supported component package, and [the docs](https://design.cypress.io) for how to use each one.
 
