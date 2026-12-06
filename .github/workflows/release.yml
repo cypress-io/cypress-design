@@ -16,9 +16,28 @@ jobs:
       packages: write
       pull-requests: write
       issues: read
+    env:
+      HAS_BOT_KEY: ${{ secrets.CYPRESS_BOT_APP_PRIVATE_KEY != '' }}
     steps:
+      ## GitHub won't run CI on a version PR pushed with GITHUB_TOKEN without a
+      ## manual "Approve and run". Pushing as the cypress-bot app runs it as usual.
+      - name: Create cypress-bot token
+        id: app-token
+        if: env.HAS_BOT_KEY == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.CYPRESS_BOT_APP_ID }}
+          private-key: ${{ secrets.CYPRESS_BOT_APP_PRIVATE_KEY }}
+
+      - name: Warn when falling back to GITHUB_TOKEN
+        if: env.HAS_BOT_KEY != 'true'
+        run: echo "::warning::CYPRESS_BOT_APP_PRIVATE_KEY isn't available to this repo, so the version PR is pushed with GITHUB_TOKEN and its CI needs a manual 'Approve and run'."
+
       - name: Checkout branch
         uses: actions/checkout@v7
+        with:
+          ## changesets/action pushes the version PR with these credentials
+          token: ${{ steps.app-token.outputs.token || github.token }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -61,7 +80,7 @@ jobs:
           commit: 'ci(changesets): version packages'
           title: 'ci(changesets): version packages'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
 
       # The version step leaves the version PR branch, with its bumped
       # versions, checked out.
