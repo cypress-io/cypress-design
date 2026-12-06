@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/vue-textbox",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Deprecated: use @cypress-design/react-textbox instead. This Vue package no longer receives updates.",
   "repository": {
     "type": "git",

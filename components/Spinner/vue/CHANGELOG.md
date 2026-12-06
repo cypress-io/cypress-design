@@ -1,5 +1,11 @@
 # @cypress-design/vue-spinner
 
+## 1.0.3
+
+### Patch Changes
+
+- [#833](https://github.com/cypress-io/cypress-design/pull/833) [`f10b15a`](https://github.com/cypress-io/cypress-design/commit/f10b15a94545a1d4a8684ac9df77434364552c0c) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Deprecate the Vue packages. This is their final release: they get no further updates, and the Cypress Design System continues with React only. Each README and package description points to the matching `@cypress-design/react-*` package.
+
 ## 1.0.2
 
 ### Patch Changes
