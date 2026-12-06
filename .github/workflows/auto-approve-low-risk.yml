@@ -292,18 +292,25 @@ jobs:
           # GitHub dismisses approvals on push by itself when "Dismiss stale
           # pull request approvals" is on, which can beat this step. An
           # approval that's already gone counts as dismissed, so the approve
-          # step below still runs.
-          still_approved() {
-            [ "$(gh api "$REVIEW_URL" --jq '.state')" = "APPROVED" ]
+          # step below still runs. A failed lookup is never read as dismissed:
+          # it fails the step, so a stale approval can't stay in place.
+          review_state() {
+            local state
+            state=$(gh api "$REVIEW_URL" --jq '.state') || return 1
+            [ -n "$state" ] || return 1
+            echo "$state"
           }
 
-          if ! still_approved; then
-            echo "::notice::The approval was already dismissed."
+          state=$(review_state) || { echo "::error::Couldn't read the review's state."; exit 1; }
+          if [ "$state" != "APPROVED" ]; then
+            echo "::notice::The approval was already dismissed (state: $state)."
             exit 0
           fi
 
           if ! gh api --method PUT "$REVIEW_URL/dismissals" -f message="$DISMISS_MESSAGE"; then
-            if still_approved; then
+            state=$(review_state) || { echo "::error::Dismissal failed and the review's state couldn't be read."; exit 1; }
+            if [ "$state" = "APPROVED" ]; then
+              echo "::error::Dismissal failed and the approval still stands."
               exit 1
             fi
             echo "::notice::The approval was dismissed while this step ran."
