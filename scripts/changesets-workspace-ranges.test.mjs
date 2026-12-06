@@ -55,6 +55,7 @@ beforeEach(() => {
     ...repoConfig,
     changelog: false,
     fixed: [],
+    ignore: [],
   })
 })
 
