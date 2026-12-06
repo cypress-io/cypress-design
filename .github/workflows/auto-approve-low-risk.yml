@@ -105,13 +105,24 @@ jobs:
               /^turbo\.json$/,
               /^vercel\.json$/,
               /^vercel-build-docs\.sh$/,
+              /^docs\/astro\.config\.mjs$/,
               /^eslint\.config\.js$/,
+              /^packages\/eslint-plugin\//,
+              /^\.prettierrc\.json$/,
+              /^\.prettierignore$/,
               /^knip\.ts$/,
               /^lint-staged\.config\.mjs$/,
               /^\.markdownlint-cli2\.jsonc$/,
               /^\.vale(\.ini$|\/)/,
               /^cypress\.config\.ts$/,
               /^\.percy\.yml$/,
+              // Build configs, shared and per package, and the tooling they
+              // run: these decide what every published package contains.
+              /(^|\/)([\w-]+\.)?rollup(\.dts)?\.config\.mjs$/,
+              /(^|\/)([\w-]+\.)?vite\.config\.ts$/,
+              /(^|\/)tsconfig[^/]*\.json$/,
+              /^packages\/rollup-plugin-tailwind-keep\//,
+              /^icon-registry\/[^/]+\.m?js$/,
             ];
 
             const pr = context.payload.pull_request;
