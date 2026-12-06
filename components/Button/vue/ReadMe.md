@@ -1,5 +1,7 @@
 # Button
 
+> **Deprecated.** `@cypress-design/vue-button` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-button`](https://www.npmjs.com/package/@cypress-design/react-button) instead.
+
 ## Install
 
 The button component is contained in the `@cypress-design/vue-button` package. You'll also want to install `@cypress-design/constants-button` to get proper types for TypeScript.

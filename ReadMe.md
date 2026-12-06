@@ -36,51 +36,72 @@ Components need the css package to work properly. Make sure you have fully setup
 
 To make sure each component fix is never blocked by an ongoing refactoring, we decided to publish each component as its own package.
 
-If you want to install the Cypress Button, run
-
-```bash
-npm install @cypress-design/vue-button
-```
-
-At Cypress, we prefer using Vuejs to build new apps.
-
-Since some projects at Cypress already use React as a framework, we decided to still publish each component as a react version and a vue version.
-
-If you want to install the Cypress Button, and your project still uses React, install the react version
+Install the React package for each component you need. For the Cypress Button, run
 
 ```bash
 npm install @cypress-design/react-button
 ```
 
-See [Published packages](#published-packages) for every component package, and [the docs](https://design.cypress.io) for how to use each one.
+### Vue packages are deprecated
+
+The `@cypress-design/vue-*` packages are deprecated. They stay in this repo and on npm, but they get no new features, fixes, or releases. All forward changes and releases are for the React packages. If your project uses a Vue package, plan to move to its React counterpart. See [Deprecated Vue packages](#deprecated-vue-packages) for each one.
+
+See [Published packages](#published-packages) for every supported component package, and [the docs](https://design.cypress.io) for how to use each one.
 
 ### Published packages
 
 Each badge shows the package name and its latest version on npm. Select a badge to open the package page.
 
-| Vue                                                                                                                                                                                                                           | React                                                                                                                                                                                                                                     |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [![@cypress-design/vue-accordion](https://img.shields.io/npm/v/@cypress-design/vue-accordion?label=%40cypress-design%2Fvue-accordion&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-accordion)         | [![@cypress-design/react-accordion](https://img.shields.io/npm/v/@cypress-design/react-accordion?label=%40cypress-design%2Freact-accordion&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-accordion)             |
-| [![@cypress-design/vue-alert](https://img.shields.io/npm/v/@cypress-design/vue-alert?label=%40cypress-design%2Fvue-alert&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-alert)                         | [![@cypress-design/react-alert](https://img.shields.io/npm/v/@cypress-design/react-alert?label=%40cypress-design%2Freact-alert&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-alert)                             |
-| [![@cypress-design/vue-button](https://img.shields.io/npm/v/@cypress-design/vue-button?label=%40cypress-design%2Fvue-button&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-button)                     | [![@cypress-design/react-button](https://img.shields.io/npm/v/@cypress-design/react-button?label=%40cypress-design%2Freact-button&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-button)                         |
-| [![@cypress-design/vue-checkbox](https://img.shields.io/npm/v/@cypress-design/vue-checkbox?label=%40cypress-design%2Fvue-checkbox&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-checkbox)             | [![@cypress-design/react-checkbox](https://img.shields.io/npm/v/@cypress-design/react-checkbox?label=%40cypress-design%2Freact-checkbox&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-checkbox)                 |
-| [![@cypress-design/vue-docmenu](https://img.shields.io/npm/v/@cypress-design/vue-docmenu?label=%40cypress-design%2Fvue-docmenu&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-docmenu)                 | [![@cypress-design/react-docmenu](https://img.shields.io/npm/v/@cypress-design/react-docmenu?label=%40cypress-design%2Freact-docmenu&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-docmenu)                     |
-| [![@cypress-design/vue-favicon](https://img.shields.io/npm/v/@cypress-design/vue-favicon?label=%40cypress-design%2Fvue-favicon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-favicon)                 | [![@cypress-design/react-favicon](https://img.shields.io/npm/v/@cypress-design/react-favicon?label=%40cypress-design%2Freact-favicon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-favicon)                     |
-| [![@cypress-design/vue-icon](https://img.shields.io/npm/v/@cypress-design/vue-icon?label=%40cypress-design%2Fvue-icon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-icon)                             | [![@cypress-design/react-icon](https://img.shields.io/npm/v/@cypress-design/react-icon?label=%40cypress-design%2Freact-icon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-icon)                                 |
-| [![@cypress-design/vue-logo](https://img.shields.io/npm/v/@cypress-design/vue-logo?label=%40cypress-design%2Fvue-logo&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-logo)                             | [![@cypress-design/react-logo](https://img.shields.io/npm/v/@cypress-design/react-logo?label=%40cypress-design%2Freact-logo&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-logo)                                 |
-| [![@cypress-design/vue-menu](https://img.shields.io/npm/v/@cypress-design/vue-menu?label=%40cypress-design%2Fvue-menu&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-menu)                             | [![@cypress-design/react-menu](https://img.shields.io/npm/v/@cypress-design/react-menu?label=%40cypress-design%2Freact-menu&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-menu)                                 |
-| [![@cypress-design/vue-modal](https://img.shields.io/npm/v/@cypress-design/vue-modal?label=%40cypress-design%2Fvue-modal&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-modal)                         | [![@cypress-design/react-modal](https://img.shields.io/npm/v/@cypress-design/react-modal?label=%40cypress-design%2Freact-modal&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-modal)                             |
-| [![@cypress-design/vue-progressbar](https://img.shields.io/npm/v/@cypress-design/vue-progressbar?label=%40cypress-design%2Fvue-progressbar&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-progressbar) | [![@cypress-design/react-progressbar](https://img.shields.io/npm/v/@cypress-design/react-progressbar?label=%40cypress-design%2Freact-progressbar&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-progressbar)     |
-| [![@cypress-design/vue-runresults](https://img.shields.io/npm/v/@cypress-design/vue-runresults?label=%40cypress-design%2Fvue-runresults&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-runresults)     | [![@cypress-design/react-runresults](https://img.shields.io/npm/v/@cypress-design/react-runresults?label=%40cypress-design%2Freact-runresults&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-runresults)         |
-| [![@cypress-design/vue-select](https://img.shields.io/npm/v/@cypress-design/vue-select?label=%40cypress-design%2Fvue-select&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-select)                     | [![@cypress-design/react-select](https://img.shields.io/npm/v/@cypress-design/react-select?label=%40cypress-design%2Freact-select&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-select)                         |
-| No Vue package                                                                                                                                                                                                                | [![@cypress-design/react-spec-results](https://img.shields.io/npm/v/@cypress-design/react-spec-results?label=%40cypress-design%2Freact-spec-results&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-spec-results) |
-| [![@cypress-design/vue-spinner](https://img.shields.io/npm/v/@cypress-design/vue-spinner?label=%40cypress-design%2Fvue-spinner&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-spinner)                 | [![@cypress-design/react-spinner](https://img.shields.io/npm/v/@cypress-design/react-spinner?label=%40cypress-design%2Freact-spinner&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-spinner)                     |
-| [![@cypress-design/vue-statusicon](https://img.shields.io/npm/v/@cypress-design/vue-statusicon?label=%40cypress-design%2Fvue-statusicon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-statusicon)     | [![@cypress-design/react-statusicon](https://img.shields.io/npm/v/@cypress-design/react-statusicon?label=%40cypress-design%2Freact-statusicon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-statusicon)         |
-| [![@cypress-design/vue-tabs](https://img.shields.io/npm/v/@cypress-design/vue-tabs?label=%40cypress-design%2Fvue-tabs&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-tabs)                             | [![@cypress-design/react-tabs](https://img.shields.io/npm/v/@cypress-design/react-tabs?label=%40cypress-design%2Freact-tabs&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-tabs)                                 |
-| [![@cypress-design/vue-tag](https://img.shields.io/npm/v/@cypress-design/vue-tag?label=%40cypress-design%2Fvue-tag&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-tag)                                 | [![@cypress-design/react-tag](https://img.shields.io/npm/v/@cypress-design/react-tag?label=%40cypress-design%2Freact-tag&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-tag)                                     |
-| [![@cypress-design/vue-testresult](https://img.shields.io/npm/v/@cypress-design/vue-testresult?label=%40cypress-design%2Fvue-testresult&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-testresult)     | [![@cypress-design/react-testresult](https://img.shields.io/npm/v/@cypress-design/react-testresult?label=%40cypress-design%2Freact-testresult&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-testresult)         |
-| [![@cypress-design/vue-textbox](https://img.shields.io/npm/v/@cypress-design/vue-textbox?label=%40cypress-design%2Fvue-textbox&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-textbox)                 | [![@cypress-design/react-textbox](https://img.shields.io/npm/v/@cypress-design/react-textbox?label=%40cypress-design%2Freact-textbox&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-textbox)                     |
-| [![@cypress-design/vue-tooltip](https://img.shields.io/npm/v/@cypress-design/vue-tooltip?label=%40cypress-design%2Fvue-tooltip&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-tooltip)                 | [![@cypress-design/react-tooltip](https://img.shields.io/npm/v/@cypress-design/react-tooltip?label=%40cypress-design%2Freact-tooltip&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-tooltip)                     |
+| React                                                                                                                                                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [![@cypress-design/react-accordion](https://img.shields.io/npm/v/@cypress-design/react-accordion?label=%40cypress-design%2Freact-accordion&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-accordion)             |
+| [![@cypress-design/react-alert](https://img.shields.io/npm/v/@cypress-design/react-alert?label=%40cypress-design%2Freact-alert&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-alert)                             |
+| [![@cypress-design/react-button](https://img.shields.io/npm/v/@cypress-design/react-button?label=%40cypress-design%2Freact-button&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-button)                         |
+| [![@cypress-design/react-checkbox](https://img.shields.io/npm/v/@cypress-design/react-checkbox?label=%40cypress-design%2Freact-checkbox&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-checkbox)                 |
+| [![@cypress-design/react-docmenu](https://img.shields.io/npm/v/@cypress-design/react-docmenu?label=%40cypress-design%2Freact-docmenu&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-docmenu)                     |
+| [![@cypress-design/react-favicon](https://img.shields.io/npm/v/@cypress-design/react-favicon?label=%40cypress-design%2Freact-favicon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-favicon)                     |
+| [![@cypress-design/react-icon](https://img.shields.io/npm/v/@cypress-design/react-icon?label=%40cypress-design%2Freact-icon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-icon)                                 |
+| [![@cypress-design/react-logo](https://img.shields.io/npm/v/@cypress-design/react-logo?label=%40cypress-design%2Freact-logo&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-logo)                                 |
+| [![@cypress-design/react-menu](https://img.shields.io/npm/v/@cypress-design/react-menu?label=%40cypress-design%2Freact-menu&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-menu)                                 |
+| [![@cypress-design/react-modal](https://img.shields.io/npm/v/@cypress-design/react-modal?label=%40cypress-design%2Freact-modal&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-modal)                             |
+| [![@cypress-design/react-progressbar](https://img.shields.io/npm/v/@cypress-design/react-progressbar?label=%40cypress-design%2Freact-progressbar&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-progressbar)     |
+| [![@cypress-design/react-runresults](https://img.shields.io/npm/v/@cypress-design/react-runresults?label=%40cypress-design%2Freact-runresults&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-runresults)         |
+| [![@cypress-design/react-select](https://img.shields.io/npm/v/@cypress-design/react-select?label=%40cypress-design%2Freact-select&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-select)                         |
+| [![@cypress-design/react-spec-results](https://img.shields.io/npm/v/@cypress-design/react-spec-results?label=%40cypress-design%2Freact-spec-results&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-spec-results) |
+| [![@cypress-design/react-spinner](https://img.shields.io/npm/v/@cypress-design/react-spinner?label=%40cypress-design%2Freact-spinner&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-spinner)                     |
+| [![@cypress-design/react-statusicon](https://img.shields.io/npm/v/@cypress-design/react-statusicon?label=%40cypress-design%2Freact-statusicon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-statusicon)         |
+| [![@cypress-design/react-tabs](https://img.shields.io/npm/v/@cypress-design/react-tabs?label=%40cypress-design%2Freact-tabs&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-tabs)                                 |
+| [![@cypress-design/react-tag](https://img.shields.io/npm/v/@cypress-design/react-tag?label=%40cypress-design%2Freact-tag&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-tag)                                     |
+| [![@cypress-design/react-testresult](https://img.shields.io/npm/v/@cypress-design/react-testresult?label=%40cypress-design%2Freact-testresult&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-testresult)         |
+| [![@cypress-design/react-textbox](https://img.shields.io/npm/v/@cypress-design/react-textbox?label=%40cypress-design%2Freact-textbox&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-textbox)                     |
+| [![@cypress-design/react-tooltip](https://img.shields.io/npm/v/@cypress-design/react-tooltip?label=%40cypress-design%2Freact-tooltip&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-tooltip)                     |
+
+### Deprecated Vue packages
+
+These packages stay on npm but no longer get features, fixes, or releases. Use the React package in the same row instead.
+
+| Vue (deprecated)                                                                                                                                                                                                              | Use instead                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [![@cypress-design/vue-accordion](https://img.shields.io/npm/v/@cypress-design/vue-accordion?label=%40cypress-design%2Fvue-accordion&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-accordion)         | [`@cypress-design/react-accordion`](https://www.npmjs.com/package/@cypress-design/react-accordion)     |
+| [![@cypress-design/vue-alert](https://img.shields.io/npm/v/@cypress-design/vue-alert?label=%40cypress-design%2Fvue-alert&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-alert)                         | [`@cypress-design/react-alert`](https://www.npmjs.com/package/@cypress-design/react-alert)             |
+| [![@cypress-design/vue-button](https://img.shields.io/npm/v/@cypress-design/vue-button?label=%40cypress-design%2Fvue-button&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-button)                     | [`@cypress-design/react-button`](https://www.npmjs.com/package/@cypress-design/react-button)           |
+| [![@cypress-design/vue-checkbox](https://img.shields.io/npm/v/@cypress-design/vue-checkbox?label=%40cypress-design%2Fvue-checkbox&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-checkbox)             | [`@cypress-design/react-checkbox`](https://www.npmjs.com/package/@cypress-design/react-checkbox)       |
+| [![@cypress-design/vue-docmenu](https://img.shields.io/npm/v/@cypress-design/vue-docmenu?label=%40cypress-design%2Fvue-docmenu&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-docmenu)                 | [`@cypress-design/react-docmenu`](https://www.npmjs.com/package/@cypress-design/react-docmenu)         |
+| [![@cypress-design/vue-favicon](https://img.shields.io/npm/v/@cypress-design/vue-favicon?label=%40cypress-design%2Fvue-favicon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-favicon)                 | [`@cypress-design/react-favicon`](https://www.npmjs.com/package/@cypress-design/react-favicon)         |
+| [![@cypress-design/vue-icon](https://img.shields.io/npm/v/@cypress-design/vue-icon?label=%40cypress-design%2Fvue-icon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-icon)                             | [`@cypress-design/react-icon`](https://www.npmjs.com/package/@cypress-design/react-icon)               |
+| [![@cypress-design/vue-logo](https://img.shields.io/npm/v/@cypress-design/vue-logo?label=%40cypress-design%2Fvue-logo&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-logo)                             | [`@cypress-design/react-logo`](https://www.npmjs.com/package/@cypress-design/react-logo)               |
+| [![@cypress-design/vue-menu](https://img.shields.io/npm/v/@cypress-design/vue-menu?label=%40cypress-design%2Fvue-menu&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-menu)                             | [`@cypress-design/react-menu`](https://www.npmjs.com/package/@cypress-design/react-menu)               |
+| [![@cypress-design/vue-modal](https://img.shields.io/npm/v/@cypress-design/vue-modal?label=%40cypress-design%2Fvue-modal&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-modal)                         | [`@cypress-design/react-modal`](https://www.npmjs.com/package/@cypress-design/react-modal)             |
+| [![@cypress-design/vue-progressbar](https://img.shields.io/npm/v/@cypress-design/vue-progressbar?label=%40cypress-design%2Fvue-progressbar&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-progressbar) | [`@cypress-design/react-progressbar`](https://www.npmjs.com/package/@cypress-design/react-progressbar) |
+| [![@cypress-design/vue-runresults](https://img.shields.io/npm/v/@cypress-design/vue-runresults?label=%40cypress-design%2Fvue-runresults&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-runresults)     | [`@cypress-design/react-runresults`](https://www.npmjs.com/package/@cypress-design/react-runresults)   |
+| [![@cypress-design/vue-select](https://img.shields.io/npm/v/@cypress-design/vue-select?label=%40cypress-design%2Fvue-select&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-select)                     | [`@cypress-design/react-select`](https://www.npmjs.com/package/@cypress-design/react-select)           |
+| [![@cypress-design/vue-spinner](https://img.shields.io/npm/v/@cypress-design/vue-spinner?label=%40cypress-design%2Fvue-spinner&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-spinner)                 | [`@cypress-design/react-spinner`](https://www.npmjs.com/package/@cypress-design/react-spinner)         |
+| [![@cypress-design/vue-statusicon](https://img.shields.io/npm/v/@cypress-design/vue-statusicon?label=%40cypress-design%2Fvue-statusicon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-statusicon)     | [`@cypress-design/react-statusicon`](https://www.npmjs.com/package/@cypress-design/react-statusicon)   |
+| [![@cypress-design/vue-tabs](https://img.shields.io/npm/v/@cypress-design/vue-tabs?label=%40cypress-design%2Fvue-tabs&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-tabs)                             | [`@cypress-design/react-tabs`](https://www.npmjs.com/package/@cypress-design/react-tabs)               |
+| [![@cypress-design/vue-tag](https://img.shields.io/npm/v/@cypress-design/vue-tag?label=%40cypress-design%2Fvue-tag&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-tag)                                 | [`@cypress-design/react-tag`](https://www.npmjs.com/package/@cypress-design/react-tag)                 |
+| [![@cypress-design/vue-testresult](https://img.shields.io/npm/v/@cypress-design/vue-testresult?label=%40cypress-design%2Fvue-testresult&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-testresult)     | [`@cypress-design/react-testresult`](https://www.npmjs.com/package/@cypress-design/react-testresult)   |
+| [![@cypress-design/vue-textbox](https://img.shields.io/npm/v/@cypress-design/vue-textbox?label=%40cypress-design%2Fvue-textbox&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-textbox)                 | [`@cypress-design/react-textbox`](https://www.npmjs.com/package/@cypress-design/react-textbox)         |
+| [![@cypress-design/vue-tooltip](https://img.shields.io/npm/v/@cypress-design/vue-tooltip?label=%40cypress-design%2Fvue-tooltip&style=flat-square)](https://www.npmjs.com/package/@cypress-design/vue-tooltip)                 | [`@cypress-design/react-tooltip`](https://www.npmjs.com/package/@cypress-design/react-tooltip)         |
 
 ## Contributing
 
@@ -97,7 +118,7 @@ Each badge shows the package name and its latest version on npm. Select a badge 
 
 - Reusable UI element used across 2+ Cypress products
 - Has a clear, documented API (props, variants, states)
-- Needs both React and Vue implementations
+- Ships as a React package (Vue packages are deprecated; don't add new ones)
 - Example: Button, Modal, Tabs, Menu
 
 **When to add to `/packages` instead:**
@@ -156,7 +177,7 @@ yarn new:component
 
 The system will ask you to provide the name of the component and generate all the files needed to start writing it.
 
-In the new directory, you will find a React and a Vuejs version to complete. Each framework folder will also contain a stories file.
+In the new directory, you will find a React and a Vue version. Complete the React version and delete the generated `vue/` folder: Vue packages are deprecated.
 
 ### Adding a new icon
 
@@ -175,7 +196,7 @@ Once added, adjust the SVG attributes for the icon generation tool:
 
 Verify your icon: `yarn dev`, navigate to the `icons` page, search for it, and adjust colors as needed.
 
-When adding or updating an icon, bump the minor version in a Changeset for `@cypress-design/icon-registry`, `@cypress-design/react-icon`, and `@cypress-design/vue-icon` (use `yarn changeset`).
+When adding or updating an icon, bump the minor version in a Changeset for `@cypress-design/icon-registry` and `@cypress-design/react-icon` (use `yarn changeset`). `@cypress-design/vue-icon` is deprecated and no longer released.
 
 ### Updating the component generator
 

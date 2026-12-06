@@ -1,6 +1,7 @@
 {
   "name": "@cypress-design/vue-icon",
   "version": "3.6.0",
+  "description": "Deprecated: use @cypress-design/react-icon instead. This Vue package no longer receives updates.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cypress-io/cypress-design.git",
