@@ -3,7 +3,9 @@
  * republishes a dependent when a dependency's release leaves its range, and
  * leaves it alone otherwise. This runs the real release plan against a fixture
  * using the repo's `.changeset/config.json`, so a Changesets upgrade that
- * changes either behavior fails here.
+ * changes either behavior fails here. Changesets rejects an `ignore` glob that
+ * matches no package, so the base fixture clears `ignore`, and the Vue lock
+ * cases name their packages to match the repo's glob.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
@@ -55,6 +57,7 @@ beforeEach(() => {
     ...repoConfig,
     changelog: false,
     fixed: [],
+    ignore: [],
   })
 })
 
@@ -85,5 +88,71 @@ describe('Changesets with workspace:^ ranges', () => {
   it('leaves a dependent alone when a minor stays in its range', async () => {
     const { app } = await release('minor')
     expect(app).toBeUndefined()
+  })
+})
+
+describe('the Vue release lock', () => {
+  const VUE_APP = '@cypress-design/vue-app'
+  const VUE_OTHER = '@cypress-design/vue-other'
+
+  const useIgnore = (ignore) =>
+    writeJson('.changeset/config.json', {
+      ...repoConfig,
+      changelog: false,
+      fixed: [],
+      ignore,
+    })
+
+  const planFor = async (releases) => {
+    for (const [name, type] of Object.entries(releases)) {
+      writeFileSync(
+        join(root, `.changeset/${name.replace(/\W/g, '-')}.md`),
+        `---\n'${name}': ${type}\n---\n\nRelease ${name}.\n`,
+      )
+    }
+    const plan = await getReleasePlan(root)
+    const type = (name) =>
+      plan.releases.find((r) => r.name === name)?.type ?? 'none'
+    return { plan, type }
+  }
+
+  beforeEach(() => {
+    writeJson('packages/app/package.json', {
+      name: VUE_APP,
+      version: '1.0.0',
+      dependencies: { dep: 'workspace:^1.2.0' },
+    })
+    writeJson('packages/other/package.json', {
+      name: VUE_OTHER,
+      version: '1.0.0',
+    })
+    useIgnore(repoConfig.ignore)
+  })
+
+  it('doesn’t release a locked package', async () => {
+    const { type } = await planFor({ [VUE_OTHER]: 'patch' })
+    expect(type(VUE_OTHER)).toBe('none')
+  })
+
+  // check-internal-deps fails if a Vue package's range goes stale, so a locked
+  // dependent must get its range rewritten without being released.
+  it('rewrites a locked dependent’s range without releasing it', async () => {
+    const { plan, type } = await planFor({ dep: 'major' })
+    expect(type(VUE_APP)).toBe('none')
+
+    const packages = await getPackages(root)
+    await applyReleasePlan(plan, packages, await readConfig(root, packages))
+    expect(readJson('packages/app/package.json')).toMatchObject({
+      version: '1.0.0',
+      dependencies: { dep: 'workspace:^2.0.0' },
+    })
+  })
+
+  // How the emergency-vue-release skill unlocks one package.
+  it('releases only the package a negated entry unlocks', async () => {
+    useIgnore([...repoConfig.ignore, `!${VUE_APP}`])
+    const { type } = await planFor({ [VUE_APP]: 'patch', [VUE_OTHER]: 'patch' })
+    expect(type(VUE_APP)).toBe('patch')
+    expect(type(VUE_OTHER)).toBe('none')
   })
 })
