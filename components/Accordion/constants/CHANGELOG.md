@@ -1,5 +1,15 @@
 # @cypress-design/constants-accordion
 
+## 2.0.0
+
+### Major Changes
+
+- [#831](https://github.com/cypress-io/cypress-design/pull/831) [`074650d`](https://github.com/cypress-io/cypress-design/commit/074650d9d25188af305730dd35d9a0cd280dd521) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - No longer exports the `AccordionProps` type. In React, import it from `@cypress-design/react-accordion` instead.
+
+### Patch Changes
+
+- [#827](https://github.com/cypress-io/cypress-design/pull/827) [`084baf0`](https://github.com/cypress-io/cypress-design/commit/084baf024c16a12c2362dcb6e8d69c143b793e41) Thanks [@baus](https://github.com/baus)! - Publish through npm trusted publishing, so this release carries npm provenance: a signed record that GitHub Actions built it from this repository.
+
 ## 1.0.1
 
 ### Patch Changes

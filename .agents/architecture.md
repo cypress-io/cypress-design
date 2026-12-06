@@ -69,6 +69,8 @@ A brand-new package needs two manual steps, because npm only accepts a trusted p
 
 Until both are done, the release job fails to publish that package. `scripts/register-trusted-publishers.sh` registers every published package at once.
 
+Whenever a release run doesn't publish, it runs `scripts/check-unpublished.mjs`, which fails if any public package's version on `main` isn't on npm. That failure means an earlier release run was cancelled or failed. Merging the open version PR publishes the missing versions too.
+
 ## Hosted styles
 
 `yarn workspace @cypress-design/css build:colors-css` (`css/src/generate-colors-css.ts`) writes `colors.css` and `tokens.css` into `docs/public/`, so build-free consumers can load them from `https://design.cypress.io/colors.css` and `https://design.cypress.io/tokens.css`.
