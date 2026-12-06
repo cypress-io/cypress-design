@@ -93,6 +93,13 @@ report_failed() {
 }
 
 on_stop() {
+  # A dry run registered nothing, so a START_AT line would send a real run
+  # past packages that were only printed.
+  if [ -n "${DRY_RUN:-}" ]; then
+    echo >&2
+    echo "dry run stopped at $current: nothing was registered" >&2
+    exit 130
+  fi
   # Ctrl-C also stops the running npm, which then counts as failed. START_AT
   # covers it, so keep it out of the ONLY line.
   # (the ${x+...} form keeps empty arrays safe under set -u on macOS bash 3.2)
