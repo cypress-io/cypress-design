@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/vue-tooltip",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Deprecated: use @cypress-design/react-tooltip instead. This Vue package no longer receives updates.",
   "repository": {
     "type": "git",

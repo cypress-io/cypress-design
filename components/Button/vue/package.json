@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/vue-button",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "description": "Deprecated: use @cypress-design/react-button instead. This Vue package no longer receives updates.",
   "repository": {
     "type": "git",

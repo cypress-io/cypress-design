@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/vue-spinner",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Deprecated: use @cypress-design/react-spinner instead. This Vue package no longer receives updates.",
   "repository": {
     "type": "git",

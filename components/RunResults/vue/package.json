@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/vue-runresults",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Deprecated: use @cypress-design/react-runresults instead. This Vue package no longer receives updates.",
   "repository": {
     "type": "git",
@@ -26,8 +26,8 @@
   },
   "dependencies": {
     "@cypress-design/vue-icon": "workspace:^3.3.2",
-    "@cypress-design/vue-statusicon": "workspace:^1.0.1",
-    "@cypress-design/vue-tooltip": "workspace:^2.1.0",
+    "@cypress-design/vue-statusicon": "workspace:^1.0.3",
+    "@cypress-design/vue-tooltip": "workspace:^2.1.2",
     "tailwind-merge": "^2.0.0"
   },
   "devDependencies": {

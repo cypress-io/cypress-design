@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/vue-alert",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Deprecated: use @cypress-design/react-alert instead. This Vue package no longer receives updates.",
   "repository": {
     "type": "git",
@@ -30,7 +30,7 @@
     "build:types": "yarn exec vue-tsc --project ./tsconfig.build.json"
   },
   "dependencies": {
-    "@cypress-design/details-animation": "workspace:^1.0.0",
+    "@cypress-design/details-animation": "workspace:^1.0.1",
     "@cypress-design/vue-icon": "workspace:^3.3.2"
   },
   "devDependencies": {
