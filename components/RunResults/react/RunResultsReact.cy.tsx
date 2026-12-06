@@ -164,6 +164,41 @@ describe('<RunResults /> React', () => {
       )
     })
 
+    it('uses its own surface and branch color per theme', () => {
+      mountStory({ runStatus: { ...runStatus, branch: 'develop' } })
+      cy.get('[data-cy="run-status"]').should('have.class', 'bg-gray-50')
+      cy.get('[data-cy="run-status-branch"]').should(
+        'have.class',
+        'text-gray-700',
+      )
+      mountStory({
+        runStatus: { ...runStatus, branch: 'develop' },
+        theme: 'dark',
+      })
+      cy.get('[data-cy="run-status"]').should('have.class', 'bg-gray-950')
+      cy.get('[data-cy="run-status-branch"]').should(
+        'have.class',
+        'text-gray-300',
+      )
+    })
+
+    // Apps that disable Tailwind preflight (cypress-services) get no default
+    // `border-style`, so a divider without its own `border-solid` vanishes.
+    it('draws both dividers without relying on Tailwind preflight', () => {
+      mountStory({
+        runStatus: { ...runStatus, branch: 'develop' },
+        passed: 22,
+        flaky: 2,
+      })
+      cy.get('[data-cy="run-status-build-number"]')
+        .parent()
+        .should('have.class', 'after:border-solid')
+      cy.get('[data-cy="total-flaky"]').should(
+        'have.class',
+        'after:border-solid',
+      )
+    })
+
     it('merges runStatus.pillClassName over the theme', () => {
       mountStory({ runStatus: { ...runStatus, pillClassName: 'bg-white' } })
       cy.get('[data-cy="run-status"]')

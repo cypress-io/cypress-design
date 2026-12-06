@@ -61,6 +61,33 @@ describe('<RunResults /> React — Accessibility', () => {
       )
     })
 
+    it('has nothing focusable without href, and never a focusable branch', () => {
+      mountStory({
+        runStatus: {
+          buildNumber: 468,
+          status: 'passed',
+          branch: 'develop',
+          variant: 'link',
+        },
+      })
+      cy.get('[data-cy="run-status"]')
+        .find('a, button, [tabindex]')
+        .should('not.exist')
+
+      mountStory({
+        runStatus: {
+          buildNumber: 468,
+          status: 'passed',
+          branch: 'develop',
+          href: '#run-468',
+        },
+      })
+      cy.get('[data-cy="run-status"]').find('a').should('have.length', 1)
+      cy.get('[data-cy="run-status-branch"]')
+        .closest('a, button, [tabindex]')
+        .should('not.exist')
+    })
+
     it('puts the linked #N in the tab order ahead of the linked stats', () => {
       mountStory({
         runStatus: { buildNumber: 468, status: 'passed', href: '#run-468' },

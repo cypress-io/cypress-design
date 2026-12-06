@@ -41,8 +41,10 @@ export const CssClasses = {
   iconFlaky: 'mx-[4px] [&_path:first-child]:fill-transparent',
   iconSelfHealed: 'mx-[4px]',
   // Separator after the last leading <li>. Border color comes from CssTheme.
+  // `after:border-solid` keeps it visible where the consumer disables Tailwind
+  // preflight, which is what normally sets `border-style: solid`.
   separatorAfter:
-    "after:content-[''] after:border-r after:h-3 after:mx-1 after:self-center",
+    "after:content-[''] after:border-r after:border-solid after:h-3 after:mx-1 after:self-center",
 
   // The run-status <span> pill. Same `::after` border overlay as the list.
   runStatusPill:
@@ -58,7 +60,7 @@ export const CssClasses = {
   // its right padding so the line sits on the boundary and the branch's own
   // left padding gives the 8px after it. Color comes from CssTheme.
   runStatusDivider:
-    "after:content-[''] after:border-r after:h-3 after:ml-2 after:self-center !pr-0",
+    "after:content-[''] after:border-r after:border-solid after:h-3 after:ml-2 after:self-center !pr-0",
 } as const
 
 export const CssTheme = {
