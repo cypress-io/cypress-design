@@ -1,5 +1,12 @@
 # @cypress-design/rollup-plugin-tailwind-keep
 
+## 1.0.4
+
+### Patch Changes
+
+- Updated dependencies [[`084baf0`](https://github.com/cypress-io/cypress-design/commit/084baf024c16a12c2362dcb6e8d69c143b793e41)]:
+  - @cypress-design/css@1.3.1
+
 ## 1.0.3
 
 ### Patch Changes
