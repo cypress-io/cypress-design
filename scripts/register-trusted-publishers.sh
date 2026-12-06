@@ -13,7 +13,11 @@
 #                              connection): register that package and every one
 #                              after it
 #   ONLY="<name> <name> ..."   the run finished with failures: register just
-#                              these. The run prints this line for you.
+#                              these
+#
+# The run prints the line to use when it ends with failures, and when you stop
+# it with Ctrl-C (both lines, if packages failed before you stopped it). A run
+# killed outright prints nothing: scroll back for the failures before you resume.
 #
 # Don't resume a finished run with START_AT: it registers again the packages
 # after the first failure that succeeded, and npm allows one trusted publisher
@@ -57,33 +61,66 @@ if [ -n "${ONLY:-}" ]; then
       exit 1
     }
   done
-  packages=$(tr ' ' '\n' <<<"$ONLY" | grep -v '^$' | sort -u)
+  # Split exactly as the check above did, on any whitespace
+  # shellcheck disable=SC2086
+  packages=$(printf '%s\n' $ONLY | sort -u)
 elif [ -n "${START_AT:-}" ]; then
-  packages=$(sed -n "\|^${START_AT}\$|,\$p" <<<"$packages")
+  packages=$(awk -v s="$START_AT" '$0 == s { f = 1 } f' <<<"$packages")
+fi
+
+if [ -z "$packages" ]; then
+  echo "no packages to register" >&2
+  exit 1
 fi
 
 if [ -z "${DRY_RUN:-}" ]; then
   npm whoami >/dev/null 2>&1 || { echo "run npm login first" >&2; exit 1; }
 fi
 
-total=$(wc -l <<<"$packages" | tr -d ' ')
+total=$(grep -c . <<<"$packages")
 echo "registering $total packages: repo=$repo file=$file"
 
 i=0
 failed=()
+current=
+
+report_failed() {
+  [ "${#failed[@]}" -gt 0 ] || return 0
+  echo >&2
+  echo "FAILED: ${#failed[@]}. Check each one's error above, then rerun only these:" >&2
+  echo >&2
+  echo "  ONLY=\"${failed[*]}\" scripts/register-trusted-publishers.sh" >&2
+}
+
+on_stop() {
+  # Ctrl-C also stops the running npm, which then counts as failed. START_AT
+  # covers it, so keep it out of the ONLY line.
+  # (the ${x+...} form keeps empty arrays safe under set -u on macOS bash 3.2)
+  local kept=() f
+  for f in ${failed[@]+"${failed[@]}"}; do [ "$f" = "$current" ] || kept+=("$f"); done
+  failed=(${kept[@]+"${kept[@]}"})
+  echo >&2
+  echo "stopped at $current. Resume with:" >&2
+  echo >&2
+  echo "  START_AT=$current scripts/register-trusted-publishers.sh" >&2
+  report_failed
+  exit 130
+}
+trap on_stop INT TERM HUP
+
 for pkg in $packages; do
   i=$((i + 1))
+  current=$pkg
   echo; echo "== [$i/$total] $pkg"
   cmd=(npm trust github "$pkg" --file "$file" --repo "$repo" --allow-publish -y)
   if [ -n "${DRY_RUN:-}" ]; then echo "${cmd[*]}"; continue; fi
   "${cmd[@]}" || failed+=("$pkg")
 done
 
+trap - INT TERM HUP
+
 if [ "${#failed[@]}" -gt 0 ]; then
-  echo >&2
-  echo "FAILED: ${#failed[@]} of $total. Check each one's error above, then rerun only these:" >&2
-  echo >&2
-  echo "  ONLY=\"${failed[*]}\" scripts/register-trusted-publishers.sh" >&2
+  report_failed
   exit 1
 fi
 if [ -n "${DRY_RUN:-}" ]; then
