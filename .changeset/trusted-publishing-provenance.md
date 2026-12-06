@@ -1,11 +1,11 @@
 ---
 '@cypress-design/color-constants': patch
-'@cypress-design/constants-accordion': major
+'@cypress-design/constants-accordion': patch
 '@cypress-design/constants-alert': patch
 '@cypress-design/constants-button': patch
 '@cypress-design/constants-checkbox': patch
 '@cypress-design/constants-docmenu': patch
-'@cypress-design/constants-modal': minor
+'@cypress-design/constants-modal': patch
 '@cypress-design/constants-spinner': patch
 '@cypress-design/constants-statusicon': patch
 '@cypress-design/constants-tabs': patch
@@ -56,5 +56,3 @@
 ---
 
 Publish through npm trusted publishing, so this release carries npm provenance: a signed record that GitHub Actions built it from this repository.
-
-`@cypress-design/constants-accordion` no longer exports the `AccordionProps` type. In React, import it from `@cypress-design/react-accordion` instead. `@cypress-design/constants-modal` adds `ClassModalSizes`, the `ModalSize` type and `ClassFooter` for the modal sizes and footer.
