@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/react-button",
-  "version": "1.15.0",
+  "version": "1.15.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cypress-io/cypress-design.git",

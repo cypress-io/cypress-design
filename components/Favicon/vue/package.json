@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/vue-favicon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cypress-io/cypress-design.git",
@@ -26,7 +26,7 @@
     "build:types": "yarn exec vue-tsc --project ./tsconfig.build.json"
   },
   "dependencies": {
-    "@cypress-design/favicon": "workspace:^1.0.0"
+    "@cypress-design/favicon": "workspace:^1.0.1"
   },
   "license": "MIT",
   "devDependencies": {

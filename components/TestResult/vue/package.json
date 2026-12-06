@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/vue-testresult",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cypress-io/cypress-design.git",
@@ -27,7 +27,7 @@
   "dependencies": {
     "@cypress-design/icon-registry": "workspace:^3.3.2",
     "@cypress-design/vue-icon": "workspace:^3.3.2",
-    "@cypress-design/vue-statusicon": "workspace:^1.0.1"
+    "@cypress-design/vue-statusicon": "workspace:^1.0.3"
   },
   "devDependencies": {
     "@cypress-design/constants-testresult": "*",
