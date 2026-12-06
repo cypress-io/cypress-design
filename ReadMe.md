@@ -48,7 +48,7 @@ The `@cypress-design/vue-*` packages are deprecated. They stay in this repo and 
 
 If a Vue package needs an emergency fix, such as a security issue, follow [`.agents/skills/emergency-vue-release.md`](.agents/skills/emergency-vue-release.md).
 
-See [Published packages](#published-packages) for every supported component package, and [the docs](https://design.cypress.io) for how to use each one.
+See [Published packages](#published-packages) for every supported component package, [Shared packages](#shared-packages) for the ones that aren't tied to React, and [the docs](https://design.cypress.io) for how to use each one.
 
 ### Published packages
 
@@ -77,6 +77,38 @@ Each badge shows the package name and its latest version on npm. Select a badge 
 | [![@cypress-design/react-testresult](https://img.shields.io/npm/v/@cypress-design/react-testresult?label=%40cypress-design%2Freact-testresult&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-testresult)         |
 | [![@cypress-design/react-textbox](https://img.shields.io/npm/v/@cypress-design/react-textbox?label=%40cypress-design%2Freact-textbox&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-textbox)                     |
 | [![@cypress-design/react-tooltip](https://img.shields.io/npm/v/@cypress-design/react-tooltip?label=%40cypress-design%2Freact-tooltip&style=flat-square)](https://www.npmjs.com/package/@cypress-design/react-tooltip)                     |
+
+### Shared packages
+
+These packages aren't tied to React. Most projects get them through a component package, but you can install them directly.
+
+| Package                                                                                                                                                                                                                               | What it's for                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [![@cypress-design/css](https://img.shields.io/npm/v/@cypress-design/css?label=%40cypress-design%2Fcss&style=flat-square)](https://www.npmjs.com/package/@cypress-design/css)                                                         | Tailwind config, color tokens and typography. Every component needs it.                             |
+| [![@cypress-design/icon-registry](https://img.shields.io/npm/v/@cypress-design/icon-registry?label=%40cypress-design%2Ficon-registry&style=flat-square)](https://www.npmjs.com/package/@cypress-design/icon-registry)                 | The SVG icons that `@cypress-design/react-icon` renders, for use outside React.                     |
+| [![@cypress-design/color-constants](https://img.shields.io/npm/v/@cypress-design/color-constants?label=%40cypress-design%2Fcolor-constants&style=flat-square)](https://www.npmjs.com/package/@cypress-design/color-constants)         | Color values as JavaScript constants, shared by `css` and the component packages.                   |
+| [![@cypress-design/favicon](https://img.shields.io/npm/v/@cypress-design/favicon?label=%40cypress-design%2Ffavicon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/favicon)                                         | Cypress favicon files and head markup, for sites that can't render `@cypress-design/react-favicon`. |
+| [![@cypress-design/details-animation](https://img.shields.io/npm/v/@cypress-design/details-animation?label=%40cypress-design%2Fdetails-animation&style=flat-square)](https://www.npmjs.com/package/@cypress-design/details-animation) | Animates opening and closing an HTML `<details>` element.                                           |
+| [![@cypress-design/eslint-plugin](https://img.shields.io/npm/v/@cypress-design/eslint-plugin?label=%40cypress-design%2Feslint-plugin&style=flat-square)](https://www.npmjs.com/package/@cypress-design/eslint-plugin)                 | ESLint rules for using the design system correctly.                                                 |
+
+### Component constants
+
+Each `constants-*` package holds a component's class names and variants, without any framework code. The React package installs it for you, so install one directly only to style your own markup to match the component.
+
+| Constants                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [![@cypress-design/constants-accordion](https://img.shields.io/npm/v/@cypress-design/constants-accordion?label=%40cypress-design%2Fconstants-accordion&style=flat-square)](https://www.npmjs.com/package/@cypress-design/constants-accordion)     |
+| [![@cypress-design/constants-alert](https://img.shields.io/npm/v/@cypress-design/constants-alert?label=%40cypress-design%2Fconstants-alert&style=flat-square)](https://www.npmjs.com/package/@cypress-design/constants-alert)                     |
+| [![@cypress-design/constants-button](https://img.shields.io/npm/v/@cypress-design/constants-button?label=%40cypress-design%2Fconstants-button&style=flat-square)](https://www.npmjs.com/package/@cypress-design/constants-button)                 |
+| [![@cypress-design/constants-checkbox](https://img.shields.io/npm/v/@cypress-design/constants-checkbox?label=%40cypress-design%2Fconstants-checkbox&style=flat-square)](https://www.npmjs.com/package/@cypress-design/constants-checkbox)         |
+| [![@cypress-design/constants-docmenu](https://img.shields.io/npm/v/@cypress-design/constants-docmenu?label=%40cypress-design%2Fconstants-docmenu&style=flat-square)](https://www.npmjs.com/package/@cypress-design/constants-docmenu)             |
+| [![@cypress-design/constants-modal](https://img.shields.io/npm/v/@cypress-design/constants-modal?label=%40cypress-design%2Fconstants-modal&style=flat-square)](https://www.npmjs.com/package/@cypress-design/constants-modal)                     |
+| [![@cypress-design/constants-spinner](https://img.shields.io/npm/v/@cypress-design/constants-spinner?label=%40cypress-design%2Fconstants-spinner&style=flat-square)](https://www.npmjs.com/package/@cypress-design/constants-spinner)             |
+| [![@cypress-design/constants-statusicon](https://img.shields.io/npm/v/@cypress-design/constants-statusicon?label=%40cypress-design%2Fconstants-statusicon&style=flat-square)](https://www.npmjs.com/package/@cypress-design/constants-statusicon) |
+| [![@cypress-design/constants-tabs](https://img.shields.io/npm/v/@cypress-design/constants-tabs?label=%40cypress-design%2Fconstants-tabs&style=flat-square)](https://www.npmjs.com/package/@cypress-design/constants-tabs)                         |
+| [![@cypress-design/constants-tag](https://img.shields.io/npm/v/@cypress-design/constants-tag?label=%40cypress-design%2Fconstants-tag&style=flat-square)](https://www.npmjs.com/package/@cypress-design/constants-tag)                             |
+| [![@cypress-design/constants-testresult](https://img.shields.io/npm/v/@cypress-design/constants-testresult?label=%40cypress-design%2Fconstants-testresult&style=flat-square)](https://www.npmjs.com/package/@cypress-design/constants-testresult) |
+| [![@cypress-design/constants-textbox](https://img.shields.io/npm/v/@cypress-design/constants-textbox?label=%40cypress-design%2Fconstants-textbox&style=flat-square)](https://www.npmjs.com/package/@cypress-design/constants-textbox)             |
 
 ### Deprecated Vue packages
 
