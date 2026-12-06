@@ -182,21 +182,34 @@ describe('<RunResults /> React', () => {
       )
     })
 
-    // Apps that disable Tailwind preflight (cypress-services) get no default
-    // `border-style`, so a divider without its own `border-solid` vanishes.
-    it('draws both dividers without relying on Tailwind preflight', () => {
-      mountStory({
-        runStatus: { ...runStatus, branch: 'develop' },
-        passed: 22,
-        flaky: 2,
-      })
-      cy.get('[data-cy="run-status-build-number"]')
-        .parent()
-        .should('have.class', 'after:border-solid')
-      cy.get('[data-cy="total-flaky"]').should(
-        'have.class',
-        'after:border-solid',
+    // Apps that disable Tailwind preflight (cypress-services) get the CSS
+    // initial border (style `none`, width `medium`), so each divider must set
+    // its own style and widths to draw a 1px line.
+    it('draws both dividers as a 1px line without Tailwind preflight', () => {
+      mount(
+        <div data-no-preflight="">
+          <style>{`:where([data-no-preflight]) *::after { border-style: none; border-width: medium; }`}</style>
+          <RunResults
+            runStatus={{ ...runStatus, branch: 'develop' }}
+            passed={22}
+            flaky={2}
+          />
+        </div>,
       )
+      const dividers = [
+        () => cy.get('[data-cy="run-status-build-number"]').parent(),
+        () => cy.get('[data-cy="total-flaky"]'),
+      ]
+      dividers.forEach((get) => {
+        get().then(($el) => {
+          const after = getComputedStyle($el[0], '::after')
+          expect(after.borderRightStyle).to.eq('solid')
+          expect(after.borderRightWidth).to.eq('1px')
+          expect(after.borderTopWidth).to.eq('0px')
+          expect(after.borderBottomWidth).to.eq('0px')
+          expect(after.borderLeftWidth).to.eq('0px')
+        })
+      })
     })
 
     it('merges runStatus.pillClassName over the theme', () => {

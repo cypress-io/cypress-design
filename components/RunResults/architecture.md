@@ -112,7 +112,7 @@ The Tooltip lives **inside** the `<li>`, wrapping the inner `<a>` (linked) or `<
 
 A vertical divider renders between the leading stats (flaky and/or self-healed) and the regular stats. The source uses a `::after` pseudo-element on the last rendered leading `<li>` with a 1px right border, 12px tall, vertically centered.
 
-Implementation: the last rendered leading `<li>` gets `CssClasses.separatorAfter` (the `::after` line) plus the theme's `separator` color from `CssTheme`. It sets `after:border-solid` explicitly: without it the line relies on Tailwind preflight for `border-style: solid`, and disappears in apps that turn preflight off, such as cypress-services. The run-status divider does the same.
+Implementation: the last rendered leading `<li>` gets `CssClasses.separatorAfter` (the `::after` line) plus the theme's `separator` color from `CssTheme`. It sets `after:border-0 after:border-r after:border-solid` explicitly, standing in for Tailwind preflight's border reset (`border-width: 0`, `border-style: solid`). Without them, in apps that turn preflight off, such as cypress-services, the line either disappears (no style) or draws a box (the other sides keep the default `medium` width). The run-status divider does the same.
 
 Note: source uses 2px horizontal margin on the separator (`margin-left: 2px; margin-right: 2px`). We round to 4px (`mx-1`) to satisfy the design system's multiple-of-4 spacing rule — record this as an intentional deviation, not a bug.
 
