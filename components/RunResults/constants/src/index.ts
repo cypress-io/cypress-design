@@ -23,12 +23,12 @@ export const LeadingStatKeys = ['flaky', 'selfHealed'] as const
 export type LeadingStatKey = (typeof LeadingStatKeys)[number]
 
 export const CssClasses = {
-  // The root wrapper. `inline-flex` shrinks it to content; `pointer-events-auto`
-  // re-enables clicks if a parent disabled them. It will hold multiple stat
-  // lists in the future — today it wraps a single `<ul>`.
-  container: 'inline-flex pointer-events-auto',
-  // The <ul> pill. Border is an `::after` overlay — see architecture.md
-  // ("Theme strategy").
+  // The root wrapper. `inline-flex` shrinks it to content; `gap-2` puts an 8px
+  // gap between the two pills when both are rendered; `pointer-events-auto`
+  // re-enables clicks if a parent disabled them.
+  container: 'inline-flex items-center gap-2 pointer-events-auto',
+  // The <ul> pill (test-counts). Border is an `::after` overlay — see
+  // architecture.md ("Theme strategy").
   list: "flex items-center text-[14px] leading-[24px] font-medium list-none rounded-[4px] relative after:content-[''] after:pointer-events-none after:absolute after:inset-0 after:rounded-[4px]",
   // Each <li> stat.
   item: 'h-full whitespace-nowrap flex items-center',
@@ -43,6 +43,22 @@ export const CssClasses = {
   // Separator after the last leading <li>. Border color comes from CssTheme.
   separatorAfter:
     "after:content-[''] after:border-r after:h-3 after:mx-1 after:self-center",
+
+  // The run-status <span> pill. Same `::after` border overlay as the list.
+  runStatusPill:
+    "flex items-center h-6 text-[14px] leading-[24px] font-medium rounded-[4px] relative after:content-[''] after:pointer-events-none after:absolute after:inset-0 after:rounded-[4px]",
+  // Each segment (`#N`, branch) as an <a> or <span>.
+  runStatusSegment: 'flex items-center h-full px-2 whitespace-nowrap',
+  runStatusLink:
+    'no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 focus-visible:outline-offset-0',
+  runStatusIcon: 'mr-1',
+  // The branch is regular weight; the build number keeps the pill's medium.
+  runStatusBranchText: 'max-w-[260px] truncate font-normal',
+  // Divider after the `#N` segment when a branch follows. The segment drops
+  // its right padding so the line sits on the boundary and the branch's own
+  // left padding gives the 8px after it. Color comes from CssTheme.
+  runStatusDivider:
+    "after:content-[''] after:border-r after:h-3 after:ml-2 after:self-center !pr-0",
 } as const
 
 export const CssTheme = {
@@ -50,13 +66,148 @@ export const CssTheme = {
     list: 'bg-white text-gray-700 after:shadow-[inset_0_0_0_1px_theme(colors.gray.100)]',
     link: 'text-gray-700 hover:bg-gray-50 hover:text-gray-700 hover:no-underline focus:text-gray-700 focus:no-underline focus-visible:bg-gray-50',
     separator: 'after:border-gray-100',
+    runStatusPill:
+      'bg-gray-50 after:shadow-[inset_0_0_0_1px_theme(colors.gray.100)]',
+    runStatusBranchText: 'text-gray-700',
+    runStatusDivider: 'after:border-gray-200',
   },
   dark: {
     list: 'bg-gray-1000 text-gray-400 after:shadow-[inset_0_0_0_1px_theme(colors.gray.800)]',
     link: 'text-gray-300 hover:bg-gray-900 hover:text-gray-300 hover:no-underline focus:text-gray-300 focus:no-underline focus-visible:bg-gray-900',
     separator: 'after:border-gray-800',
+    runStatusPill:
+      'bg-gray-950 after:shadow-[inset_0_0_0_1px_theme(colors.gray.800)]',
+    runStatusBranchText: 'text-gray-300',
+    runStatusDivider: 'after:border-gray-800',
   },
 } as const
+
+// === RUN-STATUS PILL CONSTANTS ===
+
+// Run statuses the pill can show: the subset of StatusIcon's statuses that a
+// whole run can end in (or be in).
+export const RunStatusKeys = [
+  'passed',
+  'failed',
+  'running',
+  'cancelled',
+  'errored',
+  'timedOut',
+  'noTests',
+  'overLimit',
+] as const
+export type RunStatusKey = (typeof RunStatusKeys)[number]
+
+export function isRunStatusKey(status: unknown): status is RunStatusKey {
+  return RunStatusKeys.includes(status as RunStatusKey)
+}
+
+// StatusIcon variant per status. `running` uses the outline icon (the animated
+// ring); every final status uses the solid icon.
+export const RunStatusIconVariant: Record<RunStatusKey, 'outline' | 'solid'> = {
+  passed: 'solid',
+  failed: 'solid',
+  running: 'outline',
+  cancelled: 'solid',
+  errored: 'solid',
+  timedOut: 'solid',
+  noTests: 'solid',
+  overLimit: 'solid',
+}
+
+// Build-number text color per theme and status. Each step is the closest to
+// the status icon's 400 step that still reaches 4.5:1 (WCAG AA) on the pill's
+// background: `gray-50` in light, `gray-950` in dark. See colors.md.
+export const RunStatusTextClasses: Record<
+  RunResultsTheme,
+  Record<RunStatusKey, string>
+> = {
+  light: {
+    passed: 'text-jade-500',
+    failed: 'text-red-500',
+    running: 'text-indigo-500',
+    cancelled: 'text-gray-700',
+    errored: 'text-orange-600',
+    timedOut: 'text-orange-600',
+    noTests: 'text-orange-600',
+    overLimit: 'text-orange-600',
+  },
+  dark: {
+    passed: 'text-jade-400',
+    failed: 'text-red-300',
+    running: 'text-indigo-300',
+    cancelled: 'text-gray-400',
+    errored: 'text-orange-400',
+    timedOut: 'text-orange-400',
+    noTests: 'text-orange-400',
+    overLimit: 'text-orange-400',
+  },
+}
+
+// Status-colored border shown on hover when `variant` is `'link'`. At rest the
+// pill wears the neutral border from CssTheme[theme].runStatusPill; hover swaps
+// the color on the same `::after` overlay, so nothing shifts.
+export const RunStatusHoverBorderClasses: Record<RunStatusKey, string> = {
+  passed: 'hover:after:shadow-[inset_0_0_0_1px_theme(colors.jade.400)]',
+  failed: 'hover:after:shadow-[inset_0_0_0_1px_theme(colors.red.400)]',
+  running: 'hover:after:shadow-[inset_0_0_0_1px_theme(colors.indigo.400)]',
+  cancelled: 'hover:after:shadow-[inset_0_0_0_1px_theme(colors.gray.400)]',
+  errored: 'hover:after:shadow-[inset_0_0_0_1px_theme(colors.orange.400)]',
+  timedOut: 'hover:after:shadow-[inset_0_0_0_1px_theme(colors.orange.400)]',
+  noTests: 'hover:after:shadow-[inset_0_0_0_1px_theme(colors.orange.400)]',
+  overLimit: 'hover:after:shadow-[inset_0_0_0_1px_theme(colors.orange.400)]',
+}
+
+// Readable status, used in the pill's `title` and its screen-reader text.
+export const RunStatusLabels: Record<RunStatusKey, string> = {
+  passed: 'Passed',
+  failed: 'Failed',
+  running: 'Running',
+  cancelled: 'Cancelled',
+  errored: 'Errored',
+  timedOut: 'Timed out',
+  noTests: 'No tests',
+  overLimit: 'Over limit',
+}
+
+// Consumers' bundlers replace `process.env.NODE_ENV` at build time. Where
+// nothing does and `process` doesn't exist, the read throws and the warning
+// stays off.
+declare const process: { env: { NODE_ENV?: string } }
+
+function isDev(): boolean {
+  try {
+    return process.env.NODE_ENV !== 'production'
+  } catch {
+    return false
+  }
+}
+
+// Warns once per unknown status, in development only. Server data can carry a
+// status TypeScript didn't see; the pill is skipped rather than crashing.
+const warnedRunStatuses = new Set<string>()
+export function warnInvalidRunStatus(status: unknown): void {
+  const key = String(status)
+  if (!isDev() || warnedRunStatuses.has(key)) return
+  warnedRunStatuses.add(key)
+  // eslint-disable-next-line no-console -- the dev-only warning is the point
+  console.warn(
+    `[RunResults] runStatus.status="${key}" is not a valid RunStatusKey; skipping the run-status pill. Valid values: ${RunStatusKeys.join(', ')}.`,
+  )
+}
+
+export interface RunStatusConfig {
+  buildNumber: number
+  status: RunStatusKey
+  // Shown as plain text after a divider. Never a link.
+  branch?: string
+  // `'link'` adds the status-colored hover border.
+  variant?: 'base' | 'link'
+  // Makes the `#N` segment a link.
+  href?: string
+  // Classes for the run-status pill `<span>`, merged via `tailwind-merge`.
+  pillClassName?: string
+}
 
 export type RunResultsTheme = keyof typeof CssTheme
 
@@ -118,10 +269,15 @@ export function getTooltipLabel(
 }
 
 export interface RunResultsProps {
-  passed: number | null
-  failed: number | null
-  skipped: number | null
-  pending: number | null
+  // Run-status pill — rendered when provided. See RunStatusConfig.
+  runStatus?: RunStatusConfig
+
+  // Test-counts pill. `null` and `undefined` count as 0, so a caller can
+  // render only the run-status pill.
+  passed?: number | null
+  failed?: number | null
+  skipped?: number | null
+  pending?: number | null
   flaky?: number | null
 
   // Self-healed (independent of flaky). Rendered whenever `showSelfHealed`

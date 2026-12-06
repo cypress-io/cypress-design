@@ -1,7 +1,8 @@
 # Missing demo tiles
 
 Tiles listed in a component's `tiles.ts` that don't have a file yet for every
-framework. The page shows a "React demo coming — see the Vue tab" placeholder
-for each one. Remove a line when its file lands.
+framework. The page shows a placeholder pointing to the other tab for each
+one. Vue is deprecated, so a tile missing only its Vue file stays React only.
+Remove a line when its file lands.
 
-_None right now._
+- `RunResults/RunStatus` — React only.
