@@ -1,13 +1,13 @@
 ---
 name: cy-review-pr-comments
-description: Use to review the unresolved review comments on the PR for the current branch — from any author (you, Copilot, or teammates) — triage them, agree a plan with the user before acting, open GitHub issues for follow-ups, and reply to each comment. Never resolves threads.
+description: Use to review the unresolved review comments on the PR for the current branch — from any author (you, Copilot, or teammates) — triage them, agree a plan with the user before acting, open GitHub issues for follow-ups, reply to each comment, and resolve each thread it replies to.
 ---
 
 # cy-review-pr-comments
 
-Triage every unresolved review comment on the current branch's PR, agree the plan with the user, then make the fixes, open issues for deferred work, and reply.
+Triage every unresolved review comment on the current branch's PR, agree the plan with the user, then make the fixes, open issues for deferred work, reply, and resolve each thread you replied to.
 
-**Never resolve a thread.** The person who opened it resolves it once they've confirmed the reply or the fix. Your reply is the hand-off.
+**Resolve each thread once its reply is posted.** The reply says what happened (fixed, out of scope, or tracked in an issue), so the thread has nothing left to wait on. Anyone who disagrees can unresolve it and reply.
 
 ## Step 1 — Fetch what needs a reply
 
@@ -19,7 +19,7 @@ MARK='<!-- cy-review-pr-comments -->'
 
 Every reply this skill posts ends with `$MARK`. You usually post as the user's own GitHub account, so the login can't tell your replies from the user's own review notes; the marker can.
 
-**Inline threads.** Keep threads that are unresolved and whose last comment doesn't carry the marker. Since you never resolve, a thread you've already answered stays unresolved; skipping it stops a re-run from replying twice. Paginate — `first:100` alone misses threads on large PRs.
+**Inline threads.** Keep threads that are unresolved and whose last comment doesn't carry the marker. A thread you answered is normally resolved too, but if the resolve failed, or someone unresolved it without replying, the marker stops a re-run from replying twice. Paginate — `first:100` alone misses threads on large PRs.
 
 ```bash
 gh api graphql --paginate -F owner="${REPO%/*}" -F repo="${REPO#*/}" -F pr="$PR" -f query='
@@ -28,7 +28,7 @@ gh api graphql --paginate -F owner="${REPO%/*}" -F repo="${REPO#*/}" -F pr="$PR"
       reviewThreads(first:100, after:$endCursor) {
         pageInfo { hasNextPage endCursor }
         nodes {
-          isResolved path line
+          id isResolved path line
           rootComment: comments(first:1) { nodes { databaseId author { login } body url } }
           lastComment: comments(last:1) { nodes { body } }
         }
@@ -36,11 +36,11 @@ gh api graphql --paginate -F owner="${REPO%/*}" -F repo="${REPO#*/}" -F pr="$PR"
     } }
   }' --jq '.data.repository.pullRequest.reviewThreads.nodes[]
            | select(.isResolved | not)
-           | {path, line, root: .rootComment.nodes[0], lastBody: .lastComment.nodes[0].body}' \
+           | {id, path, line, root: .rootComment.nodes[0], lastBody: .lastComment.nodes[0].body}' \
   | jq -s --arg mark "$MARK" '[.[] | select(.lastBody | contains($mark) | not) | del(.lastBody)]'
 ```
 
-`gh api --jq` doesn't forward `--arg`/`--argjson`, so any filter that needs a variable goes in a standalone `jq`, as above.
+`gh api --jq` doesn't forward `--arg`/`--argjson`, so any filter that needs a variable goes in a standalone `jq`, as above. Keep each thread's `id`: Step 4 resolves the thread with it.
 
 **Top-level review comments** have no resolved state, so filter them by time: keep human reviews with a body, submitted after your last marked PR comment. Skip Copilot's review bodies — they summarize its inline comments, which you're already triaging.
 
@@ -71,7 +71,7 @@ Weight by author:
 
 ## Step 3 — Agree the plan before acting
 
-Don't change code, open issues, or post replies until the user signs off. Show one row per comment, with the reply you'll post:
+Don't change code, open issues, post replies, or resolve threads until the user signs off. Show one row per comment, with the reply you'll post. Each inline thread is resolved after its reply, so say so with the plan:
 
 | #   | Author  | Where            | Bucket | Action                           | Reply                                   |
 | --- | ------- | ---------------- | ------ | -------------------------------- | --------------------------------------- |
@@ -87,7 +87,16 @@ Honor scoped answers ("skip #2", "defer #1") and apply the user's corrections be
 3. **Reply** once per thread:
    - Inline: `gh api "repos/$REPO/pulls/$PR/comments" -X POST -f body="<reply>" -F in_reply_to=<root databaseId>`
    - Top-level reviews: one PR comment answering all of them, not one per review: `gh api "repos/$REPO/issues/$PR/comments" -X POST -f body="<reply>"`
-4. **Re-request review** from each human whose changes-requested review you addressed: `gh pr edit "$PR" --add-reviewer <login>`.
+4. **Resolve** each inline thread right after its reply posts, using the thread `id` from Step 1. Top-level reviews have no resolved state, so there's nothing to resolve for them.
+
+   ```bash
+   gh api graphql -f id="<thread id>" -f query='
+     mutation($id:ID!) { resolveReviewThread(input:{threadId:$id}) { thread { isResolved } } }'
+   ```
+
+   If a resolve fails, say so to the user and leave the thread: the reply is still posted, and the marker keeps a re-run from answering it again.
+
+5. **Re-request review** from each human whose changes-requested review you addressed: `gh pr edit "$PR" --add-reviewer <login>`.
 
 Replies are plain text, two to four sentences: "Fixed in `<sha>`: …", "Out of scope: … See `<file>`.", or "Tracked in #<issue>: …". End every reply with `$MARK` on its own line; GitHub doesn't render it.
 

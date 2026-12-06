@@ -1,5 +1,7 @@
 # Spinner
 
+> **Deprecated.** `@cypress-design/vue-spinner` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-spinner`](https://www.npmjs.com/package/@cypress-design/react-spinner) instead.
+
 ## Install
 
 ```bash

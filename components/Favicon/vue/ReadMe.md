@@ -1,5 +1,7 @@
 # Favicon
 
+> **Deprecated.** `@cypress-design/vue-favicon` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-favicon`](https://www.npmjs.com/package/@cypress-design/react-favicon) instead.
+
 ## Install
 
 ```bash

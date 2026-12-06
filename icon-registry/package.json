@@ -1,7 +1,12 @@
 {
   "name": "@cypress-design/icon-registry",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "description": "All svg files to be exposed to the Icon component",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cypress-io/cypress-design.git",
+    "directory": "icon-registry"
+  },
   "main": "dist/index.umd.js",
   "module": "dist/index.es.mjs",
   "types": "dist/index.d.ts",

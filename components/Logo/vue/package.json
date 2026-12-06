@@ -1,6 +1,12 @@
 {
   "name": "@cypress-design/vue-logo",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "description": "Deprecated: use @cypress-design/react-logo instead. This Vue package no longer receives updates.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cypress-io/cypress-design.git",
+    "directory": "components/Logo/vue"
+  },
   "files": [
     "*"
   ],

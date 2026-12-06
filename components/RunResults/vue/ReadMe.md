@@ -1,5 +1,7 @@
 # RunResults
 
+> **Deprecated.** `@cypress-design/vue-runresults` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-runresults`](https://www.npmjs.com/package/@cypress-design/react-runresults) instead.
+
 ## Install
 
 The RunResults component is contained in the `@cypress-design/vue-runresults` package — a single package per framework (types and class constants are bundled in; there is no separate `constants-runresults` to install).

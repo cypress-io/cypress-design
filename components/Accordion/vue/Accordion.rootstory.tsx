@@ -16,6 +16,7 @@ export default (options: AccordionStoryOptions = {}) => {
     descriptionClassName,
     onClickSummary,
     onToggle,
+    summaryAttributes,
   } = options
 
   return (
@@ -32,6 +33,7 @@ export default (options: AccordionStoryOptions = {}) => {
         descriptionClassName={descriptionClassName}
         onClickSummary={onClickSummary}
         onToggle={onToggle}
+        summaryAttributes={summaryAttributes}
       >
         {{
           default: () => (

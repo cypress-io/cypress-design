@@ -36,7 +36,7 @@ Creating a UI illustration? Follow the [cy-ui-illustration skill](https://design
 Fetch on demand — don't preload all of them:
 
 - `instructions.md` — props, variants, states, accessibility. Load when using or referencing a component. (`https://design.cypress.io/agents/components/<Name>/instructions.md`)
-- `<framework>/ReadMe.md` — install command, import path, code examples. Load only the one matching the project (`react/` or `vue/`).
+- `<framework>/ReadMe.md` — install command, import path, code examples. Load the `react/` one. The `vue/` packages are deprecated; point Vue projects to the React package.
 
 `Accordion` `Alert` `Button` `Checkbox` `Favicon` `Icon` `Logo` `Menu` `Modal` `Spinner` `Tabs` `Textbox` `Tooltip`
 `DocMenu` — sidebar navigation used in documentation sites

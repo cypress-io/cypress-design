@@ -1,0 +1,17 @@
+<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g transform="scale(.33333)">
+<g clip-path="url(#gitlab-a)">
+<path fill="#e24329" d="m23.998 46.105 8.843-27.2H15.168z"/>
+<path fill="#fca326" d="M2.783 18.905.09 27.169c-.244.75.02 1.578.662 2.046l23.246 16.89z"/>
+<path fill="#e24329" d="M2.783 18.905h12.385L9.838 2.524c-.273-.839-1.462-.839-1.745 0z"/>
+<path fill="#fca326" d="m45.227 18.905 2.683 8.264c.244.75-.02 1.578-.662 2.046l-23.25 16.89z"/>
+<path fill="#e24329" d="M45.227 18.905H32.841l5.321-16.381c.273-.839 1.462-.839 1.744 0z"/>
+<path fill="#fc6d26" d="m23.998 46.105 8.843-27.2h12.386zm0 0-21.215-27.2h12.385z"/>
+</g>
+<defs>
+<clipPath id="gitlab-a">
+<path fill="#fff" d="M0 0h48v48H0z"/>
+</clipPath>
+</defs>
+</g>
+</svg>

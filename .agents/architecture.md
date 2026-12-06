@@ -11,7 +11,7 @@ Each section names the file that holds the truth. When this doc and that file di
 
 The workspace list in the root `package.json` (`workspaces`) is the authoritative map. In short:
 
-- `components/<Name>/` — reusable UI used across 2+ Cypress products. Each framework or constants folder is its own npm package. Ship React (Cypress Cloud, Cypress Docs) and Vue (cypress.io marketing site, Cypress App) unless there's a reason not to; check the folder for which ones a component has.
+- `components/<Name>/` — reusable UI used across 2+ Cypress products. Each framework or constants folder is its own npm package. Ship React only. The `vue/` packages are deprecated: leave them in place, but don't change, release, or add them.
 - `packages/` — build tools and utilities used by components but not components themselves (ESLint plugin, Tailwind/rollup plugins, color constants).
 - `css/` — `@cypress-design/css`, the design tokens.
 - `icon-registry/` — icon SVGs and the generator for the icon types.
@@ -22,7 +22,7 @@ Scaffold a new component with `yarn new:component` (templates in `_templates/com
 ## Docs demos
 
 - Live examples live in `docs/src/demos/`. `docs/src/pages/components/[component].astro` renders them; read it for how a page picks its layout.
-- Tile-based pages use `docs/src/demos/<Name>/`: `tiles.ts` sets the order, `vue/<Tile>.vue` and `react/<Tile>.tsx` hold one self-contained example each (shown verbatim as the tile's code), and an optional `AllStates.{vue,astro,tsx}` is the gallery under the page title. Tiles missing a framework are listed in `docs/src/demos/MISSING.md`.
+- Tile-based pages use `docs/src/demos/<Name>/`: `tiles.ts` sets the order, `vue/<Tile>.vue` and `react/<Tile>.tsx` hold one self-contained example each (shown verbatim as the tile's code), and an optional `AllStates.{vue,astro,tsx}` is the gallery under the page title. Tiles missing a framework are listed in `docs/src/demos/MISSING.md`. Write new tiles in React only; don't add Vue tiles.
 - Tile code is editable in the browser (`docs/src/lib/tile-editor.ts`). Its imports resolve through `docs/src/lib/tile-modules.ts` — register every new component package there, or editing its tiles fails with "The editor can't import …".
 - New tiles reuse the sample data, labels, and placeholders from the component's existing demo. Only write new data when no existing example covers the feature.
 
@@ -56,9 +56,20 @@ Check by comparing modification times of `dist/` and your edited file (`ls -lt`)
 
 ## Publishing
 
-Packages publish to npm through Changesets: add a `.changeset/*.md` intent file with your change (see `.changeset/README.md`; config in `.changeset/config.json`). The site deploys to `design.cypress.io` via Vercel (`vercel.json`) from `main`.
+Packages publish to npm through Changesets: add a `.changeset/*.md` intent file with your change (see `.changeset/README.md`; config in `.changeset/config.json`). Never list a `@cypress-design/vue-*` package in one. The site deploys to `design.cypress.io` via Vercel (`vercel.json`) from `main`.
 
 An `@cypress-design/*` package in a published package's `dependencies` must use `workspace:^<its current version>`, so a major release of a dependency republishes its dependents. `scripts/check-internal-deps.mjs` enforces this in PR CI (its header explains why), and `scripts/changesets-workspace-ranges.test.mjs` holds Changesets to it. Because Changesets rewrites those ranges, the `version-packages` script also updates `yarn.lock` — keep that step, or the version PR fails `yarn install --immutable` (PR #722). `yarn release` resolves `workspace:` ranges to plain semver (`scripts/set-version.mjs`) before publishing.
+
+Releases publish through npm trusted publishing: the release job proves it is `workflow.yml` in this repo through GitHub's OIDC token, so no npm token is stored anywhere. npm attaches provenance to each publish and rejects it (E422) when the package's `repository` field doesn't name this repo, so every published package carries `repository` with its own `directory`. The component templates in `_templates/` include it, and `scripts/check-repository-field.mjs` enforces it in PR CI.
+
+A brand-new package needs two manual steps, because npm only accepts a trusted publisher for a package that already exists:
+
+1. A maintainer publishes its first version by hand, from an npm account that can publish `@cypress-design`.
+2. That maintainer registers the trusted publisher: `npm trust github <package> --file workflow.yml --repo cypress-io/cypress-design --allow-publish` (npm 11.15 or later; npm asks for 2FA).
+
+Until both are done, the release job fails to publish that package. `scripts/register-trusted-publishers.sh` registers every published package at once.
+
+Whenever a release run doesn't publish, it runs `scripts/check-unpublished.mjs`, which fails if any public package's version on `main` isn't on npm. That failure means an earlier release run was cancelled or failed. Merging the open version PR publishes the missing versions too.
 
 ## Hosted styles
 

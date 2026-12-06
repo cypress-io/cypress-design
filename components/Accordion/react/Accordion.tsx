@@ -54,6 +54,17 @@ interface AccordionProps {
    * @param open - The new open state of the accordion.
    */
   onToggle?: (open: boolean) => void
+  /**
+   * Attributes added to the `<summary>` element, such as `data-cy` or `aria-*`.
+   * A `className` here is added to the summary's own classes.
+   * Use `onClickSummary` to handle header clicks.
+   */
+  summaryAttributes?: Omit<
+    React.HTMLAttributes<HTMLElement>,
+    'children' | 'dangerouslySetInnerHTML' | 'onClick'
+  > & {
+    [key: `data-${string}`]: string | number | boolean | undefined
+  }
 }
 
 const Accordion: React.FC<
@@ -72,6 +83,7 @@ const Accordion: React.FC<
   open,
   onClickSummary,
   onToggle = () => {},
+  summaryAttributes,
   ...rest
 }) => {
   const [isOpen, setIsOpen] = useState(open)
@@ -140,9 +152,11 @@ const Accordion: React.FC<
       {...rest}
     >
       <summary
+        {...summaryAttributes}
         className={clsx(
           CssClasses.summary,
           headingClassName ?? CssClasses.summaryColor,
+          summaryAttributes?.className,
         )}
         ref={summary}
       >

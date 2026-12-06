@@ -1,5 +1,7 @@
 # StatusIcon
 
+> **Deprecated.** `@cypress-design/vue-statusicon` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-statusicon`](https://www.npmjs.com/package/@cypress-design/react-statusicon) instead.
+
 ## Install
 
 ```bash

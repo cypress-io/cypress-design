@@ -1,5 +1,7 @@
 # Accordion
 
+> **Deprecated.** `@cypress-design/vue-accordion` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-accordion`](https://www.npmjs.com/package/@cypress-design/react-accordion) instead.
+
 ## Install
 
 ```bash

@@ -1,5 +1,7 @@
 # Alert
 
+> **Deprecated.** `@cypress-design/vue-alert` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-alert`](https://www.npmjs.com/package/@cypress-design/react-alert) instead.
+
 ## Install
 
 ```bash
