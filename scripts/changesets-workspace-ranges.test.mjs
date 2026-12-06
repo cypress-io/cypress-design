@@ -3,7 +3,9 @@
  * republishes a dependent when a dependency's release leaves its range, and
  * leaves it alone otherwise. This runs the real release plan against a fixture
  * using the repo's `.changeset/config.json`, so a Changesets upgrade that
- * changes either behavior fails here.
+ * changes either behavior fails here. The fixture swaps the repo's `ignore`
+ * globs for its own package names, since Changesets rejects a glob that
+ * matches no package.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
@@ -86,5 +88,26 @@ describe('Changesets with workspace:^ ranges', () => {
   it('leaves a dependent alone when a minor stays in its range', async () => {
     const { app } = await release('minor')
     expect(app).toBeUndefined()
+  })
+
+  // The deprecated Vue packages are ignored but still depend on released
+  // packages. check-internal-deps fails if their ranges go stale, so an
+  // ignored dependent must get its range rewritten without being released.
+  it('rewrites an ignored dependent’s range without releasing it', async () => {
+    writeJson('.changeset/config.json', {
+      ...repoConfig,
+      changelog: false,
+      fixed: [],
+      ignore: ['app'],
+    })
+    const { plan, app } = await release('major')
+    expect(app).toBeUndefined()
+
+    const packages = await getPackages(root)
+    await applyReleasePlan(plan, packages, await readConfig(root, packages))
+    expect(readJson('packages/app/package.json')).toMatchObject({
+      version: '1.0.0',
+      dependencies: { dep: 'workspace:^2.0.0' },
+    })
   })
 })
