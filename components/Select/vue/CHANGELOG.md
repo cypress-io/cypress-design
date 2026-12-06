@@ -1,5 +1,19 @@
 # @cypress-design/vue-select
 
+## 1.2.2
+
+### Patch Changes
+
+- [#833](https://github.com/cypress-io/cypress-design/pull/833) [`f10b15a`](https://github.com/cypress-io/cypress-design/commit/f10b15a94545a1d4a8684ac9df77434364552c0c) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Deprecate the Vue packages. This is their final release: they get no further updates, and the Cypress Design System continues with React only. Each README and package description points to the matching `@cypress-design/react-*` package.
+
+- Updated dependencies [[`f10b15a`](https://github.com/cypress-io/cypress-design/commit/f10b15a94545a1d4a8684ac9df77434364552c0c)]:
+  - @cypress-design/vue-button@1.13.2
+  - @cypress-design/vue-checkbox@1.2.2
+  - @cypress-design/vue-icon@3.6.1
+  - @cypress-design/vue-tabs@1.2.6
+  - @cypress-design/vue-tag@1.1.2
+  - @cypress-design/vue-textbox@1.0.3
+
 ## 1.2.1
 
 ### Patch Changes
