@@ -52,3 +52,7 @@ _None_ — the component is data-driven via `items`.
 - The active item gets only visual styling; no `aria-current` is set, so screen readers don't announce it.
 - Items are plain links, so keyboard users Tab between them; there is no arrow-key navigation or menu role. Only items with an `href` are reachable: a group label without one renders an `<a>` with no `href`, which isn't focusable.
 - Icons are decorative and carry no accessible name — always give each item a `label`.
+
+## References
+
+Figma: [Menu](https://www.figma.com/file/8StecHdRdqQwJwjxsK9woR/Cloud-Navigation%2C-v2.0---%40wip?type=design&node-id=503-2275).

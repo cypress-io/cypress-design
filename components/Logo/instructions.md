@@ -48,3 +48,7 @@ _None._
 ## Slots
 
 _None._
+
+## References
+
+Figma: [Logo](https://www.figma.com/design/MInXXOFULhBbdflyvAdjdh/Component---Logos--v1.x----latest?node-id=7-36).

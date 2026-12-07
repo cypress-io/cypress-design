@@ -38,3 +38,7 @@ The alert hides itself on dismiss.
 ```tsx
 <Alert title="Saved" dismissible onDismiss={() => setDismissed(true)} />
 ```
+
+## References
+
+Figma: [Alert](https://www.figma.com/design/ZZZ2it1HdjfHNefqxnWs8Q/Component---Alerts--v1.0--latest?node-id=901-2172).
