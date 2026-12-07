@@ -27,5 +27,9 @@
     "@cypress-design/constants-modal": "*",
     "@cypress-design/rollup-plugin-tailwind-keep": "*"
   },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
   "license": "MIT"
 }

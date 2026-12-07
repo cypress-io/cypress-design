@@ -221,6 +221,35 @@ describe('<Modal/>', () => {
     cy.findByRole('button', { name: 'Rename' }).should('have.focus')
   })
 
+  it('returns focus to the first trigger when a modal replaces another', () => {
+    const step = ref(0)
+    mount(() => (
+      <div>
+        <button onClick={() => (step.value = 1)}>Start</button>
+        <Modal
+          show={step.value === 1}
+          title="Step one"
+          onClose={() => step.value === 1 && (step.value = 0)}
+        >
+          <button onClick={() => (step.value = 2)}>Next</button>
+        </Modal>
+        <Modal
+          show={step.value === 2}
+          title="Step two"
+          onClose={() => step.value === 2 && (step.value = 0)}
+        >
+          <p>Done</p>
+        </Modal>
+      </div>
+    ))
+    cy.findByRole('button', { name: 'Start' }).click()
+    cy.findByRole('button', { name: 'Next' }).click()
+    cy.findByRole('dialog', { name: 'Step two' }).should('be.visible')
+    cy.realPress('Escape')
+    cy.findByRole('dialog').should('not.exist')
+    cy.findByRole('button', { name: 'Start' }).should('have.focus')
+  })
+
   it('opens as a real modal when mounted with show already true', () => {
     mount(() => (
       <Modal show title="Open on mount">

@@ -145,10 +145,54 @@ describe('Modal', () => {
     }
     mount(<WithAutoFocus />)
     cy.findByRole('button', { name: 'Rename' }).click()
-    cy.findByRole('dialog').should('be.visible')
+    cy.findByRole('textbox', { name: 'Name' }).should('have.focus')
     cy.realPress('Escape')
     cy.findByRole('dialog').should('not.exist')
     cy.findByRole('button', { name: 'Rename' }).should('have.focus')
+  })
+
+  it('returns focus to the first trigger when a modal replaces another', () => {
+    const Steps = () => {
+      const [step, setStep] = React.useState<0 | 1 | 2>(0)
+      return (
+        <>
+          <button onClick={() => setStep(1)}>Start</button>
+          <Modal show={step === 1} title="Step one" onClose={() => setStep(0)}>
+            <button onClick={() => setStep(2)}>Next</button>
+          </Modal>
+          <Modal show={step === 2} title="Step two" onClose={() => setStep(0)}>
+            <p>Done</p>
+          </Modal>
+        </>
+      )
+    }
+    mount(<Steps />)
+    cy.findByRole('button', { name: 'Start' }).click()
+    cy.findByRole('button', { name: 'Next' }).click()
+    cy.findByRole('dialog', { name: 'Step two' }).should('be.visible')
+    cy.realPress('Escape')
+    cy.findByRole('dialog').should('not.exist')
+    cy.findByRole('button', { name: 'Start' }).should('have.focus')
+  })
+
+  it('does not scroll the page when a closed modal re-renders', () => {
+    const Rerendering = () => {
+      const [count, setCount] = React.useState(0)
+      return (
+        <>
+          <button onClick={() => setCount(count + 1)}>Clicked {count}</button>
+          <Modal show={false} title="Closed" onClose={() => {}}>
+            <p>Contents</p>
+          </Modal>
+        </>
+      )
+    }
+    cy.window().then((win) => cy.spy(win, 'scrollTo').as('scrollTo'))
+    mount(<Rerendering />)
+    cy.findByRole('button', { name: 'Clicked 0' }).click()
+    cy.findByRole('button', { name: 'Clicked 1' }).click()
+    cy.findByRole('button', { name: 'Clicked 2' })
+    cy.get('@scrollTo').should('not.have.been.called')
   })
 
   it('returns focus to the trigger when unmounted while open', () => {

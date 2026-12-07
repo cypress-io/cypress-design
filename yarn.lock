@@ -1757,6 +1757,9 @@ __metadata:
     "@cypress-design/react-icon": "workspace:^3.4.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     tailwind-merge: "npm:^2.0.0"
+  peerDependencies:
+    react: ">=18"
+    react-dom: ">=18"
   languageName: unknown
   linkType: soft
 

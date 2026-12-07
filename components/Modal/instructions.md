@@ -30,7 +30,8 @@ The close button is always shown, and it always closes the modal, whatever `clos
 ## Accessibility
 
 - **Name:** the dialog's `aria-labelledby` points at the title, so screen readers announce it and tests can find it with `findByRole('dialog', { name })`. A modal without a visible title needs `aria-label` instead, or the dialog has no name. When both are set, `aria-label` wins and `aria-labelledby` is left off.
-- **Focus:** opening focuses the first focusable element in the modal, which is the close button unless there is a help link. Closing, by any path, returns focus to the element that had it when the modal opened. If your close handler moves focus somewhere else, the modal leaves it there.
+- **Focus on open:** a field marked `autoFocus` (React) or `autofocus` (Vue) gets focus. Without one, the first focusable element does: the close button, unless there is a help link.
+- **Focus on close:** closing returns focus to the element that had focus when the modal opened. A modal opened from a button inside another modal that closes at the same time returns focus to the first modal's trigger. If your close handler moves focus somewhere else, the modal leaves it there. Safari doesn't focus a button when it's clicked, so after a mouse click there is no element to return to; keyboard users, who need it most, are covered in every browser.
 
 The modal sets its own padding, borders and button styles, so it renders the same in apps that disable Tailwind's preflight.
 

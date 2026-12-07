@@ -98,25 +98,31 @@ const Modal: React.FC<ModalProps> = ({
 
   // Read the trigger during render: by the time any effect runs, the modal's
   // children have mounted and an `autoFocus` field may already hold focus.
-  if (show) focusReturn.capture()
+  // It's only a candidate until the effect commits it, so a render React
+  // throws away can't leave a stale trigger behind.
+  const pendingTrigger = React.useRef<HTMLElement[]>([])
+  if (show && !focusReturn.open) pendingTrigger.current = focusReturn.read()
 
   React.useEffect(() => {
+    const dialog = dialogRef.current
     if (show) {
-      focusReturn.capture(dialogRef.current)
+      focusReturn.capture(dialog, pendingTrigger.current)
+      if (!dialog || dialog.open) return
+      // A child that took focus while mounting (`autoFocus`, an effect) keeps
+      // it; `showModal()` would otherwise move it to the close button.
+      const active = document.activeElement
+      const focusedChild =
+        active instanceof HTMLElement && dialog.contains(active) ? active : null
       disableBodyScroll()
-      dialogRef.current?.showModal()
+      dialog.showModal()
+      focusedChild?.focus()
     } else {
-      dialogRef.current?.close()
-      freeBodyScroll()
-      focusReturn.restore()
+      focusReturn.restore(freeBodyScroll)
     }
-  }, [show, onClose, focusReturn])
+  }, [show, focusReturn])
 
   React.useEffect(
-    () => () => {
-      freeBodyScroll()
-      focusReturn.restore()
-    },
+    () => () => focusReturn.restore(freeBodyScroll),
     [focusReturn],
   )
 

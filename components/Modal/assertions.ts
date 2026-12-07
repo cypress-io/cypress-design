@@ -252,6 +252,12 @@ export default function assertions(
       )
     })
 
+    it('ignores an empty aria-label and keeps the title as the name', () => {
+      mountStory({ title: 'Delete', 'aria-label': '' })
+      openModal()
+      cy.findByRole('dialog', { name: 'Delete' }).should('be.visible')
+    })
+
     it('has no aria-labelledby without a title', () => {
       mountStory()
       openModal()

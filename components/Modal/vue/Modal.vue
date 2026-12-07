@@ -111,7 +111,7 @@ const attrs = useAttrs()
 // neither is reactive, so a computed would keep its first answer.
 function labelledBy() {
   const hasTitle = !!props.title || !!slots.title
-  const hasLabel = attrs['aria-label'] != null || attrs.ariaLabel != null
+  const hasLabel = !!attrs['aria-label'] || !!attrs.ariaLabel
   return hasTitle && !hasLabel ? titleId : undefined
 }
 
@@ -145,8 +145,7 @@ watch(internalShow, (val) => {
     $dialog.value?.showModal()
   } else {
     $dialog.value?.close()
-    freeBodyScroll()
-    focusReturn.restore()
+    focusReturn.restore(freeBodyScroll)
   }
 
   emit('update:show', val)
@@ -156,8 +155,7 @@ watch(internalShow, (val) => {
 })
 
 onUnmounted(() => {
-  freeBodyScroll()
-  focusReturn.restore()
+  focusReturn.restore(freeBodyScroll)
 })
 
 function handleBackdropClick(event: MouseEvent) {
