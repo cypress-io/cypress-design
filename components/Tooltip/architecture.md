@@ -21,7 +21,7 @@ There is no `constants/` package: the arrow drawing and color classes live in `T
 
 ## Opening and closing
 
-Hover, focus, role and dismissal come from Floating UI's `useHover`, `useFocus`, `useRole` and `useDismiss`. `delay` goes straight to `useHover`, so focus ignores it. `interactive` adds `safePolygon()`, which keeps the tooltip open while the pointer crosses the gap between trigger and tooltip.
+Hover, focus, role and dismissal come from Floating UI's `useHover`, `useFocus`, `useRole` and `useDismiss`. `delay`, merged with the group's delay as described under TooltipGroup, goes to `useHover`, so focus ignores it. `interactive` adds `safePolygon()`, which keeps the tooltip open while the pointer crosses the gap between trigger and tooltip.
 
 `disabled` only switches off those interactions and stops rendering the popper, so an effect also resets the open state. Without it, a tooltip disabled while open would reappear when enabled again.
 
@@ -31,7 +31,7 @@ Hover, focus, role and dismissal come from Floating UI's `useHover`, `useFocus`,
 
 Every Tooltip calls `useDelayGroup`, since hooks can't be conditional, and passes it a context whose `open` is `false` unless the tooltip should count as a member:
 
-- Outside a `TooltipGroup` it also passes a no-op `onOpenChange`, so it doesn't join or get closed by a consumer's own `FloatingDelayGroup`. A package-level context, set by `TooltipGroup`, tells the two cases apart.
+- Outside a `TooltipGroup` it also passes a no-op `onOpenChange`, so it doesn't join or get closed by a consumer's own `FloatingDelayGroup`. A package-level context, set by `TooltipGroup`, tells the two cases apart. The popper content resets it, because context passes through the portal and a tooltip inside another tooltip's content would otherwise join its group and close it.
 - A tooltip forced open with `open`, or disabled, stays out of the group, so it doesn't close its siblings or keep their delay skipped.
 
 A member with its own `delay` keeps it, but uses a 1ms open delay while another member is current, mirroring what the group does to its own delay.

@@ -113,51 +113,70 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
   assertions(mountStory, 'react')
   behaviorAssertions(mountStory)
 
-  groupAssertions(({ memberDelay, ...options }: GroupStoryOptions = {}) => {
-    let setFirstDisabled: (disabled: boolean) => void = () => {}
-    let setFirstOpen: (open: boolean) => void = () => {}
-    const GroupStory = () => {
-      const [firstDisabled, setDisabled] = React.useState(false)
-      setFirstDisabled = setDisabled
-      const [firstOpen, setOpen] = React.useState(false)
-      setFirstOpen = setOpen
-      return (
-        <div className="m-4 flex flex-col gap-20">
-          <TooltipGroup {...options}>
-            {GROUP_ITEMS.map((item) => (
-              <Tooltip
-                key={item}
-                className="w-40 bg-indigo-200 p-4"
-                placement="right"
-                tabIndex={0}
-                disabled={item === 'One' && firstDisabled}
-                open={item === 'One' && firstOpen}
-                delay={item === 'Three' ? memberDelay : undefined}
-                popper={`Tip ${item}`}
-              >
-                Trigger {item}
-              </Tooltip>
-            ))}
-          </TooltipGroup>
-        </div>
-      )
-    }
-    mount(<GroupStory />)
-    // Render the change now, then wait a task for the updates its effects
-    // schedule. cy.clock fakes timers and animation frames, not MessageChannel.
-    const update = (apply: () => void) => {
-      flushSync(apply)
-      return new Promise<void>((resolve) => {
-        const channel = new MessageChannel()
-        channel.port1.onmessage = () => resolve()
-        channel.port2.postMessage(null)
-      })
-    }
-    return {
-      setFirstDisabled: (disabled) => update(() => setFirstDisabled(disabled)),
-      setFirstOpen: (open) => update(() => setFirstOpen(open)),
-    }
-  })
+  groupAssertions(
+    ({ memberDelay, nested, ...options }: GroupStoryOptions = {}) => {
+      let setFirstDisabled: (disabled: boolean) => void = () => {}
+      let setFirstOpen: (open: boolean) => void = () => {}
+      const GroupStory = () => {
+        const [firstDisabled, setDisabled] = React.useState(false)
+        setFirstDisabled = setDisabled
+        const [firstOpen, setOpen] = React.useState(false)
+        setFirstOpen = setOpen
+        return (
+          <div className="m-4 flex flex-col gap-20">
+            <TooltipGroup {...options}>
+              {GROUP_ITEMS.map((item) => (
+                <Tooltip
+                  key={item}
+                  className="w-40 bg-indigo-200 p-4"
+                  placement="right"
+                  tabIndex={0}
+                  disabled={item === 'One' && firstDisabled}
+                  open={item === 'One' && firstOpen}
+                  delay={item === 'Three' ? memberDelay : undefined}
+                  interactive={nested && item === 'One'}
+                  popper={
+                    nested && item === 'One' ? (
+                      <div>
+                        Tip One
+                        <Tooltip
+                          className="inline-block p-2"
+                          placement="bottom"
+                          popper="Nested tip"
+                        >
+                          Nested trigger
+                        </Tooltip>
+                      </div>
+                    ) : (
+                      `Tip ${item}`
+                    )
+                  }
+                >
+                  Trigger {item}
+                </Tooltip>
+              ))}
+            </TooltipGroup>
+          </div>
+        )
+      }
+      mount(<GroupStory />)
+      // Render the change now, then wait a task for the updates its effects
+      // schedule. cy.clock fakes timers and animation frames, not MessageChannel.
+      const update = (apply: () => void) => {
+        flushSync(apply)
+        return new Promise<void>((resolve) => {
+          const channel = new MessageChannel()
+          channel.port1.onmessage = () => resolve()
+          channel.port2.postMessage(null)
+        })
+      }
+      return {
+        setFirstDisabled: (disabled) =>
+          update(() => setFirstDisabled(disabled)),
+        setFirstOpen: (open) => update(() => setFirstOpen(open)),
+      }
+    },
+  )
 
   it("stays out of a consumer's own FloatingDelayGroup", () => {
     mount(

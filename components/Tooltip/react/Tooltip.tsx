@@ -293,7 +293,11 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
                     )}
                   >
                     <span className="sr-only">Tooltip: </span>
-                    {popper}
+                    {/* Context passes through the portal; a tooltip in the
+                        content isn't a member of this one's group */}
+                    <TooltipGroupContext.Provider value={false}>
+                      {popper}
+                    </TooltipGroupContext.Provider>
                   </div>
                 </div>
               </div>,

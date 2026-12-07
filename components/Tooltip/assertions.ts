@@ -223,6 +223,8 @@ export function behaviorAssertions(mountStory: (options?: any) => void): void {
 export interface GroupStoryOptions {
   delay?: number | { open?: number; close?: number }
   timeoutMs?: number
+  /** Puts an interactive tooltip inside the popper of "Trigger One" */
+  nested?: boolean
   /** Own delay for the tooltip on "Trigger Three" */
   memberDelay?: number | { open?: number; close?: number }
 }
@@ -281,9 +283,6 @@ export function groupAssertions(
       moveMouseAway()
       cy.tick(200)
       shouldShowTooltip('Tip One', false)
-      // Vue keeps the group open for one more tick after its last tooltip
-      // closes, so moving straight onto a sibling still skips the delay
-      cy.tick(1)
       cy.contains('Trigger Two').realHover()
       cy.tick(400)
       shouldShowTooltip('Tip Two', false)
@@ -321,7 +320,6 @@ export function groupAssertions(
       shouldShowTooltip('Tip One')
       cy.then(() => story.setFirstDisabled(true))
       shouldShowTooltip('Tip One', false)
-      cy.tick(1)
       cy.contains('Trigger Two').realHover()
       cy.tick(400)
       shouldShowTooltip('Tip Two', false)
@@ -337,7 +335,6 @@ export function groupAssertions(
       cy.then(() => story.setFirstDisabled(true))
       cy.tick(200)
       shouldShowTooltip('Tip One', false)
-      cy.tick(1)
       cy.contains('Trigger Two').realHover()
       cy.tick(400)
       shouldShowTooltip('Tip Two', false)
@@ -380,12 +377,20 @@ export function groupAssertions(
       shouldShowTooltip('Tip One')
       cy.then(() => story.setFirstOpen(true))
       moveMouseAway()
-      cy.tick(1)
       cy.contains('Trigger Two').realHover()
       cy.tick(400)
       shouldShowTooltip('Tip Two', false)
       cy.tick(100)
       shouldShowTooltip('Tip Two')
+    })
+
+    it("doesn't add a tooltip inside a member's popper to the group", () => {
+      mountGroup({ nested: true })
+      cy.contains('Trigger One').realHover()
+      shouldShowTooltip('Tip One')
+      cy.contains('Nested trigger').realHover()
+      shouldShowTooltip('Nested tip')
+      shouldShowTooltip('Tip One')
     })
 
     it('keeps opening at once for timeoutMs after the last tooltip closes', () => {
