@@ -1,0 +1,28 @@
+*Cypress Design System updates: last week (Nov 30 to Dec 6, 2026)*
+
+*Breaking changes to plan for*
+• All 20 `@cypress-design/vue-*` packages are deprecated on npm after one final release, and each notice names the `@cypress-design/react-*` package that replaces it. <https://github.com/cypress-io/cypress-design/pull/833|#833> <https://github.com/cypress-io/cypress-design/pull/834|#834>
+• `@cypress-design/constants-accordion@2.0.0` no longer exports the `AccordionProps` type; import it from `@cypress-design/react-accordion` instead. <https://github.com/cypress-io/cypress-design/pull/831|#831>
+
+*New in released packages*
+• `@cypress-design/react-icon@3.6.0` and `@cypress-design/icon-registry@3.6.0` add low, medium, and high status-severity icons, plus 16px logos for Angular, AWS CodeBuild, Bitbucket, CircleCI, Cursor, GitLab, Next.js, React, Svelte, Vite, Vue, and webpack (the monochrome CircleCI, Cursor, and Next.js marks follow `strokeColor`, so they recolor on dark surfaces). <https://github.com/cypress-io/cypress-design/pull/820|#820>
+• `@cypress-design/react-accordion@1.4.0` adds a `summaryAttributes` prop, so you can put `data-cy` or `aria-*` attributes on the header element for tests and assistive tech. <https://github.com/cypress-io/cypress-design/pull/823|#823>
+• `@cypress-design/constants-modal@1.1.0` exports `ClassModalSizes`, the `ModalSize` type, and `ClassFooter` for modal sizes and the footer. <https://github.com/cypress-io/cypress-design/pull/831|#831>
+
+*Fixes in released packages*
+• Every published React, constants, and shared package got a patch release built through npm trusted publishing, so each now carries npm provenance (a signed record that GitHub Actions built it from this repo). No component behavior changed. <https://github.com/cypress-io/cypress-design/pull/815|#815> <https://github.com/cypress-io/cypress-design/pull/827|#827>
+
+*Merged, coming in the next release*
+• `@cypress-design/react-runresults` (minor) adds an optional run-status pill (status icon, `#N` build number, and branch) ahead of the test counts through a new `runStatus` prop, with `#N` colors that meet WCAG AA in both themes. Test counts now default to `0`, and the stats divider now shows in apps that turn off Tailwind preflight. <https://design.cypress.io/components/RunResults|RunResults docs> <https://github.com/cypress-io/cypress-design/pull/838|#838>
+• `@cypress-design/css` (major) can be imported by Vite and other browser bundlers without stubbing `process.env` or `tty`. `TailwindConfig` and `TailwindIconExtractor` move to a new entry point, so `require('@cypress-design/css')` for those becomes `require('@cypress-design/css/tailwind')`. <https://github.com/cypress-io/cypress-design/pull/839|#839>
+
+*Changes to how you contribute*
+• The design system is now React only: new components, fixes, docs tiles, and changesets go to React packages, Changesets ignores `@cypress-design/vue-*`, and a changeset that mixes React and Vue fails. A maintainer-requested emergency Vue fix is the one exception, covered by the <https://design.cypress.io/agents/skills/emergency-vue-release.md|emergency-vue-release skill> (also `/emergency-vue-release`). <https://github.com/cypress-io/cypress-design/pull/833|#833> <https://github.com/cypress-io/cypress-design/pull/834|#834>
+• PRs that Cursor Bugbot grades *Low Risk* are now approved by `cypress-bot`, so small icon, docs, and fix PRs no longer wait on a reviewer. PRs that touch CI, publishing, `package.json`, or agent guidance still need a person. <https://github.com/cypress-io/cypress-design/pull/821|#821>
+• A new PR check fails when a published package is missing its `repository` field (with its own `directory`), and `yarn new:component` now writes that field for you. <https://github.com/cypress-io/cypress-design/pull/826|#826>
+• `/cy-review-pr-comments` now resolves each review thread once it has replied to it. <https://github.com/cypress-io/cypress-design/pull/832|#832>
+• For maintainers: releases publish through npm trusted publishing with no stored token, a brand-new package needs a manual first publish and `npm trust` registration, the release job fails when a version on `main` is missing from npm, and version PRs now run CI without a manual approval. <https://github.com/cypress-io/cypress-design/pull/815|#815> <https://github.com/cypress-io/cypress-design/pull/825|#825> <https://github.com/cypress-io/cypress-design/pull/826|#826> <https://github.com/cypress-io/cypress-design/pull/830|#830> <https://github.com/cypress-io/cypress-design/pull/836|#836>
+
+*Design guidance and docs*
+• The <https://design.cypress.io/components/RunResults|RunResults page> now demos the run-status pill, and the <https://design.cypress.io/install|install page> shows the new `@cypress-design/css/tailwind` import. <https://github.com/cypress-io/cypress-design/pull/838|#838> <https://github.com/cypress-io/cypress-design/pull/839|#839>
+• The repo README now lists React and deprecated Vue packages in separate tables, plus new tables for shared packages (`css`, `icon-registry`, `color-constants`, and more) and component constants, each with an npm version badge. <https://github.com/cypress-io/cypress-design/pull/829|#829> <https://github.com/cypress-io/cypress-design/pull/833|#833> <https://github.com/cypress-io/cypress-design/pull/837|#837>
