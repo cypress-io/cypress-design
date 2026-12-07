@@ -41,7 +41,7 @@ export default function TestResultsList() {
             <Button
               variant="outline-light"
               size="32"
-              className="hidden h-8 !px-2 @xl/test-result:inline-block"
+              className="h-8 !px-2"
               aria-label="Show groups"
               aria-expanded={!!open[tr.id]}
               onClick={() => setOpen({ ...open, [tr.id]: !open[tr.id] })}
