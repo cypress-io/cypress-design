@@ -64,6 +64,9 @@ interface ModalProps {
   'aria-label'?: string
 }
 
+// A counter rather than `React.useId`, which needs React 18.
+let modalCount = 0
+
 const Modal: React.FC<ModalProps> = ({
   show = false,
   title,
@@ -83,9 +86,12 @@ const Modal: React.FC<ModalProps> = ({
   closeIcon,
   'aria-label': ariaLabel,
 }) => {
+  // Opts out of React Compiler, which assumes render is pure: this component
+  // reads the focused element during render (see `pendingTrigger`).
+  'use no memo'
   const dialogRef = React.useRef<HTMLDialogElement>(null)
   const [focusReturn] = React.useState(createFocusReturn)
-  const titleId = React.useId()
+  const [titleId] = React.useState(() => `cy-modal-title-${++modalCount}`)
   const hasTitle = title != null && title !== false && title !== ''
   const showRef = React.useRef(show)
   showRef.current = show
@@ -96,8 +102,9 @@ const Modal: React.FC<ModalProps> = ({
   // can be told apart from `<form method="dialog">` or `dialog.close()`.
   const pressedEscape = React.useRef(false)
 
-  // Read the trigger during render: by the time any effect runs, the modal's
-  // children have mounted and an `autoFocus` field may already hold focus.
+  // Read the trigger during render: by the time any effect runs, even a
+  // layout effect, the modal's children have mounted and an `autoFocus` field
+  // may already hold focus.
   // It's only a candidate until the effect commits it, so a render React
   // throws away can't leave a stale trigger behind.
   const pendingTrigger = React.useRef<HTMLElement[]>([])
@@ -171,13 +178,25 @@ const Modal: React.FC<ModalProps> = ({
     setTimeout(() => (pressedEscape.current = false))
   }, [])
 
+  // The last element focused inside the dialog, so reopening after a native
+  // close puts focus back there instead of on the close button.
+  const lastFocused = React.useRef<HTMLElement | null>(null)
+  const handleFocus = React.useCallback<
+    React.FocusEventHandler<HTMLDialogElement>
+  >((event) => {
+    lastFocused.current = event.target
+  }, [])
+
   const handleNativeClose = React.useCallback(() => {
     if (!showRef.current) return
     const isBlockedEscape = pressedEscape.current && !closeOnEscape
     if (!handledCancel.current && !isBlockedEscape) onClose?.()
     setTimeout(() => {
       const dialog = dialogRef.current
-      if (showRef.current && dialog && !dialog.open) dialog.showModal()
+      if (!showRef.current || !dialog || dialog.open) return
+      const focused = lastFocused.current
+      dialog.showModal()
+      if (focused && dialog.contains(focused)) focused.focus()
     })
   }, [closeOnEscape, onClose])
 
@@ -200,6 +219,7 @@ const Modal: React.FC<ModalProps> = ({
         onClick={handleBackdropClick}
         onCancel={handleCancel}
         onKeyDown={handleKeyDown}
+        onFocus={handleFocus}
         onClose={handleNativeClose}
       >
         <div className={twMerge(ClassTitleBox, titleBoxClassName)}>

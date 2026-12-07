@@ -248,6 +248,46 @@ describe('Modal', () => {
     cy.findByRole('button', { name: 'Start' }).should('have.focus')
   })
 
+  it('keeps the page locked when the replacing modal comes first in the tree', () => {
+    const Steps = () => {
+      const [step, setStep] = React.useState<0 | 1 | 2>(0)
+      return (
+        <>
+          <button onClick={() => setStep(1)}>Start</button>
+          <Modal show={step === 2} title="Step two" onClose={() => setStep(0)}>
+            <p>Done</p>
+          </Modal>
+          <Modal show={step === 1} title="Step one" onClose={() => setStep(0)}>
+            <button onClick={() => setStep(2)}>Next</button>
+          </Modal>
+        </>
+      )
+    }
+    mount(<Steps />)
+    cy.findByRole('button', { name: 'Start' }).click()
+    cy.findByRole('button', { name: 'Next' }).click()
+    cy.findByRole('dialog', { name: 'Step two' }).should('be.visible')
+    cy.get('body').should('have.class', 'cy-modal-overflow-hidden')
+    cy.realPress('Escape')
+    cy.findByRole('dialog').should('not.exist')
+    cy.get('body').should('not.have.class', 'cy-modal-overflow-hidden')
+    cy.findByRole('button', { name: 'Start' }).should('have.focus')
+  })
+
+  it('keeps focus on the field when it reopens after a repeated Escape', () => {
+    mount(
+      <Modal show title="Rename" closeOnEscape={false}>
+        <input aria-label="Name" autoFocus />
+      </Modal>,
+    )
+    cy.findByRole('textbox', { name: 'Name' }).should('have.focus')
+    cy.realPress('Escape')
+    // The browser won't let a second Escape be cancelled, so it closes.
+    cy.realPress('Escape')
+    cy.get('dialog').should('have.prop', 'open', true)
+    cy.findByRole('textbox', { name: 'Name' }).should('have.focus')
+  })
+
   it('does not scroll the page when a closed modal re-renders', () => {
     const Rerendering = () => {
       const [count, setCount] = React.useState(0)
