@@ -4,6 +4,11 @@ to: components/<%= h.inflection.camelize(name, false) %>/react/package.json
 {
   "name": "@cypress-design/react-<%= name.toLowerCase() %>",
   "version": "0.0.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cypress-io/cypress-design.git",
+    "directory": "components/<%= h.inflection.camelize(name, false) %>/react"
+  },
   "files": [
     "*"
   ],

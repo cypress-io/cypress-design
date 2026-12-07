@@ -5,6 +5,8 @@ Before doing any work, you MUST read:
 - `/.agents/architecture.md` — repo structure, build, deploy.
 - `/.agents/index.md` — router for design, voice, and component guidance. Fetch only the pillars and components the task needs. Don't load them all preemptively.
 
+**Make forward changes and releases for React packages only.** The Vue packages (`components/*/vue/`, `@cypress-design/vue-*`) are deprecated: they stay in the repo but get no new features, fixes, components, or changesets. Don't add Vue to keep parity with React. The one exception, an emergency fix a maintainer asks for, is under "Publishing" in `/.agents/architecture.md`.
+
 Before claiming any UI / visual / content task is done, run `/.agents/review-checklist.md` against your own diff.
 
 Before pushing, run the checks in `ReadMe.md` under "Before you push" — CI runs more than the pre-commit hook does — and add a changeset if the diff touches a published package (see `/.agents/architecture.md` under "Publishing"). Never bypass the hook with `--no-verify`.
@@ -73,7 +75,7 @@ Each component may have:
 
 - `components/<Name>/instructions.md` — consumer-facing API docs (props, variants, states, accessibility)
 - `components/<Name>/architecture.md` — implementation details (file layout, constants, interaction rationale, gotchas). Load alongside `instructions.md` when modifying a component.
-- `components/<Name>/react/ReadMe.md` and `components/<Name>/vue/ReadMe.md` — install command, import path, code examples
+- `components/<Name>/react/ReadMe.md` — install command, import path, code examples. Deprecated components also have a `vue/ReadMe.md`; don't update it.
 
 Not every component has all files yet — add them when a component is created or meaningfully revised. When adding a new component, update the component list in `/.agents/index.md`.
 

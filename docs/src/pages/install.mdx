@@ -34,7 +34,7 @@ Update your Tailwind config to use the Cypress preset:
 
 ```js
 // tailwind.config.cjs
-const { TailwindConfig } = require('@cypress-design/css')
+const { TailwindConfig } = require('@cypress-design/css/tailwind')
 
 module.exports = TailwindConfig([
   './index.html',
@@ -46,7 +46,7 @@ module.exports = TailwindConfig([
 
 ```js
 // tailwind.config.cjs
-const cypressCSS = require('@cypress-design/css')
+const cypressCSS = require('@cypress-design/css/tailwind')
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {

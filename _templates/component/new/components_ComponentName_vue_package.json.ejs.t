@@ -4,6 +4,11 @@ to: components/<%= h.inflection.camelize(name, false) %>/vue/package.json
 {
   "name": "@cypress-design/vue-<%= name.toLowerCase() %>",
   "version": "0.0.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cypress-io/cypress-design.git",
+    "directory": "components/<%= h.inflection.camelize(name, false) %>/vue"
+  },
   "files": [
     "*"
   ],

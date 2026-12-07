@@ -1,5 +1,7 @@
 # Textbox
 
+> **Deprecated.** `@cypress-design/vue-textbox` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-textbox`](https://www.npmjs.com/package/@cypress-design/react-textbox) instead.
+
 ## Install
 
 The textbox component is contained in the `@cypress-design/vue-textbox` package. You'll also want to install `@cypress-design/constants-textbox` to get proper types for TypeScript.

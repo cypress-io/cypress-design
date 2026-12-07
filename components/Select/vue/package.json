@@ -1,6 +1,12 @@
 {
   "name": "@cypress-design/vue-select",
-  "version": "1.2.0",
+  "version": "1.2.2",
+  "description": "Deprecated: use @cypress-design/react-select instead. This Vue package no longer receives updates.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cypress-io/cypress-design.git",
+    "directory": "components/Select/vue"
+  },
   "files": [
     "*"
   ],
@@ -20,12 +26,12 @@
     "build:types": "yarn exec vue-tsc --project ./tsconfig.build.json"
   },
   "dependencies": {
-    "@cypress-design/vue-button": "workspace:^1.13.0",
-    "@cypress-design/vue-checkbox": "workspace:^1.0.0",
-    "@cypress-design/vue-icon": "workspace:^3.3.2",
-    "@cypress-design/vue-tabs": "workspace:^1.2.2",
-    "@cypress-design/vue-tag": "workspace:^1.1.0",
-    "@cypress-design/vue-textbox": "workspace:^1.0.1"
+    "@cypress-design/vue-button": "workspace:^1.13.2",
+    "@cypress-design/vue-checkbox": "workspace:^1.2.2",
+    "@cypress-design/vue-icon": "workspace:^3.6.1",
+    "@cypress-design/vue-tabs": "workspace:^1.2.6",
+    "@cypress-design/vue-tag": "workspace:^1.1.2",
+    "@cypress-design/vue-textbox": "workspace:^1.0.3"
   },
   "devDependencies": {
     "@cypress-design/constants-button": "*",

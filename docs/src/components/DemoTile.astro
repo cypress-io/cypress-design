@@ -12,8 +12,8 @@
  * exactly what renders above it.
  *
  * Tiles live at docs/src/demos/<component>/<framework>/<name>.{vue,tsx}.
- * When the framework's file doesn't exist yet (React tiles ship in
- * follow-ups), a placeholder points readers to the Vue tab.
+ * When the framework's file doesn't exist, a placeholder points readers to
+ * the other tab: new tiles are React only, and some older ones are Vue only.
  *
  * Props:
  *   component — component directory name, e.g. 'Select'
@@ -82,7 +82,7 @@ const hintId = `tile-hint-${component}-${framework}-${name}`
     </>
   ) : (
     <div class="p-6 bg-gray-50 border border-gray-100 rounded-lg text-sm text-gray-600">
-      React demo coming — see the Vue tab.
+      {framework === 'vue' ? 'React only — see the React tab.' : 'React demo coming — see the Vue tab.'}
     </div>
   )}
 </section>

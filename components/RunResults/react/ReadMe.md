@@ -47,3 +47,26 @@ export default () => (
   </div>
 )
 ```
+
+### Run-status pill
+
+Pass `runStatus` to show the run's build number, status, and branch in a pill ahead of the test counts:
+
+```jsx live
+import { RunResults } from '@cypress-design/react-runresults'
+
+export default () => (
+  <RunResults
+    runStatus={{
+      buildNumber: 468,
+      status: 'passed',
+      branch: 'develop',
+      variant: 'link',
+      href: '#run-468',
+    }}
+    passed={22}
+    failed={4}
+    pending={1}
+  />
+)
+```

@@ -36,12 +36,12 @@ Creating a UI illustration? Follow the [cy-ui-illustration skill](https://design
 Fetch on demand — don't preload all of them:
 
 - `instructions.md` — props, variants, states, accessibility. Load when using or referencing a component. (`https://design.cypress.io/agents/components/<Name>/instructions.md`)
-- `<framework>/ReadMe.md` — install command, import path, code examples. Load only the one matching the project (`react/` or `vue/`).
+- `<framework>/ReadMe.md` — install command, import path, code examples. Load the `react/` one. The `vue/` packages are deprecated; point Vue projects to the React package.
 
 `Accordion` `Alert` `Button` `Checkbox` `Favicon` `Icon` `Logo` `Menu` `Modal` `Spinner` `Tabs` `Textbox` `Tooltip`
 `DocMenu` — sidebar navigation used in documentation sites
 `ProgressBar` — rounded bar showing one value or stacked segments against a max, in 6/8/12px heights, preset or custom colors, light/dark themes, and an animated active state
-`RunResults` — pill of test result counts (passed/failed/skipped/pending) with optional flaky and self-healed leading stats
+`RunResults` — pill of test result counts (passed/failed/skipped/pending) with optional flaky and self-healed leading stats, plus an optional run-status pill (status, `#N`, branch) ahead of it
 `Select` — single-select dropdown with Button trigger (swappable), optional header (title / tabs / search), optional footer, and pluggable row content types (default / headline / divider / checkbox / user / button / custom)
 `SpecResults` — a run's per-status spec breakdown (failed/errored/passed/skipped/remaining) as filterable pills plus a proportional progress bar. React only for now (`@cypress-design/react-spec-results`)
 `StatusIcon` — run/spec/group/test-result status indicator (passed, failed, failing, running, unclaimed, placeholder, cancelled, noTests, errored, timedOut, overLimit, skipped, pending)

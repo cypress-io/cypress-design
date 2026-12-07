@@ -1,5 +1,18 @@
 # @cypress-design/react-select
 
+## 1.1.1
+
+### Patch Changes
+
+- [#827](https://github.com/cypress-io/cypress-design/pull/827) [`084baf0`](https://github.com/cypress-io/cypress-design/commit/084baf024c16a12c2362dcb6e8d69c143b793e41) Thanks [@baus](https://github.com/baus)! - Publish through npm trusted publishing, so this release carries npm provenance: a signed record that GitHub Actions built it from this repository.
+
+- Updated dependencies [[`084baf0`](https://github.com/cypress-io/cypress-design/commit/084baf024c16a12c2362dcb6e8d69c143b793e41)]:
+  - @cypress-design/react-button@1.15.1
+  - @cypress-design/react-checkbox@2.0.1
+  - @cypress-design/react-tabs@1.3.2
+  - @cypress-design/react-tag@1.2.1
+  - @cypress-design/react-textbox@1.1.1
+
 ## 1.1.0
 
 ### Minor Changes
