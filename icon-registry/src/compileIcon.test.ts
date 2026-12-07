@@ -129,19 +129,27 @@ describe('compileIcon', () => {
     }
   })
 
-  it('should keep the clip path of status-download-pending in its defs', () => {
-    const { body, defs } = compileIcon({ name: 'status-download-pending' })
-    expect(body).toMatch(/clip-path="url\(#cy-svg-\w+\)"/)
-    expect(defs).toMatch(/<clipPath id="cy-svg-\w+">/)
+  it('should draw the dark layer of the app icons with currentColor', () => {
+    for (const name of [
+      'dot-solid',
+      'dot-grommet',
+      'status-download-pending',
+      'status-download-done',
+      'technology-no-internet',
+    ] as const) {
+      const { body, defs } = compileIcon({ name })
+      expect(body).toMatch(/(stroke|fill)="currentColor"/)
+      expect(defs).toBeUndefined()
+    }
   })
 
-  it('should color dot-solid with the fill color', () => {
+  it('should color dot-solid with the stroke color, like the other 4px dots', () => {
     const { size, compiledClasses } = compileIcon({
       name: 'dot-solid',
-      fillColor: 'gray-200',
+      strokeColor: 'gray-200',
     })
     expect(size).toBe('4')
-    expect(compiledClasses).toEqual(['icon-light-gray-200'])
+    expect(compiledClasses).toEqual(['icon-dark-gray-200'])
   })
 
   it('should compile every color channel of technology-no-internet', () => {

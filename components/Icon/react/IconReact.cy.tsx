@@ -108,7 +108,7 @@ describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
   it('renders the app status icons at their only size', () => {
     mount(
       <div data-cy="app-icons" className="flex items-center gap-2 p-2">
-        <IconDotSolid fillColor="gray-200" />
+        <IconDotSolid strokeColor="gray-200" />
         <IconDotGrommet strokeColor="jade-400" fillColor="jade-100" />
         <IconStatusDownloadPending strokeColor="gray-200" fillColor="gray-50" />
         <IconStatusDownloadDone strokeColor="jade-500" fillColor="jade-100" />
@@ -125,15 +125,19 @@ describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
     })
     cy.get('[data-cy="app-icons"] > svg')
       .eq(0)
-      .should('have.attr', 'class', 'icon-light-gray-200')
+      .should('have.attr', 'class', 'icon-dark-gray-200')
     cy.get('[data-cy="app-icons"] > svg')
       .eq(1)
       .should('have.class', 'icon-dark-jade-400')
       .and('have.class', 'icon-light-jade-100')
-    cy.get('[data-cy-svg-defs="status-download-pending_24"] clipPath').should(
-      'have.length',
-      1,
-    )
+    cy.get('[data-cy="app-icons"] > svg')
+      .eq(2)
+      .should('have.class', 'icon-dark-gray-200')
+      .and('have.class', 'icon-light-gray-50')
+    cy.get('[data-cy="app-icons"] > svg')
+      .eq(3)
+      .should('have.class', 'icon-dark-jade-500')
+      .and('have.class', 'icon-light-jade-100')
   })
 
   it('renders technology-no-internet with every color channel', () => {
