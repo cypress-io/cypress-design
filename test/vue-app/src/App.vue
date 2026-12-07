@@ -13,7 +13,6 @@ import Icon, {
   IconObjectMagnifyingGlass,
 } from '@cypress-design/vue-icon'
 import Modal from '@cypress-design/vue-modal'
-import Alert from '@cypress-design/vue-alert'
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore see this issue https://github.com/vuejs/language-tools/issues/1662
 import Spinner from '@cypress-design/vue-spinner/sfc'
@@ -75,7 +74,6 @@ const showModal = ref(false)
         hoverStrokeColor="red-500"
       />
       <div class="h-[80vh]" />
-      <Alert type="error" disabled> Error </Alert>
       <Spinner />
       <Button variant="jade-dark">Button</Button>
       <Accordion title="hi">

@@ -63,12 +63,6 @@ const config: KnipConfig = {
     // `rollup.config.mjs`.
     'components/Favicon/react': {},
     'components/Favicon/vue': {},
-    'components/TestResult/vue': {
-      entry: ['index.ts', '**/*.cy.tsx'],
-      // The build bundles vue-statusicon, which imports icon-registry and
-      // leaves it external, so the built dist imports it at runtime.
-      ignoreDependencies: ['@cypress-design/icon-registry'],
-    },
     css: {
       // Rollup's postcss plugin loads the root `postcss.config.mjs`.
       // `color-constants` is never imported, but it makes
