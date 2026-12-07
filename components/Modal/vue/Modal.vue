@@ -1,15 +1,5 @@
 <script lang="ts" setup>
-import * as Vue from 'vue'
-import {
-  getCurrentInstance,
-  normalizeClass,
-  onMounted,
-  onUnmounted,
-  ref,
-  useAttrs,
-  useSlots,
-  watch,
-} from 'vue'
+import { normalizeClass, onMounted, onUnmounted, ref, watch } from 'vue'
 import { twMerge } from 'tailwind-merge'
 import {
   ClassModal,
@@ -23,7 +13,6 @@ import {
   ClassCloseButton,
   ClassContent,
   ClassFooter,
-  createFocusReturn,
   disableBodyScroll,
   freeBodyScroll,
   type ModalSize,
@@ -77,7 +66,6 @@ const props = withDefaults(
 
 defineSlots<{
   default?: () => unknown
-  title?: () => unknown
   closeIcon?: () => unknown
   footer?: () => unknown
 }>()
@@ -97,23 +85,6 @@ function dialogClass(attrClass: unknown) {
 }
 
 const $dialog = ref<HTMLDialogElement>()
-const focusReturn = createFocusReturn()
-// `useId` (Vue 3.5+) matches between server and client renders. cypress-design
-// builds against Vue 3.4, so fall back to the instance uid as Select does.
-const vueUseId = (Vue as { useId?: () => string }).useId
-const titleId = vueUseId
-  ? `cy-modal-title-${vueUseId()}`
-  : `cy-modal-title-${getCurrentInstance()?.uid ?? 0}`
-const slots = useSlots()
-const attrs = useAttrs()
-
-// Called from the template so it re-reads slots and attrs on every render;
-// neither is reactive, so a computed would keep its first answer.
-function labelledBy() {
-  const hasTitle = !!props.title || !!slots.title
-  const hasLabel = !!attrs['aria-label'] || !!attrs.ariaLabel
-  return hasTitle && !hasLabel ? titleId : undefined
-}
 
 watch(
   () => props.show,
@@ -132,7 +103,6 @@ onMounted(() => {
   // Mounted with `show` already true: the watcher below only reacts to
   // changes, so open it as a real modal (backdrop, top layer, scroll lock).
   if (internalShow.value) {
-    focusReturn.capture($dialog.value)
     disableBodyScroll()
     $dialog.value?.showModal()
   }
@@ -140,12 +110,11 @@ onMounted(() => {
 
 watch(internalShow, (val) => {
   if (val) {
-    focusReturn.capture($dialog.value)
     disableBodyScroll()
     $dialog.value?.showModal()
   } else {
     $dialog.value?.close()
-    focusReturn.restore(freeBodyScroll)
+    freeBodyScroll()
   }
 
   emit('update:show', val)
@@ -155,7 +124,7 @@ watch(internalShow, (val) => {
 })
 
 onUnmounted(() => {
-  focusReturn.restore(freeBodyScroll)
+  freeBodyScroll()
 })
 
 function handleBackdropClick(event: MouseEvent) {
@@ -208,7 +177,6 @@ function handleNativeClose() {
 <template>
   <dialog
     ref="$dialog"
-    :aria-labelledby="labelledBy()"
     v-bind="{ ...$attrs, class: undefined }"
     :class="dialogClass($attrs.class)"
     @click="handleBackdropClick"
@@ -218,9 +186,7 @@ function handleNativeClose() {
   >
     <div :class="twMerge(ClassTitleBox, titleBoxClassName)">
       <div id="cy_modal_label" :class="ClassTitle">
-        <div :id="titleId">
-          <slot name="title">{{ title }}</slot>
-        </div>
+        {{ title }}
       </div>
       <div v-if="helpLink" :class="ClassHelpLinkDash" />
       <a

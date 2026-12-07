@@ -1,6 +1,6 @@
 ---
 name: components/Modal/instructions
-description: 'Modal API — native <dialog> modal: props (title, size, class overrides, footer, dismissal options), events, slots, accessible name and focus return, and how it closes in Vue vs React. Fetch when using, reviewing, or referencing Modal in a Vue or React project.'
+description: 'Modal API — native <dialog> modal: props (title, size, class overrides, footer, dismissal options), events, slots, accessible name and focus return (React), and how it closes in Vue vs React. Fetch when using, reviewing, or referencing Modal in a Vue or React project.'
 ---
 
 # Modal — Props, Events & Slots
@@ -10,7 +10,7 @@ description: 'Modal API — native <dialog> modal: props (title, size, class ove
 | Prop                   | Type                                | Default       | Description                                                                                                                    |
 | ---------------------- | ----------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `show`                 | `boolean`                           | `false`       | Controls visibility. Vue: bind with `v-model:show`. React: controlled — set it to `false` from `onClose`                       |
-| `title`                | `string` (Vue), `ReactNode` (React) | —             | Content of the header bar. Names the dialog through `aria-labelledby`. In Vue, use the `title` slot for rich content           |
+| `title`                | `string` (Vue), `ReactNode` (React) | —             | Content of the header bar. In React, it also names the dialog through `aria-labelledby`                                        |
 | `helpLink`             | `string`                            | —             | URL for a help link shown in the header. Opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"`)                   |
 | `helpLinkLabel`        | `string`                            | `"Need help"` | Text of the help link. Only used when `helpLink` is set                                                                        |
 | `size`                 | `'sm' \| 'md' \| 'lg' \| 'xl'`      | —             | Fixed width: 480, 592, 720 or 840px, never wider than the viewport minus 32px. Without it, the modal sizes to its content      |
@@ -23,14 +23,16 @@ description: 'Modal API — native <dialog> modal: props (title, size, class ove
 | `footerClassName`      | `string`                            | —             | Extra classes on the footer bar, merged so they override the defaults. Only used when there is a footer                        |
 | `footer` (React)       | `ReactNode`                         | —             | Content of a footer bar below the body, separated by a divider. In Vue, use the `footer` slot                                  |
 | `closeIcon` (React)    | `ReactNode`                         | —             | Replaces the default ✕ icon inside the close button. In Vue, use the `closeIcon` slot                                          |
-| `aria-label`           | `string`                            | —             | Accessible name for the dialog. Use it when there is no `title`. Overrides the title as the name when both are set             |
+| `aria-label` (React)   | `string`                            | —             | Accessible name for the dialog. Use it when there is no `title`. Overrides the title as the name when both are set             |
 
 The close button is always shown, and it always closes the modal, whatever `closeOnBackdropClick` and `closeOnEscape` are set to. It shows a focus ring when reached from the keyboard.
 
 ## Accessibility
 
+This section describes the React package. The Vue package is deprecated and doesn't have this behavior.
+
 - **Name:** the dialog's `aria-labelledby` points at the title, so screen readers announce it and tests can find it with `findByRole('dialog', { name })`. A modal without a visible title needs `aria-label` instead, or the dialog has no name. When both are set, `aria-label` wins and `aria-labelledby` is left off.
-- **Focus on open:** a field marked `autoFocus` (React) or `autofocus` (Vue) gets focus. Without one, the first focusable element does: the close button, unless there is a help link.
+- **Focus on open:** a field marked `autoFocus` gets focus. Without one, the first focusable element does: the close button, unless there is a help link.
 - **Focus on close:** closing returns focus to the element that had focus when the modal opened. A modal opened from a button inside another modal that closes at the same time returns focus to the first modal's trigger. If your close handler moves focus somewhere else, the modal leaves it there. Safari doesn't focus a button when it's clicked, so after a mouse click there is no element to return to; keyboard users, who need it most, are covered in every browser.
 
 The modal sets its own padding, borders and button styles, so it renders the same in apps that disable Tailwind's preflight.
@@ -80,6 +82,5 @@ A backdrop click with `closeOnBackdropClick` set to `false`, or Escape with `clo
 | Slot              | Description                                                                            |
 | ----------------- | -------------------------------------------------------------------------------------- |
 | `default`         | Main body content. In React, pass it as `children`                                     |
-| `title` (Vue)     | Rich content for the header bar, in place of the `title` prop. Names the dialog too    |
 | `footer` (Vue)    | Content of a footer bar below the body, separated by a divider. In React, use `footer` |
 | `closeIcon` (Vue) | Replaces the default ✕ icon inside the close button. In React, use `closeIcon`         |

@@ -1,6 +1,6 @@
 ---
 name: components/Modal/architecture
-description: "How Modal is built: file layout, preflight independence, size presets, class merging, the footer, how Escape and backdrop clicks close (or don't), the title's accessible name, focus return, the scroll lock, the close button focus ring, type bundling, and why there are no Percy snapshots. Fetch alongside instructions.md when changing Modal; skip when only using it."
+description: "How Modal is built: file layout, preflight independence, size presets, class merging, the footer, how Escape and backdrop clicks close (or don't), the title's accessible name, focus return and the scroll lock (React), the close button focus ring, type bundling, and why there are no Percy snapshots. Fetch alongside instructions.md when changing Modal; skip when only using it."
 ---
 
 # Modal: architecture
@@ -49,23 +49,25 @@ React reports closes through `onClose` and reopens the dialog when the parent ke
 
 ## Title and accessible name
 
-The `<dialog>` gets `aria-labelledby` pointing at an element that wraps the title, only when there is a title (React: any renderable `title`; Vue: the `title` prop or slot) and no `aria-label`. `aria-labelledby` outranks `aria-label` in the accessible name, so the modal drops it to let an explicit `aria-label` win. In Vue, `aria-label` reaches the `<dialog>` through `$attrs`, written `aria-label` or `ariaLabel`; React takes it as a prop. Vue works this out in `labelledBy()`, called from the template, because slots and attrs aren't reactive and a `computed` would keep its first answer when a `title` slot comes or goes. The title's id is unique per instance: `React.useId()`, and in Vue `useId()` where it exists (3.5+, stable across server and client renders), else the instance `uid`, as Select does. Vue modals stay in the DOM while closed, so a shared id would name every dialog after the first one on the page.
+This section and the next two describe React only; the deprecated Vue package doesn't have them.
 
-The outer title element keeps `id="cy_modal_label"` because consumer specs select it. It isn't unique, so nothing in the modal references it.
+The `<dialog>` gets `aria-labelledby` pointing at an element that wraps the title, with an id from `React.useId()`, only when there is a renderable `title` and no `aria-label`. `aria-labelledby` outranks `aria-label` in the accessible name, so the modal drops it to let an explicit `aria-label` win.
+
+The outer title element keeps `id="cy_modal_label"` because consumer specs select it. It isn't unique, so nothing in the modal references it. Vue still uses that id, with no `aria-labelledby`.
 
 ## Focus return
 
-`createFocusReturn()` records `document.activeElement` when the modal opens and focuses it again on close or unmount. React reads it during render with `read()`, because by the time any effect runs the modal's children have mounted, and an `autoFocus` field or a child effect may already have taken focus; the open effect then commits that reading with `capture()`. A render React throws away (an interrupted transition, a suspended child) only overwrites the reading, so it can't leave a stale trigger. Vue reads and commits in the `show` watcher, before `showModal()`.
+`createFocusReturn()` records `document.activeElement` when the modal opens and focuses it again on close or unmount. It is needed because the dialog is unmounted with `show`, and removing a focused element drops focus on `<body>`. The modal reads it during render with `read()`, because by the time any effect runs the modal's children have mounted, and an `autoFocus` field or a child effect may already have taken focus; the open effect then commits that reading with `capture()`. A render React throws away (an interrupted transition, a suspended child) only overwrites the reading, so it can't leave a stale trigger.
 
-A module-level map holds the triggers of every open modal. `read()` returns the focused element followed by the triggers of the open modal it sits in, and `restore` focuses the first one still in the page. When a button in modal A closes A and opens B in the same update, the button goes with A, and B returns focus to A's trigger instead. It is needed in React because the dialog is unmounted with `show`, and removing a focused element drops focus on `<body>`; in Vue the browser usually restores focus on `close()`, and the helper covers browsers that don't. It doesn't steal focus the parent moved elsewhere in its close handler: it only acts when focus is on `<body>` or still inside the dialog. Only the first `capture` after a `restore` records the trigger, even when it records none because focus was on `<body>`, and it never records an element inside the dialog. `restore` skips a dialog that is still open and connected, and does nothing when no open was captured. Together these keep React StrictMode's double render and simulated remount, and effects that re-run while the modal is open, from moving focus or recording the close button as the trigger.
+A module-level map holds the triggers of every open modal. `read()` returns the focused element followed by the triggers of the open modal it sits in, and `restore` focuses the first one still in the page. When a button in modal A closes A and opens B in the same update, the button goes with A, and B returns focus to A's trigger instead. It doesn't steal focus the parent moved elsewhere in its close handler: it only acts when focus is on `<body>` or still inside the dialog. Only the first `capture` after a `restore` records the trigger, even when it records none because focus was on `<body>`, and it never records an element inside the dialog. `restore` skips a dialog that is still open and connected, and does nothing when no open was captured. Together these keep StrictMode's double render and simulated remount, and effects that re-run while the modal is open, from moving focus or recording the close button as the trigger.
 
-`showModal()` focuses the first focusable element in the dialog. React applies `autoFocus` in script rather than as the HTML attribute, so `showModal()` doesn't see it; the open effect notes which child holds focus before `showModal()` and focuses it again afterwards. Vue's `autofocus` is the attribute, which `showModal()` honours.
+`showModal()` focuses the first focusable element in the dialog. React applies `autoFocus` in script rather than as the HTML attribute, so `showModal()` doesn't see it; the open effect notes which child holds focus before `showModal()` and focuses it again afterwards.
 
 Safari doesn't focus a button on click, so a modal opened with the mouse there records no trigger and focus stays on `<body>` after closing.
 
 ## Scroll lock
 
-`restore` takes the work that ends an open as a callback, and both frameworks pass `freeBodyScroll`. It runs only when an open captured earlier really ends, never for a modal that was closed all along: `freeBodyScroll` calls `window.scrollTo`, so running it on every re-render or unmount of a closed modal made the page jump. The React open effect depends only on `show`, and skips `showModal()` and `disableBodyScroll()` when the dialog is already open, so a StrictMode remount doesn't re-save the scroll position under the lock.
+`restore` takes the work that ends an open as a callback, and the modal passes `freeBodyScroll`. It runs only when an open captured earlier really ends, never for a modal that was closed all along: `freeBodyScroll` calls `window.scrollTo`, so running it on every re-render or unmount of a closed modal made the page jump. The open effect depends only on `show`, and skips `showModal()` and `disableBodyScroll()` when the dialog is already open, so a StrictMode remount doesn't re-save the scroll position under the lock.
 
 ## Close button focus
 

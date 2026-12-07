@@ -11,7 +11,6 @@ export interface ModalStoryOptions {
   titleBoxClassName?: string
   contentClassName?: string
   footerClassName?: string
-  'aria-label'?: string
   /** Text rendered in the footer (React `footer` prop, Vue `footer` slot). */
   footer?: string
 }
@@ -224,72 +223,6 @@ export default function assertions(
       openModal()
       cy.findByRole('button', { name: 'Close' }).click()
       cy.findByRole('dialog').should('not.exist')
-    })
-  })
-
-  describe('labelling', () => {
-    it('names the dialog after its title', () => {
-      mountStory({ title: 'Send feedback' })
-      openModal()
-      cy.findByRole('dialog', { name: 'Send feedback' }).should('be.visible')
-    })
-
-    it('names an untitled dialog with aria-label', () => {
-      mountStory({ 'aria-label': 'Unsaved changes' })
-      openModal()
-      cy.findByRole('dialog', { name: 'Unsaved changes' }).should(
-        'not.have.attr',
-        'aria-labelledby',
-      )
-    })
-
-    it('lets aria-label override the title as the name', () => {
-      mountStory({ title: 'Delete', 'aria-label': 'Delete the main branch' })
-      openModal()
-      cy.findByRole('dialog', { name: 'Delete the main branch' }).should(
-        'not.have.attr',
-        'aria-labelledby',
-      )
-    })
-
-    it('ignores an empty aria-label and keeps the title as the name', () => {
-      mountStory({ title: 'Delete', 'aria-label': '' })
-      openModal()
-      cy.findByRole('dialog', { name: 'Delete' }).should('be.visible')
-    })
-
-    it('has no aria-labelledby without a title', () => {
-      mountStory()
-      openModal()
-      cy.findByRole('dialog').should('not.have.attr', 'aria-labelledby')
-    })
-  })
-
-  describe('focus return', () => {
-    it('returns focus to the trigger after the close button', () => {
-      mountStory({ title: 'Modal' })
-      openModal()
-      cy.findByRole('button', { name: 'Close' }).click()
-      cy.findByRole('dialog').should('not.exist')
-      cy.findByRole('button', { name: 'Open Modal' }).should('have.focus')
-    })
-
-    it('returns focus to the trigger after Escape', () => {
-      mountStory({ title: 'Modal' })
-      cy.findByRole('button', { name: 'Open Modal' }).focus()
-      cy.realPress('Enter')
-      cy.findByRole('button', { name: 'Close' }).should('have.focus')
-      cy.realPress('Escape')
-      cy.findByRole('dialog').should('not.exist')
-      cy.findByRole('button', { name: 'Open Modal' }).should('have.focus')
-    })
-
-    it('returns focus to the trigger after a backdrop click', () => {
-      mountStory({ title: 'Modal' })
-      openModal()
-      cy.get('body').realClick({ x: 4, y: 4 })
-      cy.findByRole('dialog').should('not.exist')
-      cy.findByRole('button', { name: 'Open Modal' }).should('have.focus')
     })
   })
 
