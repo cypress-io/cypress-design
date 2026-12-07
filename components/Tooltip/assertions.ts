@@ -15,8 +15,8 @@ export function waitForTooltipsToPosition(): void {
   })
 }
 
-// React unmounts a closed tooltip while Vue hides it with `visibility: hidden`,
-// so a plain `should('not.be.visible')` can't cover both
+// A closed tooltip is unmounted, and `should('not.be.visible')` fails on an
+// element that doesn't exist
 function isTooltipShown(text: string): boolean {
   const tooltip = Cypress.$('[role="tooltip"]')
     .filter((_, el) => el.textContent?.includes(text) ?? false)
@@ -105,7 +105,11 @@ export default function assertions(
       )
     })
   })
+}
 
+// Features the deprecated Vue package doesn't have, so only the React spec
+// runs these
+export function behaviorAssertions(mountStory: (options?: any) => void): void {
   describe('delay', () => {
     it('waits for the open delay before showing on hover', () => {
       cy.clock()
@@ -212,7 +216,7 @@ export default function assertions(
     shouldShowTooltip('popit:')
     waitForTooltipsToPosition()
     cy.get('[role="tooltip"] svg').should('not.exist')
-    cy.percySnapshot(`tooltip-hide-arrow-${fw}`)
+    cy.percySnapshot('tooltip-hide-arrow-react')
   })
 }
 
@@ -231,6 +235,7 @@ export interface GroupStoryControls {
   setFirstOpen: (open: boolean) => void | Promise<void>
 }
 
+// React only, like behaviorAssertions
 export function groupAssertions(
   mountGroup: (options?: GroupStoryOptions) => GroupStoryControls,
 ): void {

@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom'
 import { mount } from 'cypress/react'
 import { FloatingDelayGroup, type Placement } from '@floating-ui/react'
 import assertions, {
+  behaviorAssertions,
   GROUP_ITEMS,
   groupAssertions,
   waitForTooltipsToPosition,
@@ -110,6 +111,7 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
   }
 
   assertions(mountStory, 'react')
+  behaviorAssertions(mountStory)
 
   groupAssertions(({ memberDelay, ...options }: GroupStoryOptions = {}) => {
     let setFirstDisabled: (disabled: boolean) => void = () => {}
