@@ -406,5 +406,23 @@ export function groupAssertions(
       cy.tick(1)
       shouldShowTooltip('Tip Two')
     })
+
+    it("skips a tooltip's own open delay during timeoutMs too", () => {
+      cy.clock()
+      mountGroup({
+        delay: { open: 500 },
+        timeoutMs: 1000,
+        memberDelay: { open: 800 },
+      })
+      cy.contains('Trigger One').realHover()
+      cy.tick(500)
+      shouldShowTooltip('Tip One')
+      moveMouseAway()
+      shouldShowTooltip('Tip One', false)
+      cy.tick(500)
+      cy.contains('Trigger Three').realHover()
+      cy.tick(1)
+      shouldShowTooltip('Tip Three')
+    })
   })
 }
