@@ -46,7 +46,7 @@ Without truncation a long value widens the table, so the `<table>` sits in an `o
 
 ## Without Tailwind preflight
 
-Some consumers turn off Tailwind's preflight (cypress-services does). Without it, `border-b` and `border` set only a width, so no line is drawn, and a `<button>` keeps the browser's background, border, padding, and font. The constants set these themselves: `[border-bottom-style:solid]` on header and body cells, `[border-style:solid]` on the sort indicator, and `m-0 border-0 bg-transparent p-0 [font:inherit]` on the sort button. The named `border-solid` utility is avoided for the reason SpecResults documents (PD-42). With preflight these classes change nothing.
+Some consumers turn off Tailwind's preflight (cypress-services does). Without it, `border-b` and `border` set only a width, so no line is drawn, and a `<button>` keeps the browser's background, border, padding, and font. The constants set these themselves: `[border-bottom-style:solid]` on header and body cells, `box-border [border-style:solid]` on the sort indicator (so its border stays inside the 20px circle the end padding is sized for), and `m-0 border-0 bg-transparent p-0 [font:inherit]` on the sort button. The named `border-solid` utility is avoided for the reason SpecResults documents (PD-42). With preflight these classes change nothing.
 
 ## Clickable rows
 

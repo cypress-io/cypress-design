@@ -341,7 +341,7 @@ export const CssSortButtonClasses =
   'group/sort m-0 inline-flex max-w-full cursor-pointer items-center gap-2 rounded border-0 bg-transparent p-0 text-gray-900 [font:inherit] hover:text-indigo-500 focus-visible:text-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500'
 
 export const CssSortIndicatorClasses =
-  'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-gray-100 bg-white [border-style:solid]'
+  'box-border inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-gray-100 bg-white [border-style:solid]'
 
 export const CssSortIndicatorHiddenClasses =
   'invisible group-hover/sort:visible group-focus-visible/sort:visible'

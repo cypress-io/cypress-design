@@ -77,7 +77,7 @@ describe('<Table /> React', () => {
     mount(
       <div data-no-preflight="">
         <style>{`
-          :where([data-no-preflight]) div * { border-style: none; border-width: medium; }
+          :where([data-no-preflight]) div * { border-style: none; border-width: medium; box-sizing: content-box; }
           :where([data-no-preflight]) div button {
             background-color: rgb(239, 239, 239);
             border: 2px outset rgb(118, 118, 118);
@@ -120,6 +120,11 @@ describe('<Table /> React', () => {
       .last()
       .should('have.css', 'border-top-style', 'solid')
       .and('have.css', 'border-top-width', '1px')
+      .then(($indicator) => {
+        const { width, height } = $indicator[0].getBoundingClientRect()
+        expect(width).to.eq(20)
+        expect(height).to.eq(20)
+      })
   })
 
   it('starts from `defaultSort`', () => {
