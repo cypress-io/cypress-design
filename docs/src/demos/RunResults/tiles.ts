@@ -7,6 +7,7 @@ export default [
   { name: 'Flaky', title: 'With flaky' },
   { name: 'SelfHealed', title: 'With self-healed' },
   { name: 'Links', title: 'Linked stats' },
+  { name: 'RunStatus', title: 'Run-status pill' },
   { name: 'DarkTheme', title: 'Dark theme' },
   { name: 'CustomBackground', title: 'Custom pill background' },
 ]

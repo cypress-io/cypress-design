@@ -1,6 +1,11 @@
 {
   "name": "@cypress-design/react-icon",
-  "version": "3.5.0",
+  "version": "3.6.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cypress-io/cypress-design.git",
+    "directory": "components/Icon/react"
+  },
   "files": [
     "*"
   ],
@@ -22,7 +27,7 @@
     "build:types": "tsc --project ./tsconfig.build.json"
   },
   "dependencies": {
-    "@cypress-design/icon-registry": "workspace:^3.5.0",
+    "@cypress-design/icon-registry": "workspace:^3.6.0",
     "clsx": "*"
   },
   "devDependencies": {

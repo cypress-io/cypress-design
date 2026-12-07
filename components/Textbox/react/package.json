@@ -1,6 +1,11 @@
 {
   "name": "@cypress-design/react-textbox",
-  "version": "1.1.0",
+  "version": "1.1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cypress-io/cypress-design.git",
+    "directory": "components/Textbox/react"
+  },
   "files": [
     "*"
   ],
@@ -20,7 +25,7 @@
     "build:types": "tsc --project ./tsconfig.build.json"
   },
   "dependencies": {
-    "@cypress-design/constants-textbox": "workspace:^1.0.1",
+    "@cypress-design/constants-textbox": "workspace:^1.0.2",
     "clsx": "*"
   },
   "devDependencies": {

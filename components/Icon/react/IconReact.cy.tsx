@@ -5,6 +5,11 @@ import Icon, {
   IconBrowserWebkit,
   IconObjectBookCode,
   IconDocumentBlank,
+  IconStatusSeverityLow,
+  IconStatusSeverityMedium,
+  IconStatusSeverityHigh,
+  IconTechnologyLogoNextjs,
+  IconTechnologyLogoVite,
 } from './index'
 
 describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
@@ -69,5 +74,42 @@ describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
     mount(<IconBrowserWebkit className="h-16 w-16" />)
 
     cy.get('svg[width="16"]').should('have.attr', 'class', 'h-16 w-16')
+  })
+
+  it('renders the severity icons with every color channel', () => {
+    const colors = {
+      strokeColor: 'red-600',
+      fillColor: 'red-400',
+      secondaryStrokeColor: 'gray-100',
+    } as const
+    mount(
+      <div data-cy="severity" className="flex gap-2 p-2">
+        <IconStatusSeverityLow {...colors} />
+        <IconStatusSeverityMedium {...colors} />
+        <IconStatusSeverityHigh {...colors} />
+      </div>,
+    )
+
+    cy.get('[data-cy="severity"] > svg')
+      .should('have.length', 3)
+      .each(($svg) => {
+        cy.wrap($svg)
+          .should('have.class', 'icon-dark-red-600')
+          .and('have.class', 'icon-light-red-400')
+          .and('have.class', 'icon-dark-secondary-gray-100')
+      })
+  })
+
+  it('renders technology logos', { viewportWidth: 200 }, () => {
+    mount(
+      <div className="flex gap-2 bg-gray-1000 p-2">
+        <IconTechnologyLogoNextjs strokeColor="white" className="h-16 w-16" />
+        <IconTechnologyLogoVite className="hidden h-16 w-16" />
+        <IconTechnologyLogoVite className="h-16 w-16" />
+      </div>,
+    )
+
+    cy.get('svg').first().should('have.class', 'icon-dark-white')
+    cy.get('linearGradient').should('have.length.at.least', 2)
   })
 })

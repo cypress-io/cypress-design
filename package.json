@@ -78,7 +78,7 @@
     "autoprefixer": "^10.4.19",
     "chokidar": "^3.6.0",
     "concurrently": "^8.2.2",
-    "cypress": "^15.0.0",
+    "cypress": "^15.21.2",
     "cypress-real-events": "^1.14.0",
     "dedent": "^1.5.3",
     "es-module-lexer": "^2.0.0",

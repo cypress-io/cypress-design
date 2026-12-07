@@ -1,5 +1,7 @@
 # Tooltip
 
+> **Deprecated.** `@cypress-design/vue-tooltip` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-tooltip`](https://www.npmjs.com/package/@cypress-design/react-tooltip) instead.
+
 ## Install
 
 ```bash

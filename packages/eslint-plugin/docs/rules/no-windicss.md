@@ -33,7 +33,7 @@ Examples of **correct** code for this rule:
 
 ```js
 import '@cypress-design/css/dist/tokens.css'
-import { TailwindIconExtractor } from '@cypress-design/css'
+import { TailwindIconExtractor } from '@cypress-design/css/tailwind'
 ```
 
 ```vue

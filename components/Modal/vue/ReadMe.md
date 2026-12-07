@@ -1,5 +1,7 @@
 # Modal
 
+> **Deprecated.** `@cypress-design/vue-modal` no longer receives updates or releases. The Cypress Design System moves forward with React only. Use [`@cypress-design/react-modal`](https://www.npmjs.com/package/@cypress-design/react-modal) instead.
+
 ## Install
 
 ```bash

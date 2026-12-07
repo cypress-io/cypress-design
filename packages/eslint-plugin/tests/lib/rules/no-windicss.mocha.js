@@ -18,7 +18,7 @@ new RuleTester({
 }).run('no-windicss (imports)', rule, {
   valid: [
     "import '@cypress-design/css/dist/tokens.css'",
-    "import { TailwindIconExtractor } from '@cypress-design/css'",
+    "import { TailwindIconExtractor } from '@cypress-design/css/tailwind'",
     "import tailwind from 'tailwindcss'",
     "import './windicss.css'",
     "import '../virtual:windi.css'",

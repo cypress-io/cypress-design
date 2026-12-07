@@ -1,6 +1,12 @@
 {
   "name": "@cypress-design/vue-accordion",
-  "version": "1.2.0",
+  "version": "1.3.1",
+  "description": "Deprecated: use @cypress-design/react-accordion instead. This Vue package no longer receives updates.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cypress-io/cypress-design.git",
+    "directory": "components/Accordion/vue"
+  },
   "files": [
     "*"
   ],
@@ -22,7 +28,7 @@
   "license": "MIT",
   "dependencies": {
     "@cypress-design/details-animation": "workspace:^1.0.0",
-    "@cypress-design/vue-icon": "workspace:^3.3.2"
+    "@cypress-design/vue-icon": "workspace:^3.6.1"
   },
   "devDependencies": {
     "@cypress-design/constants-accordion": "*",
