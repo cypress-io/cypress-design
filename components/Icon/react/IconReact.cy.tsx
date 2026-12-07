@@ -3,13 +3,18 @@ import { mount } from 'cypress/react'
 import assertions from '../assertions'
 import Icon, {
   IconBrowserWebkit,
+  IconDotGrommet,
+  IconDotSolid,
   IconObjectBookCode,
   IconDocumentBlank,
   IconStatusSeverityLow,
   IconStatusSeverityMedium,
   IconStatusSeverityHigh,
+  IconStatusDownloadDone,
+  IconStatusDownloadPending,
   IconTechnologyLogoNextjs,
   IconTechnologyLogoVite,
+  IconTechnologyNoInternet,
 } from './index'
 
 describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
@@ -98,6 +103,56 @@ describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
           .and('have.class', 'icon-light-red-400')
           .and('have.class', 'icon-dark-secondary-gray-100')
       })
+  })
+
+  it('renders the app status icons at their only size', () => {
+    mount(
+      <div data-cy="app-icons" className="flex items-center gap-2 p-2">
+        <IconDotSolid fillColor="gray-200" />
+        <IconDotGrommet strokeColor="jade-400" fillColor="jade-100" />
+        <IconStatusDownloadPending strokeColor="gray-200" fillColor="gray-50" />
+        <IconStatusDownloadDone strokeColor="jade-500" fillColor="jade-100" />
+      </div>,
+    )
+
+    cy.get('[data-cy="app-icons"] > svg').then(($svgs) => {
+      expect($svgs.toArray().map((svg) => svg.getAttribute('width'))).to.eql([
+        '4',
+        '16',
+        '24',
+        '24',
+      ])
+    })
+    cy.get('[data-cy="app-icons"] > svg')
+      .eq(0)
+      .should('have.attr', 'class', 'icon-light-gray-200')
+    cy.get('[data-cy="app-icons"] > svg')
+      .eq(1)
+      .should('have.class', 'icon-dark-jade-400')
+      .and('have.class', 'icon-light-jade-100')
+    cy.get('[data-cy-svg-defs="status-download-pending_24"] clipPath').should(
+      'have.length',
+      1,
+    )
+  })
+
+  it('renders technology-no-internet with every color channel', () => {
+    mount(
+      <IconTechnologyNoInternet
+        data-cy="no-internet"
+        strokeColor="gray-500"
+        fillColor="gray-100"
+        secondaryStrokeColor="red-500"
+        secondaryFillColor="red-300"
+      />,
+    )
+
+    cy.get('[data-cy="no-internet"]')
+      .should('have.attr', 'width', '48')
+      .and('have.class', 'icon-dark-gray-500')
+      .and('have.class', 'icon-light-gray-100')
+      .and('have.class', 'icon-dark-secondary-red-500')
+      .and('have.class', 'icon-light-secondary-red-300')
   })
 
   it('renders technology logos', { viewportWidth: 200 }, () => {

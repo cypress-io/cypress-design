@@ -109,4 +109,58 @@ describe('compileIcon', () => {
       expect(compiledClasses).toEqual(['icon-dark-white'])
     }
   })
+
+  it('should compile the stroke and fill colors of the app status icons', () => {
+    for (const [name, size] of [
+      ['dot-grommet', '16'],
+      ['status-download-pending', '24'],
+      ['status-download-done', '24'],
+    ] as const) {
+      const icon = compileIcon({
+        name,
+        strokeColor: 'jade-400',
+        fillColor: 'jade-100',
+      })
+      expect(icon.size).toBe(size)
+      expect(icon.compiledClasses).toEqual([
+        'icon-dark-jade-400',
+        'icon-light-jade-100',
+      ])
+    }
+  })
+
+  it('should keep the clip path of status-download-pending in its defs', () => {
+    const { body, defs } = compileIcon({ name: 'status-download-pending' })
+    expect(body).toMatch(/clip-path="url\(#cy-svg-\w+\)"/)
+    expect(defs).toMatch(/<clipPath id="cy-svg-\w+">/)
+  })
+
+  it('should color dot-solid with the fill color', () => {
+    const { size, compiledClasses } = compileIcon({
+      name: 'dot-solid',
+      fillColor: 'gray-200',
+    })
+    expect(size).toBe('4')
+    expect(compiledClasses).toEqual(['icon-light-gray-200'])
+  })
+
+  it('should compile every color channel of technology-no-internet', () => {
+    expect(
+      compileIcon({
+        name: 'technology-no-internet',
+        strokeColor: 'gray-500',
+        fillColor: 'gray-100',
+        secondaryStrokeColor: 'red-500',
+        secondaryFillColor: 'red-300',
+      }),
+    ).toMatchObject({
+      size: '48',
+      compiledClasses: [
+        'icon-dark-gray-500',
+        'icon-light-gray-100',
+        'icon-dark-secondary-red-500',
+        'icon-light-secondary-red-300',
+      ],
+    })
+  })
 })
