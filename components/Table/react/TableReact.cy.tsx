@@ -56,6 +56,72 @@ describe('<Table /> React', () => {
     cy.contains('td', '— calls').should('exist')
   })
 
+  it('shows a `Date` cell as its locale string', () => {
+    const at = new Date(2026, 11, 7, 15, 4, 5)
+    mountStory({
+      columns: [
+        nameColumn,
+        { key: 'joined', label: 'Joined', truncate: true },
+      ] as TableColumn<User>[],
+      rows: [{ ...users[0], joined: at } as User],
+    })
+    cy.contains('td', at.toLocaleString()).should('exist')
+    cy.get(`[title="${at.toLocaleString()}"]`).should('exist')
+  })
+
+  // Apps that disable Tailwind preflight (cypress-services) get the CSS
+  // initial border (style `none`) and the browser's own button styles, so the
+  // table sets them itself. Two type selectors outrank preflight's `button`
+  // rule but still lose to a utility class, like the browser's own styles.
+  it('draws its dividers and sort button without Tailwind preflight', () => {
+    mount(
+      <div data-no-preflight="">
+        <style>{`
+          :where([data-no-preflight]) div * { border-style: none; border-width: medium; }
+          :where([data-no-preflight]) div button {
+            background-color: rgb(239, 239, 239);
+            border: 2px outset rgb(118, 118, 118);
+            padding: 1px 6px;
+            margin: 2px;
+            font: 13px monospace;
+          }
+        `}</style>
+        <Table
+          aria-label="Usage"
+          columns={columns}
+          rows={users}
+          defaultSort={{ key: 'calls', direction: 'descending' }}
+        />
+      </div>,
+    )
+    cy.get('th')
+      .first()
+      .should('have.css', 'border-bottom-style', 'solid')
+      .and('have.css', 'border-bottom-width', '1px')
+    cy.get('td')
+      .first()
+      .should('have.css', 'border-bottom-style', 'solid')
+      .and('have.css', 'border-bottom-width', '1px')
+    cy.findByRole('button', { name: 'Calls' })
+      .should('have.css', 'background-color', 'rgba(0, 0, 0, 0)')
+      .and('have.css', 'border-top-width', '0px')
+      .and('have.css', 'padding-left', '0px')
+      .and('have.css', 'margin-left', '0px')
+      .then(($button) => {
+        const th = $button.closest('th')[0]
+        expect(getComputedStyle($button[0]).fontFamily).to.eq(
+          getComputedStyle(th).fontFamily,
+        )
+        expect(getComputedStyle($button[0]).fontSize).to.eq(
+          getComputedStyle(th).fontSize,
+        )
+      })
+      .find('span')
+      .last()
+      .should('have.css', 'border-top-style', 'solid')
+      .and('have.css', 'border-top-width', '1px')
+  })
+
   it('starts from `defaultSort`', () => {
     mount(
       <Table

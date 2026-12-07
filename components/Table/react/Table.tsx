@@ -33,6 +33,7 @@ import {
   getBodyCellPaddingEnd,
   getCellAlign,
   getCellContentWidthClasses,
+  formatCellValue,
   getCellValue,
   getColumnWidthClasses,
   getHeaderAlign,
@@ -224,7 +225,7 @@ function TableInner<Row>(
               >
                 {columns.map((column) => {
                   const isPrimary = column.key === primaryKey
-                  const value = getCellValue(row, column)
+                  const value = formatCellValue(getCellValue(row, column))
                   const content = column.render
                     ? column.render(row)
                     : (value as React.ReactNode)

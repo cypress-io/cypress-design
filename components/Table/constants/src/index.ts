@@ -39,6 +39,11 @@ export function getCellValue<Row>(
   return (row as Record<string, unknown>)[column.key]
 }
 
+// Sorting accepts a `Date`, but React can't render one as a child.
+export function formatCellValue(value: unknown): unknown {
+  return value instanceof Date ? value.toLocaleString() : value
+}
+
 export function getHeaderAlign<Row>(column: TableColumnBase<Row>): TableAlign {
   return column.headerAlign ?? column.align ?? DefaultAlign
 }
@@ -277,7 +282,7 @@ export const CssAlignClasses = {
 export const CssHeaderRowClasses = 'bg-inherit'
 
 export const CssHeaderCellClasses =
-  'whitespace-nowrap border-b border-gray-100 bg-inherit px-4 py-3 font-medium'
+  'whitespace-nowrap border-b border-gray-100 bg-inherit px-4 py-3 font-medium [border-bottom-style:solid]'
 
 export const CssStickyHeaderCellClasses = 'sticky top-0 z-10'
 
@@ -333,10 +338,10 @@ export const IconStrokeColor = 'gray-500'
 export const IconFillColor = 'gray-50'
 
 export const CssSortButtonClasses =
-  'group/sort inline-flex max-w-full items-center gap-2 rounded text-gray-900 hover:text-indigo-500 focus-visible:text-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500'
+  'group/sort m-0 inline-flex max-w-full cursor-pointer items-center gap-2 rounded border-0 bg-transparent p-0 text-gray-900 [font:inherit] hover:text-indigo-500 focus-visible:text-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500'
 
 export const CssSortIndicatorClasses =
-  'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-gray-100 bg-white'
+  'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-gray-100 bg-white [border-style:solid]'
 
 export const CssSortIndicatorHiddenClasses =
   'invisible group-hover/sort:visible group-focus-visible/sort:visible'
@@ -344,7 +349,7 @@ export const CssSortIndicatorHiddenClasses =
 export const SortArrowStrokeColor = 'indigo-500'
 
 export const CssBodyCellClasses =
-  'whitespace-nowrap border-b border-gray-50 py-3 pl-4'
+  'whitespace-nowrap border-b border-gray-50 py-3 pl-4 [border-bottom-style:solid]'
 
 // The sort indicator takes its space even while hidden, so a right- or
 // center-aligned sortable header's label sits 28px (indicator + gap) further

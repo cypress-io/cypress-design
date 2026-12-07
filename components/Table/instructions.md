@@ -122,7 +122,7 @@ With `stickyHeader`, Table doesn't add its own sideways scrolling, because a scr
 
 ### Cells
 
-By default a cell shows `row[column.key]` as text.
+By default a cell shows `row[column.key]` as text. A `Date` shows as `toLocaleString()`; use `render` to format it another way.
 
 `cellIcon` puts an icon before a cell's content. It's a function of the row so each row can show a different icon, or none (return `undefined`): `cellIcon: () => IconDocumentBlank` for every row, `cellIcon: (view) => (view.isPage ? IconDocumentBlank : undefined)` for some. The icon sits inside the row link on clickable rows, and the text next to it still truncates when the column has `truncate`.
 
