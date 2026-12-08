@@ -1,10 +1,18 @@
 /// <reference types="cypress" />
 
 import * as React from 'react'
+import { flushSync } from 'react-dom'
 import { mount } from 'cypress/react'
-import type { Placement } from '@floating-ui/react'
-import assertions, { waitForTooltipsToPosition } from '../assertions'
-import Tooltip from './Tooltip'
+import { FloatingDelayGroup, type Placement } from '@floating-ui/react'
+import assertions, {
+  behaviorAssertions,
+  GROUP_ITEMS,
+  groupAssertions,
+  waitForTooltipsToPosition,
+  type GroupStoryOptions,
+} from '../assertions'
+import Tooltip, { type TooltipDelay } from './Tooltip'
+import TooltipGroup from './TooltipGroup'
 
 const TooltipStoryMulti = ({
   color = 'light',
@@ -72,9 +80,12 @@ const TooltipStoryMulti = ({
 
 describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
   function mountStory(
-    options: { single?: boolean } & Parameters<
-      typeof TooltipStoryMulti
-    >[0] = {},
+    options: {
+      single?: boolean
+      delay?: TooltipDelay
+      hideArrow?: boolean
+      interactive?: boolean
+    } & Parameters<typeof TooltipStoryMulti>[0] = {},
   ) {
     const { single, tabindex = 0, ...rest } = options
     if (single) {
@@ -100,6 +111,97 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
   }
 
   assertions(mountStory, 'react')
+  behaviorAssertions(mountStory)
+
+  groupAssertions(
+    ({ memberDelay, nested, ...options }: GroupStoryOptions = {}) => {
+      let setFirstDisabled: (disabled: boolean) => void = () => {}
+      let setFirstOpen: (open: boolean) => void = () => {}
+      const GroupStory = () => {
+        const [firstDisabled, setDisabled] = React.useState(false)
+        setFirstDisabled = setDisabled
+        const [firstOpen, setOpen] = React.useState(false)
+        setFirstOpen = setOpen
+        return (
+          <div className="m-4 flex flex-col gap-20">
+            <TooltipGroup {...options}>
+              {GROUP_ITEMS.map((item) => (
+                <Tooltip
+                  key={item}
+                  className="w-40 bg-indigo-200 p-4"
+                  placement="right"
+                  tabIndex={0}
+                  disabled={item === 'One' && firstDisabled}
+                  open={item === 'One' && firstOpen}
+                  delay={item === 'Three' ? memberDelay : undefined}
+                  interactive={nested && item === 'One'}
+                  popper={
+                    nested && item === 'One' ? (
+                      <div>
+                        Tip One
+                        <Tooltip
+                          className="inline-block p-2"
+                          placement="bottom"
+                          popper="Nested tip"
+                        >
+                          Nested trigger
+                        </Tooltip>
+                      </div>
+                    ) : (
+                      `Tip ${item}`
+                    )
+                  }
+                >
+                  Trigger {item}
+                </Tooltip>
+              ))}
+            </TooltipGroup>
+          </div>
+        )
+      }
+      mount(<GroupStory />)
+      // Render the change now, then wait a task for the updates its effects
+      // schedule. cy.clock fakes timers and animation frames, not MessageChannel.
+      const update = (apply: () => void) => {
+        flushSync(apply)
+        return new Promise<void>((resolve) => {
+          const channel = new MessageChannel()
+          channel.port1.onmessage = () => resolve()
+          channel.port2.postMessage(null)
+        })
+      }
+      return {
+        setFirstDisabled: (disabled) =>
+          update(() => setFirstDisabled(disabled)),
+        setFirstOpen: (open) => update(() => setFirstOpen(open)),
+      }
+    },
+  )
+
+  it("stays out of a consumer's own FloatingDelayGroup", () => {
+    mount(
+      <div className="m-4 flex flex-col gap-20">
+        <FloatingDelayGroup delay={0}>
+          {GROUP_ITEMS.slice(0, 2).map((item) => (
+            <Tooltip
+              key={item}
+              className="w-40 bg-indigo-200 p-4"
+              placement="right"
+              tabIndex={0}
+              popper={`Tip ${item}`}
+            >
+              Trigger {item}
+            </Tooltip>
+          ))}
+        </FloatingDelayGroup>
+      </div>,
+    )
+    cy.contains('[tabindex="0"]', 'Trigger One').focus()
+    cy.findByText('Tip One').should('be.visible')
+    cy.contains('Trigger Two').realHover()
+    cy.findByText('Tip Two').should('be.visible')
+    cy.findByText('Tip One').should('be.visible')
+  })
 
   it('open', () => {
     mount(
