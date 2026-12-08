@@ -5,7 +5,7 @@ import {
   CssTheme,
   RunStatusHoverBorderClasses,
   type RunResultsTheme,
-} from '../constants/src/index'
+} from '@cypress-design/constants-runresults'
 
 // RunResults.tsx merges the default pill classes once, then merges the
 // caller's class onto that result. Check it matches one twMerge call over

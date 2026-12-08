@@ -7,16 +7,6 @@ import {
   type ProgressBarProps as SharedProgressBarProps,
 } from '@cypress-design/constants-progressbar'
 
-// The presets in a fill's class list never conflict with each other; only the
-// caller's class, which comes last, can. Skipping twMerge without one keeps
-// the common case to a plain join. ProgressBarClassMerge.test.ts proves the
-// join matches twMerge for every preset combination.
-function mergeFillClasses(classes: string[]): string {
-  return classes[classes.length - 1]
-    ? twMerge(...classes)
-    : classes.filter(Boolean).join(' ')
-}
-
 export interface ProgressBarProps
   extends SharedProgressBarProps,
     Omit<React.HTMLAttributes<HTMLDivElement>, 'color'> {
@@ -55,12 +45,6 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
       valueText: valueText ?? ariaValueText,
     })
 
-    const { trackClasses } = view
-    const trackClassName = React.useMemo(
-      () => (className ? twMerge(trackClasses, className) : trackClasses),
-      [trackClasses, className],
-    )
-
     // React's hook for injecting styles: it runs before layout effects, so
     // the shimmer rule exists before the active fill first paints.
     React.useInsertionEffect(() => {
@@ -83,13 +67,13 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
         aria-valuemax={view.max}
         aria-valuenow={view.now}
         aria-valuetext={view.valueText}
-        className={trackClassName}
+        className={twMerge(view.trackClasses, className)}
       >
         {view.fills.map((fill) => (
           <div
             key={fill.key}
             data-cy="progress-bar-fill"
-            className={mergeFillClasses(fill.classes)}
+            className={twMerge(...fill.classes)}
             style={{ width: `${fill.width}%` }}
           />
         ))}

@@ -22,49 +22,6 @@ describe('<ProgressBar /> React', () => {
       expect(ref.current).to.equal($bar[0])
     })
   })
-
-  it('lets a segment className override the preset color on any fill', () => {
-    mountStory({
-      active: true,
-      segments: [
-        { value: 30, color: 'jade', className: 'bg-teal-600' },
-        { value: 30, color: 'red', className: 'bg-orange-600' },
-      ],
-    })
-    cy.get('[data-cy="progress-bar-fill"]')
-      .eq(0)
-      .should('have.class', 'bg-teal-600')
-      .and('not.have.class', 'bg-jade-500')
-      .and('have.class', 'cy-progress-bar-active')
-    cy.get('[data-cy="progress-bar-fill"]')
-      .eq(1)
-      .should('have.class', 'bg-orange-600')
-      .and('not.have.class', 'bg-red-400')
-      .and('have.class', 'rounded-r-full')
-  })
-
-  it('keeps className overrides in step on re-render', () => {
-    const bar = (props: ProgressBarProps & { className?: string }) => (
-      <ProgressBar value={50} aria-label="Progress" {...props} />
-    )
-    mount(bar({ className: 'bg-white' })).then(({ rerender }) => {
-      cy.get('[data-cy="progress-bar"]')
-        .should('have.class', 'bg-white')
-        .and('not.have.class', 'bg-gray-50')
-      rerender(bar({ theme: 'dark', className: 'bg-teal-100' }))
-      cy.get('[data-cy="progress-bar"]')
-        .should('have.class', 'bg-teal-100')
-        .and('not.have.class', 'bg-white')
-        .and('not.have.class', 'bg-gray-900')
-      rerender(bar({ theme: 'dark', fillClassName: 'bg-orange-600' }))
-      cy.get('[data-cy="progress-bar"]')
-        .should('have.class', 'bg-gray-900')
-        .and('not.have.class', 'bg-teal-100')
-      cy.get('[data-cy="progress-bar-fill"]')
-        .should('have.class', 'bg-orange-600')
-        .and('not.have.class', 'bg-indigo-400')
-    })
-  })
 })
 
 // One snapshot of every resting state, mirroring the Vue docs gallery

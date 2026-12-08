@@ -221,6 +221,8 @@ twMerge(CssClasses.list, CssTheme[theme].list, pillClassName)
 
 `runStatus.pillClassName` does the same for the run-status `<span>`.
 
+In React, the defaults (`CssClasses.list` + the theme's `list`; for the run-status pill, its classes plus the hover border for a `link` pill) are merged once per theme and status at module scope, and `twMerge(defaults, pillClassName)` runs in a `useMemo` only when a consumer class is passed. That gives the same string as one `twMerge` call over every part, which `react/RunResultsClassMerge.test.ts` checks, without a merge on every render.
+
 Why separate props (rather than one `className` on the `<ul>`): `className` stays on the root wrapper per DS convention, and the pill gets its own escape hatch. The Vue side passes the wrapper class array straight to Vue (which normalizes string/array/object fallthrough) and runs `pillClassName` through `clsx` + `twMerge` on the `<ul>`.
 
 ## State handling
