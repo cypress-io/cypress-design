@@ -48,7 +48,7 @@ _None._
 | `pending`     | `gray-300`                     | Test results                      |
 
 - Pick a status whose `use` covers the object you're showing (Run, Spec, Group, or Test result) — e.g. `skipped` and `pending` are test-result-only, `unclaimed` is spec-only, `noTests` and `overLimit` don't apply to test results.
-- `running` and `failing` are in-progress states (`failing` = at least one failure so far); their icons animate via SVG `<animate>` at every size. At `4`, `8` and `12`, `failing` uses the `running` artwork, so only color (red vs indigo) tells them apart; the failing X appears only at `16` and `24`.
+- `running` and `failing` are in-progress states (`failing` = at least one failure so far); their icons animate at every size: the arc spins, and at `4` the center dot pulses. The animation is a CSS rule inside the SVG, so it needs no stylesheet from the consuming app. At `4`, `8` and `12`, `failing` uses the `running` artwork, so only color (red vs indigo) tells them apart; the failing X appears only at `16` and `24`.
 - The queued state is `status="unclaimed"` (its icon assets are named `cyStatusQueued*`). `"queued"` isn't a valid value.
 - `noTests`, `errored`, `timedOut` and `overLimit` share one color and one icon at every size; the icon alone doesn't distinguish them, so show the cause in text.
 - There is no `flaky` status. For a flaky indicator use `IconStatusFlaky` from `@cypress-design/react-icon` / `@cypress-design/vue-icon` (see [Icon](https://design.cypress.io/agents/components/Icon/instructions.md)).
@@ -59,4 +59,4 @@ _None._
 
 - StatusIcon renders a bare `<svg>` with no `<title>`, `role`, or `aria-label`, so it has no accessible name. Always pair it with visible text naming the status; when that text is adjacent, hide the icon with `aria-hidden="true"`.
 - Status is conveyed by color and shape only, and several statuses share an icon (see above) — never use the icon as the sole indicator.
-- The `running` and `failing` animations are SVG `<animate>` loops that don't respond to `prefers-reduced-motion`.
+- The `running` and `failing` animations stop under `prefers-reduced-motion: reduce`. The arc then rests in one position, and the size-`4` dot shows at full size.

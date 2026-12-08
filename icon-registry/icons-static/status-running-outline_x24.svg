@@ -1,7 +1,10 @@
 <svg viewBox="0 0 24 24" fill="none"
   xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @keyframes cy-icon-spin { to { transform: rotate(360deg) } }
+    .cy-icon-spin { transform-box: fill-box; transform-origin: center; animation: cy-icon-spin 1s linear infinite }
+    @media (prefers-reduced-motion: reduce) { .cy-icon-spin { animation: none } }
+  </style>
   <circle cx="12" cy="12" r="9" stroke="#E1E3ED" stroke-width="2" class="icon-light"/>
-  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" stroke-dasharray="15 42" stroke-linecap="round" stroke-linejoin="round" class="icon-dark">
-    <animate attributeName="stroke-dashoffset" values="57;0" dur="1s" repeatCount="indefinite" />
-  </circle>
+  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" stroke-dasharray="15 42" stroke-linecap="round" stroke-linejoin="round" class="icon-dark cy-icon-spin"/>
 </svg>
