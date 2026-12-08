@@ -2,19 +2,13 @@ import * as React from 'react'
 import { COLORS } from '@cypress-design/constants-spinner'
 import styles from './Spinner.module.css'
 
-function uid() {
-  return String(Date.now().toString(32) + Math.random().toString(16)).replace(
-    /\./g,
-    '',
-  )
-}
-
 interface SpinnerProps {
   variant?: keyof typeof COLORS
 }
 
 export const Spinner: React.FC<SpinnerProps> = ({ variant = 'light' }) => {
-  const id = uid()
+  // useId's colons would need escaping in `#id` selectors; strip them
+  const id = `cy-spinner-${React.useId().replace(/:/g, '')}`
 
   const colors = COLORS[variant]
   return (
