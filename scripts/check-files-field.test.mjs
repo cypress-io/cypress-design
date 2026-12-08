@@ -26,10 +26,18 @@ describe('checkPackage', () => {
     ])
   })
 
-  it('flags a wildcard that publishes the whole folder', () => {
-    const pkg = { ...ENTRIES, files: ['*'] }
-    expect(checkPackage(pkg)).toHaveLength(1)
-    expect(checkPackage(pkg)[0]).toContain('"*"')
+  it.each([['./*'], ['/*'], ['.'], ['**']])(
+    'flags %s as a wildcard, once',
+    (entry) => {
+      expect(checkPackage({ ...ENTRIES, files: [entry] })).toEqual([
+        `"files" lists ${JSON.stringify(entry)}, which publishes the whole folder; list the folders and docs it ships instead`,
+      ])
+    },
+  )
+
+  it('accepts entries with a leading ./ or /', () => {
+    expect(checkPackage({ ...ENTRIES, files: ['/dist'] })).toEqual([])
+    expect(checkPackage({ ...ENTRIES, files: ['./dist/'] })).toEqual([])
   })
 
   it('flags a bin the allow-list leaves out', () => {

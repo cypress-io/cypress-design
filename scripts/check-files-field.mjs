@@ -20,9 +20,12 @@ const repoRoot = url.fileURLToPath(new URL('..', import.meta.url))
 // object or wraps it in `default`.
 const { getPackages } = manypkg.getPackages ? manypkg : manypkg.default
 
-const WILDCARDS = new Set(['*', '**', '**/*', '.', './'])
+// Compared after `normalize`, so `./*` and `/*` count too.
+const WILDCARDS = new Set(['', '.', '*', '**', '**/*'])
 
-const normalize = (path) => path.replace(/^\.\//, '').replace(/\/$/, '')
+// npm reads `files` entries relative to the package root, with or without a
+// leading `./` or `/`.
+const normalize = (path) => path.replace(/^\.?\//, '').replace(/\/$/, '')
 
 function globToRegExp(glob) {
   const source = glob
@@ -73,12 +76,14 @@ export function checkPackage(pkg) {
   if (!Array.isArray(pkg.files)) {
     return [`has no "files" allow-list, so npm publishes the whole folder`]
   }
-  const problems = pkg.files
-    .filter((entry) => WILDCARDS.has(entry))
-    .map(
+  const wildcards = pkg.files.filter((entry) => WILDCARDS.has(normalize(entry)))
+  if (wildcards.length) {
+    return wildcards.map(
       (entry) =>
         `"files" lists ${JSON.stringify(entry)}, which publishes the whole folder; list the folders and docs it ships instead`,
     )
+  }
+  const problems = []
   for (const path of new Set(entryPoints(pkg))) {
     if (!isCovered(path, pkg.files)) {
       problems.push(`"files" doesn't include entry point "${path}"`)
