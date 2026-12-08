@@ -15,30 +15,36 @@ yarn add @cypress-design/react-table
 ## Usage
 
 ```ts
-import Table from '@cypress-design/react-table'
+import Table, { type TableColumn } from '@cypress-design/react-table'
 ```
 
 ```tsx
-import Table from '@cypress-design/react-table'
+import Table, { type TableColumn } from '@cypress-design/react-table'
+
+type User = { id: string; name: string; calls: number }
+
+const columns: TableColumn<User>[] = [
+  { key: 'name', label: 'User', sortable: true },
+  {
+    key: 'calls',
+    label: 'Calls',
+    align: 'right',
+    sortable: true,
+    firstSortDirection: 'descending',
+  },
+]
+
+const rows: User[] = [
+  { id: 'jordan', name: 'Jordan Lee', calls: 480 },
+  { id: 'maya', name: 'Maya Patel', calls: 431 },
+]
 
 export default () => (
   <Table
     aria-label="Usage"
     defaultSort={{ key: 'calls', direction: 'descending' }}
-    columns={[
-      { key: 'name', label: 'User', sortable: true },
-      {
-        key: 'calls',
-        label: 'Calls',
-        align: 'right',
-        sortable: true,
-        firstSortDirection: 'descending',
-      },
-    ]}
-    rows={[
-      { id: 'jordan', name: 'Jordan Lee', calls: 480 },
-      { id: 'maya', name: 'Maya Patel', calls: 431 },
-    ]}
+    columns={columns}
+    rows={rows}
   />
 )
 ```

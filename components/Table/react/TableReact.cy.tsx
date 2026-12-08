@@ -242,23 +242,34 @@ describe('<Table /> React', () => {
     cy.get('@linkClick').should('not.have.been.called')
   })
 
-  it('passes a middle click to a `rowLinkAs` that only listens for clicks', () => {
+  // A middle click on a native button fires only `auxclick`, so the row passes
+  // it on the same way and an `onClick` that ignores `event.button` doesn't
+  // navigate the current tab.
+  it('passes a middle click to a `rowLinkAs` as `auxclick`', () => {
     function ButtonLink({
       onActivate,
+      onAuxActivate,
       className,
       children,
     }: {
       onActivate: (event: React.MouseEvent) => void
+      onAuxActivate: (event: React.MouseEvent) => void
       className?: string
       children?: React.ReactNode
     }) {
       return (
-        <button type="button" className={className} onClick={onActivate}>
+        <button
+          type="button"
+          className={className}
+          onClick={onActivate}
+          onAuxClick={onAuxActivate}
+        >
           {children}
         </button>
       )
     }
     const onActivate = cy.spy().as('activate')
+    const onAuxActivate = cy.spy().as('auxActivate')
     cy.window().then((win) => {
       cy.stub(win, 'open').as('open')
     })
@@ -268,15 +279,16 @@ describe('<Table /> React', () => {
         columns={columns}
         rows={users}
         rowLinkAs={ButtonLink}
-        rowLink={() => ({ onActivate })}
+        rowLink={() => ({ onActivate, onAuxActivate })}
       />,
     )
     cy.contains('td', '480').trigger('auxclick', {
       eventConstructor: 'MouseEvent',
       button: 1,
     })
-    cy.get('@activate').should('have.been.calledOnce')
-    cy.get('@activate').its('firstCall.args.0.button').should('equal', 1)
+    cy.get('@auxActivate').should('have.been.calledOnce')
+    cy.get('@auxActivate').its('firstCall.args.0.button').should('equal', 1)
+    cy.get('@activate').should('not.have.been.called')
     cy.get('@open').should('not.have.been.called')
   })
 

@@ -246,9 +246,10 @@ export function followRowLink(event: MouseEvent, row: HTMLElement): void {
     window.open(link.href, '_blank', 'noopener')
   } else {
     // Any other link element decides what a modified or middle click does. It
-    // gets a `click` either way, so an `onClick`-only component hears it.
+    // gets the same event type a native button would: `click` for a modified
+    // click, `auxclick` for a middle click, which `onClick` never sees.
     link.dispatchEvent(
-      new MouseEvent('click', {
+      new MouseEvent(event.type, {
         bubbles: true,
         cancelable: true,
         view: window,
