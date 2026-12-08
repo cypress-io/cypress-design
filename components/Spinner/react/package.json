@@ -24,6 +24,9 @@
     "build:module": "rollup -c ./rollup.config.mjs",
     "build:types": "tsc --project ./tsconfig.build.json"
   },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
   "devDependencies": {
     "@cypress-design/constants-spinner": "*",
     "@cypress-design/rollup-plugin-tailwind-keep": "*",

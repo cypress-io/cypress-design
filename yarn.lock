@@ -1658,6 +1658,8 @@ __metadata:
     "@cypress-design/react-icon": "workspace:^3.4.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1670,6 +1672,8 @@ __metadata:
     "@cypress-design/react-icon": "workspace:^3.4.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1680,6 +1684,8 @@ __metadata:
     "@cypress-design/constants-button": "npm:*"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1691,6 +1697,8 @@ __metadata:
     "@cypress-design/react-icon": "workspace:^3.3.2"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1702,6 +1710,8 @@ __metadata:
     "@cypress-design/react-icon": "workspace:^3.4.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1711,6 +1721,8 @@ __metadata:
   dependencies:
     "@cypress-design/favicon": "workspace:^1.0.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   bin:
     cypress-favicon: ./bin/cypress-favicon.mjs
   languageName: unknown
@@ -1726,6 +1738,8 @@ __metadata:
     clsx: "npm:*"
     dedent: "npm:^1.5.3"
     lodash: "npm:^4.17.21"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1736,6 +1750,8 @@ __metadata:
     "@cypress-design/icon-registry": "workspace:^3.3.2"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1748,6 +1764,8 @@ __metadata:
     "@cypress-design/react-icon": "npm:*"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1759,6 +1777,9 @@ __metadata:
     "@cypress-design/react-icon": "workspace:^3.4.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     tailwind-merge: "npm:^2.0.0"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1769,6 +1790,8 @@ __metadata:
     "@cypress-design/constants-progressbar": "npm:*"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     tailwind-merge: "npm:^2.0.0"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1783,6 +1806,9 @@ __metadata:
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
     tailwind-merge: "npm:^2.0.0"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1801,6 +1827,8 @@ __metadata:
     "@cypress-design/react-textbox": "workspace:^1.1.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1815,6 +1843,9 @@ __metadata:
     "@cypress-design/react-tooltip": "workspace:^2.2.2"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1827,6 +1858,8 @@ __metadata:
     postcss: "npm:^8.4.38"
     rollup-plugin-postcss: "npm:^4.0.2"
     sass: "npm:^1.77.4"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1839,6 +1872,8 @@ __metadata:
     "@cypress-design/react-icon": "workspace:^3.4.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1849,6 +1884,8 @@ __metadata:
     "@cypress-design/constants-tabs": "workspace:^1.2.4"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1859,6 +1896,8 @@ __metadata:
     "@cypress-design/constants-tag": "npm:*"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1872,6 +1911,8 @@ __metadata:
     "@cypress-design/react-statusicon": "workspace:^1.1.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1882,6 +1923,8 @@ __metadata:
     "@cypress-design/constants-textbox": "workspace:^1.0.2"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1892,6 +1935,9 @@ __metadata:
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     "@floating-ui/react": "npm:^0.26.17"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 

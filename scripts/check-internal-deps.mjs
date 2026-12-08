@@ -1,6 +1,6 @@
 /**
  * Check how published packages declare their `@cypress-design/*` runtime
- * dependencies.
+ * dependencies, and React.
  *
  * - Every one in `dependencies` is a `workspace:^<version>` range that
  *   includes the dependency's current version. Changesets bumps a dependent
@@ -11,6 +11,10 @@
  *   the build marks them external, and npm never installs a package's
  *   devDependencies. Reading `dist/` keeps this independent of how each build
  *   config declares its externals, so run it after `yarn build:components`.
+ * - Every `react` or `react-dom` import left in `dist/` is listed in
+ *   `peerDependencies` and not in `dependencies`. React breaks when an app
+ *   loads two copies, and strict installs (Yarn PnP, pnpm) refuse an import
+ *   the package doesn't declare.
  */
 import { existsSync, readFileSync, readdirSync } from 'fs'
 import { join } from 'path'
@@ -26,11 +30,14 @@ const repoRoot = url.fileURLToPath(new URL('..', import.meta.url))
 const { getPackages } = manypkg.getPackages ? manypkg : manypkg.default
 
 const INTERNAL = /^@cypress-design\/[^/]+/
+const REACT = /^react(-dom)?(?=\/|$)/
 
-export async function internalImports(code) {
+export async function trackedImports(code) {
   await init
   const [imports] = parse(code)
-  return imports.map((i) => i.n?.match(INTERNAL)?.[0]).filter(Boolean)
+  return imports
+    .map((i) => i.n?.match(INTERNAL)?.[0] ?? i.n?.match(REACT)?.[0])
+    .filter(Boolean)
 }
 
 /**
@@ -63,6 +70,21 @@ export function checkPackage(pkg, versions, distImports) {
   }
 
   for (const dep of new Set(distImports || [])) {
+    if (REACT.test(dep)) {
+      if (dep in (pkg.dependencies || {})) {
+        problems.push({
+          dependency: dep,
+          reason:
+            'is in dependencies, move it to peerDependencies so apps load one copy',
+        })
+      } else if (!(dep in (pkg.peerDependencies || {}))) {
+        problems.push({
+          dependency: dep,
+          reason: 'imported from dist/ but not in peerDependencies',
+        })
+      }
+      continue
+    }
     if (dep === pkg.name || dep in runtime) continue
     problems.push({
       dependency: dep,
@@ -83,7 +105,7 @@ async function distImports(dir) {
   for (const file of readdirSync(join(dir, 'dist'), { recursive: true })) {
     if (!file.endsWith('.mjs')) continue
     imports.push(
-      ...(await internalImports(readFileSync(join(dir, 'dist', file), 'utf8'))),
+      ...(await trackedImports(readFileSync(join(dir, 'dist', file), 'utf8'))),
     )
   }
   return imports
@@ -120,13 +142,13 @@ async function main() {
 
   if (problems.length === 0) {
     console.log(
-      'Every @cypress-design/* runtime dependency is declared correctly.',
+      'Every @cypress-design/* and React runtime dependency is declared correctly.',
     )
     return
   }
 
   console.error(
-    'These packages declare @cypress-design/* runtime dependencies incorrectly:\n\n' +
+    'These packages declare @cypress-design/* or React runtime dependencies incorrectly:\n\n' +
       problems
         .map(
           ({ pkg, found }) =>
