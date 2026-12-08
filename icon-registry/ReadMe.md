@@ -13,6 +13,11 @@ import {
    */
   iconSet,
   /**
+   * The same icon objects as `iconSet`, keyed by kebab-case name, then size
+   * (ex: iconSetByName['action-next']['16'].data)
+   */
+  iconSetByName,
+  /**
    * Record of each icon with is meta data
    * key: camel case of the rootId (ex: "action-next")
    * value: {

@@ -169,14 +169,25 @@ async function generateIndex(iconsObjectUnique, iconsObject) {
     return `cy${pascalCase(icon.kebabCaseName)}X${icon.size},`
   })
 
-  const iconSetByNameContent = iconsObjectUnique
-    .map((icon) => {
-      const sizes = icon.availableSizes
-        .map((size) => `'${size}': cy${pascalCase(icon.kebabCaseName)}X${size}`)
-        .join(', ')
-      return `'${icon.kebabCaseName}': { ${sizes} }`
-    })
-    .join(',\n')
+  // The explicit `typeof` type keeps the emitted .d.ts from inlining every
+  // icon's SVG string a second time.
+  /**
+   * @param {(constName: string) => string} formatValue
+   * @param {string} prefix
+   * @param {string} separator
+   */
+  const iconSetByNameEntries = (formatValue, prefix, separator) =>
+    iconsObjectUnique
+      .map((icon) => {
+        const sizes = icon.availableSizes
+          .map((size) => {
+            const constName = `cy${pascalCase(icon.kebabCaseName)}X${size}`
+            return `${prefix}'${size}': ${formatValue(constName)}`
+          })
+          .join(`${separator} `)
+        return `${prefix}'${icon.kebabCaseName}': { ${sizes} }`
+      })
+      .join(`${separator}\n`)
 
   const indexFileContent = iconsObjectUnique
     .map((icon) => {
@@ -391,11 +402,15 @@ async function generateIndex(iconsObjectUnique, iconsObject) {
 
  export const iconSet = [${indexBodyArray.join('\n')}]
 
+ export interface IconSetByName {
+   ${iconSetByNameEntries((constName) => `typeof ${constName}`, 'readonly ', ';')}
+ }
+
  /**
   * Icon data keyed by kebab-case name, then size
   */
- export const iconSetByName = {
-   ${iconSetByNameContent}
- } as const
+ export const iconSetByName: IconSetByName = {
+   ${iconSetByNameEntries((constName) => constName, '', ',')}
+ }
 `
 }
