@@ -1,5 +1,20 @@
 # @cypress-design/css
 
+## 2.0.0
+
+### Major Changes
+
+- [#839](https://github.com/cypress-io/cypress-design/pull/839) [`f9aecdc`](https://github.com/cypress-io/cypress-design/commit/f9aecdc69170d360bf0949856c464e114bade495) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Browser bundlers like Vite can now import `@cypress-design/css` without stubbing `process.env` or `tty`.
+
+  `TailwindConfig` and `TailwindIconExtractor` run only in Node, so they moved to a new `@cypress-design/css/tailwind` entry point. The main entry and `@cypress-design/css/dist/colors` no longer bundle Tailwind's logger (picocolors), which read `tty` and `process.env` on import.
+
+  If you use `TailwindConfig` or `TailwindIconExtractor`, update the import:
+
+  ```diff
+  - const { TailwindConfig } = require('@cypress-design/css')
+  + const { TailwindConfig } = require('@cypress-design/css/tailwind')
+  ```
+
 ## 1.3.1
 
 ### Patch Changes
