@@ -14,9 +14,9 @@
  * - `react` and `react-dom` are listed in `peerDependencies`, not
  *   `dependencies`, when `dist/` imports them or when a `@cypress-design/*`
  *   dependency lists them as peers. React breaks when an app loads two
- *   copies. Strict installs such as Yarn Plug'n'Play refuse an import the
- *   package doesn't declare, and only provide a dependency's peer when the
- *   package passes it on as its own peer.
+ *   copies. Yarn Plug'n'Play with `pnpFallbackMode: none` refuses an import
+ *   the package doesn't declare, and only provides a dependency's peer when
+ *   the package passes it on as its own peer.
  */
 import { existsSync, readFileSync, readdirSync } from 'fs'
 import { join } from 'path'
