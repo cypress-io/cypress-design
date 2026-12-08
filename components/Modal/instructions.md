@@ -31,7 +31,7 @@ The close button is always shown, and it always closes the modal, whatever `clos
 
 This section describes the React package. The Vue package is deprecated and doesn't have this behavior.
 
-- **Name:** the dialog's `aria-labelledby` points at the title, so screen readers announce it and tests can find it with `findByRole('dialog', { name })`. A modal without a visible title needs `aria-label` instead, or the dialog has no name. When both are set, `aria-label` wins and `aria-labelledby` is left off.
+- **Name:** the dialog's `aria-labelledby` points at the title, so screen readers announce it and tests can find it with `findByRole('dialog', { name })`. The title must render text: a `title` that renders nothing, such as a component returning `null`, leaves the dialog with an empty name. A modal without a visible title needs `aria-label` instead, or the dialog has no name. When both are set, `aria-label` wins and `aria-labelledby` is left off.
 - **Focus on open:** a field marked `autoFocus` gets focus. Without one, the first focusable element does: the close button, unless there is a help link.
 - **Focus on close:** closing returns focus to the element that had focus when the modal opened. A modal opened from a button inside another modal that closes at the same time returns focus to the first modal's trigger. If your close handler moves focus somewhere else, the modal leaves it there. Safari doesn't focus a button when it's clicked, so after a mouse click there is no element to return to; keyboard users, who need it most, are covered in every browser.
 

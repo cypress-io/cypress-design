@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { mount } from 'cypress/react'
 import Modal from './Modal'
+import { createFocusReturn } from '@cypress-design/constants-modal'
 import assertions, { type ModalStoryOptions } from '../assertions'
 
 type ReactStoryOptions = ModalStoryOptions & {
@@ -286,6 +287,81 @@ describe('Modal', () => {
     cy.realPress('Escape')
     cy.get('dialog').should('have.prop', 'open', true)
     cy.findByRole('textbox', { name: 'Name' }).should('have.focus')
+  })
+
+  it('has no aria-labelledby when title is true', () => {
+    mount(
+      <Modal show title={true} aria-label="Unsaved changes">
+        <p>Contents</p>
+      </Modal>,
+    )
+    cy.findByRole('dialog', { name: 'Unsaved changes' })
+    mount(
+      <Modal show title={true}>
+        <p>Contents</p>
+      </Modal>,
+    )
+    cy.get('dialog').should('not.have.attr', 'aria-labelledby')
+  })
+
+  describe('a modal rendered inside another', () => {
+    const Nested = () => {
+      const [outer, setOuter] = React.useState(true)
+      const [inner, setInner] = React.useState(false)
+      return (
+        <Modal
+          show={outer}
+          title="Outer"
+          size="sm"
+          onClose={() => setOuter(false)}
+        >
+          <button onClick={() => setInner(true)}>Open inner</button>
+          <Modal
+            show={inner}
+            title="Inner"
+            fullscreen
+            onClose={() => setInner(false)}
+          >
+            <p>Inner contents</p>
+          </Modal>
+        </Modal>
+      )
+    }
+
+    beforeEach(() => {
+      cy.viewport(1000, 600)
+      mount(<Nested />)
+      cy.findByRole('button', { name: 'Open inner' }).click()
+      cy.findByRole('dialog', { name: 'Inner' }).should('be.visible')
+    })
+
+    it('does not close the outer modal on a click inside it', () => {
+      // The inner modal's top-left corner lies outside the outer modal's box.
+      cy.findByRole('dialog', { name: 'Inner' }).click('topLeft')
+      cy.findByRole('dialog', { name: 'Inner' }).should('be.visible')
+      cy.get('dialog').should('have.length', 2)
+    })
+
+    it('closes only the inner modal on Escape', () => {
+      cy.realPress('Escape')
+      cy.findByRole('dialog', { name: 'Inner' }).should('not.exist')
+      cy.findByRole('dialog', { name: 'Outer' }).should('be.visible')
+      cy.findByRole('button', { name: 'Open inner' }).should('have.focus')
+    })
+  })
+
+  it('lets createFocusReturn methods be called on their own', () => {
+    cy.get('body').then(($body) => {
+      const button = document.createElement('button')
+      $body[0].appendChild(button)
+      button.focus()
+      const { capture, restore } = createFocusReturn()
+      capture(null)
+      button.blur()
+      restore()
+      expect(document.activeElement).to.equal(button)
+      button.remove()
+    })
   })
 
   it('does not scroll the page when a closed modal re-renders', () => {

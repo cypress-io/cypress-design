@@ -45,7 +45,7 @@ The parent decides when the modal closes, and each path can be turned off except
 - **Escape:** the browser fires `cancel`. The handler always calls `preventDefault()`, then closes only when `closeOnEscape` is true.
 - **Native close the component didn't start:** a repeated Escape can't be cancelled, and `<form method="dialog">` or `dialog.close()` close the dialog directly. A `keydown` handler records an Escape in flight, so the `close` handler can tell a blocked Escape (reopen the dialog) from the other cases (sync state and close).
 
-React reports closes through `onClose` and reopens the dialog when the parent keeps `show` true. Vue changes its internal state, which emits `update:show` and `close`.
+React reports closes through `onClose` and reopens the dialog when the parent keeps `show` true. React bubbles events through portals, so a modal rendered as a React child of another would reach the parent's handlers even though its `<dialog>` sits elsewhere in `document.body`; every dialog handler ignores events whose target isn't inside its own dialog (`isFromDialog`). Vue changes its internal state, which emits `update:show` and `close`.
 
 ## Title and accessible name
 

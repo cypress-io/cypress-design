@@ -16,6 +16,15 @@ export function createFocusReturn() {
   let triggers: HTMLElement[] = []
   let dialog: HTMLDialogElement | null = null
 
+  function read(): HTMLElement[] {
+    const active = document.activeElement
+    if (!(active instanceof HTMLElement) || active === document.body) {
+      return []
+    }
+    const container = active.closest('dialog')
+    return [active, ...((container && openModals.get(container)) ?? [])]
+  }
+
   return {
     /** Whether an open has been captured and not yet restored. */
     get open() {
@@ -25,14 +34,7 @@ export function createFocusReturn() {
      * The focused element, followed by the triggers of the open modal it sits
      * in. Safe to call during render: it only reads.
      */
-    read(): HTMLElement[] {
-      const active = document.activeElement
-      if (!(active instanceof HTMLElement) || active === document.body) {
-        return []
-      }
-      const container = active.closest('dialog')
-      return [active, ...((container && openModals.get(container)) ?? [])]
-    },
+    read,
     /**
      * Call when the modal opens, before `showModal()`. Only the first call
      * before `restore` records the triggers; later calls are ignored, so a
@@ -40,11 +42,14 @@ export function createFocusReturn() {
      * element inside the modal. React passes what `read()` returned during
      * render, before any child could take focus.
      */
-    capture(target: HTMLDialogElement | null | undefined, read = this.read()) {
+    capture(
+      target: HTMLDialogElement | null | undefined,
+      triggerChain = read(),
+    ) {
       if (open) return
       open = true
       dialog = target ?? null
-      triggers = read.filter((element) => !dialog?.contains(element))
+      triggers = triggerChain.filter((element) => !dialog?.contains(element))
       if (dialog) openModals.set(dialog, triggers)
     },
     /**

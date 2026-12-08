@@ -67,6 +67,16 @@ interface ModalProps {
 // A counter rather than `React.useId`, which needs React 18.
 let modalCount = 0
 
+// React bubbles events through portals, so a modal rendered as a child of
+// another reaches the parent's handlers even though its <dialog> is elsewhere
+// in the DOM. Each modal only handles events from inside its own dialog.
+function isFromDialog(
+  event: React.SyntheticEvent,
+  dialog: HTMLDialogElement | null,
+) {
+  return event.target instanceof Node && !!dialog?.contains(event.target)
+}
+
 const Modal: React.FC<ModalProps> = ({
   show = false,
   title,
@@ -92,7 +102,8 @@ const Modal: React.FC<ModalProps> = ({
   const dialogRef = React.useRef<HTMLDialogElement>(null)
   const [focusReturn] = React.useState(createFocusReturn)
   const [titleId] = React.useState(() => `cy-modal-title-${++modalCount}`)
-  const hasTitle = title != null && title !== false && title !== ''
+  const hasTitle =
+    title != null && title !== false && title !== true && title !== ''
   const showRef = React.useRef(show)
   showRef.current = show
   // Set while handling `cancel`, so the native `close` that may follow the
@@ -137,7 +148,8 @@ const Modal: React.FC<ModalProps> = ({
     React.MouseEventHandler<HTMLDialogElement>
   >(
     (event) => {
-      if (!closeOnBackdropClick) return
+      if (!closeOnBackdropClick || !isFromDialog(event, dialogRef.current))
+        return
       const rect = dialogRef.current?.getBoundingClientRect()
       if (!rect) return
       const isInDialog =
@@ -158,6 +170,7 @@ const Modal: React.FC<ModalProps> = ({
     React.ReactEventHandler<HTMLDialogElement>
   >(
     (event) => {
+      if (!isFromDialog(event, dialogRef.current)) return
       event.preventDefault()
       handledCancel.current = true
       setTimeout(() => (handledCancel.current = false))
@@ -173,7 +186,8 @@ const Modal: React.FC<ModalProps> = ({
   const handleKeyDown = React.useCallback<
     React.KeyboardEventHandler<HTMLDialogElement>
   >((event) => {
-    if (event.key !== 'Escape') return
+    if (event.key !== 'Escape' || !isFromDialog(event, dialogRef.current))
+      return
     pressedEscape.current = true
     setTimeout(() => (pressedEscape.current = false))
   }, [])
@@ -184,21 +198,27 @@ const Modal: React.FC<ModalProps> = ({
   const handleFocus = React.useCallback<
     React.FocusEventHandler<HTMLDialogElement>
   >((event) => {
-    lastFocused.current = event.target
+    if (isFromDialog(event, dialogRef.current))
+      lastFocused.current = event.target
   }, [])
 
-  const handleNativeClose = React.useCallback(() => {
-    if (!showRef.current) return
-    const isBlockedEscape = pressedEscape.current && !closeOnEscape
-    if (!handledCancel.current && !isBlockedEscape) onClose?.()
-    setTimeout(() => {
-      const dialog = dialogRef.current
-      if (!showRef.current || !dialog || dialog.open) return
-      const focused = lastFocused.current
-      dialog.showModal()
-      if (focused && dialog.contains(focused)) focused.focus()
-    })
-  }, [closeOnEscape, onClose])
+  const handleNativeClose = React.useCallback<
+    React.ReactEventHandler<HTMLDialogElement>
+  >(
+    (event) => {
+      if (!showRef.current || !isFromDialog(event, dialogRef.current)) return
+      const isBlockedEscape = pressedEscape.current && !closeOnEscape
+      if (!handledCancel.current && !isBlockedEscape) onClose?.()
+      setTimeout(() => {
+        const dialog = dialogRef.current
+        if (!showRef.current || !dialog || dialog.open) return
+        const focused = lastFocused.current
+        dialog.showModal()
+        if (focused && dialog.contains(focused)) focused.focus()
+      })
+    },
+    [closeOnEscape, onClose],
+  )
 
   return (
     show &&
