@@ -11,7 +11,7 @@ Each section names the file that holds the truth. When this doc and that file di
 
 The workspace list in the root `package.json` (`workspaces`) is the authoritative map. In short:
 
-- `components/<Name>/` — reusable UI used across 2+ Cypress products. Each framework or constants folder is its own npm package. Ship React only. The `vue/` packages are deprecated: leave them in place, but don't change, release, or add them.
+- `components/<Name>/` — reusable UI used across 2+ Cypress products. Each framework or constants folder is its own npm package. Ship React only. The `vue/` packages are deprecated: don't change, release, or add them. Remove one once neither `cypress-io/cypress` nor `cypress-io/cypress.io` depends on it, after porting any use on the docs site to React. Its npm deprecation already points to the React package.
 - `packages/` — build tools and utilities used by components but not components themselves (ESLint plugin, Tailwind/rollup plugins, color constants).
 - `css/` — `@cypress-design/css`, the design tokens.
 - `icon-registry/` — icon SVGs and the generator for the icon types.

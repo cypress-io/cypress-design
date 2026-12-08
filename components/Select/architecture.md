@@ -11,7 +11,6 @@ How the Select component is built. Read this when extending, fixing, or rebuildi
 
 ```text
 components/Select/
-├── ReadMe.md                       # Public Astro/VitePress docs (live demos)
 ├── instructions.md                 # Consumer-facing usage doc
 ├── architecture.md                 # This file — implementation notes
 ├── assertions.ts                   # Shared Cypress assertions (open/close, selected, etc.)
@@ -21,31 +20,26 @@ components/Select/
 │   ├── option-list-classes.ts      # Popover panel + header + footer classes per theme
 │   ├── content-type-classes.ts     # Per-content-type row internals (checkbox, user, button, etc.)
 │   └── index.ts                    # Re-exports + SelectProps + SelectItem types + Default* values
-├── react/
-│   ├── Select.tsx                  # Main; orchestrates trigger + popover
-│   ├── SelectOptionList.tsx        # Panel; header + items + footer; filter logic
-│   ├── SelectOptionItem.tsx        # Single row; dispatches on `type`
-│   └── SelectReact.cy.tsx
-└── vue/
-    ├── Select.vue                  # Mirrors React orchestration
-    ├── _SelectOptionList.vue       # Private sub-component
-    ├── _SelectOptionItem.vue       # Private sub-component
-    └── SelectVue.cy.tsx
+└── react/
+    ├── Select.tsx                  # Main; orchestrates trigger + popover
+    ├── SelectOptionList.tsx        # Panel; header + items + footer; filter logic
+    ├── SelectOptionItem.tsx        # Single row; dispatches on `type`
+    └── SelectReact.cy.tsx
 ```
 
-The package exports three named components per framework: `Select` (default), `SelectOptionList`, and `SelectOptionItem`. `Select` is the entry point for all common use cases; the sub-components are exported so a consumer can reuse the popover panel inside their own popover plumbing (e.g. a Floating UI tooltip).
+The package exports three named components: `Select` (default), `SelectOptionList`, and `SelectOptionItem`. `Select` is the entry point for all common use cases; the sub-components are exported so a consumer can reuse the popover panel inside their own popover plumbing (e.g. a Floating UI tooltip).
 
 ## Composition over invention
 
 Select does not reimplement primitives that already exist in cypress-design. Specifically:
 
-- **Default trigger** is a [`Button`](../Button/) rendering `{selectedLabel ?? placeholder}` followed by a chevron icon as the last child of the button's default slot. Button has no `iconRight` prop, so the chevron is just a child node. The chevron rotates 180° while `open === true`. Button's variant and size do the heavy lifting for hover, focus-visible, disabled visuals.
+- **Default trigger** is a [`Button`](../Button/) rendering `{selectedLabel ?? placeholder}` followed by a chevron icon as the last child of the button. Button has no `iconRight` prop, so the chevron is just a child node. The chevron rotates 180° while `open === true`. Button's variant and size do the heavy lifting for hover, focus-visible, disabled visuals.
 - **Header tabs** are the existing [`Tabs`](../Tabs/) component.
 - **Search input** in the header is a [`Textbox`](../Textbox/) at a fixed `size="32"`, whatever the row size.
 - **`type: 'checkbox'` rows** render the existing [`Checkbox`](../Checkbox/) component to the left of the label.
 - **`type: 'button'` rows** render the existing [`Button`](../Button/) component.
 - **`tag`** on default rows renders the existing [`Tag`](../Tag/) component.
-- **All icons** (chevron, search, item `iconLeft`, the avatar of `type: 'user'` rows) go through [`@cypress-design/react-icon` / `vue-icon`](../Icon/). Select does not ship a custom Avatar component.
+- **All icons** (chevron, search, item `iconLeft`, the avatar of `type: 'user'` rows) go through [`@cypress-design/react-icon`](../Icon/). Select does not ship a custom Avatar component.
 
 If you find yourself styling a checkbox or button by hand inside Select, stop — use the shared primitive instead.
 
@@ -57,7 +51,7 @@ There are three pieces of internal state:
 2. **`selectedValue: string | undefined`** — current selection. Controlled when `value` is provided, uncontrolled otherwise.
 3. **`focusedIndex: number`** — index of the currently focused (keyboard-traversed) row among the interactive rows of the _filtered_ item list. `-1` means no row is focused; it resets to `-1` whenever the popover opens and whenever the displayed rows change, so the first arrow keypress lands focus.
 
-Search input value (`searchValue`) is also internal state, owned by `Select` (not `SelectOptionList`). The popover receives it as a controlled prop and emits `update:searchValue` / calls `onSearchValueChange` when the input changes. Keeping it on `Select` is what makes keyboard nav and rendering agree on the filtered list — Select computes `displayItems = filterAndCollapseHeadlines(items, searchValue)` once and feeds it to OptionList; both keyboard traversal indices and rendered rows derive from the same array. Header active-tab is controlled by the consumer.
+Search input value (`searchValue`) is also internal state, owned by `Select` (not `SelectOptionList`). The popover receives it as a controlled prop and calls `onSearchValueChange` when the input changes. Keeping it on `Select` is what makes keyboard nav and rendering agree on the filtered list — Select computes `displayItems = filterAndCollapseHeadlines(items, searchValue)` once and feeds it to OptionList; both keyboard traversal indices and rendered rows derive from the same array. Header active-tab is controlled by the consumer.
 
 All four pieces of state live in `Select`. `SelectOptionList` receives them as props plus callback setters. `SelectOptionItem` is presentational only — it gets `selected`, `focused`, `disabled` booleans and a click handler.
 
@@ -112,11 +106,11 @@ Custom filtering (fuzzy match, multi-field, async) is not built in. The consumer
 
 A capture-phase `mousedown` listener on `document` closes the popover when the event's target is outside both the wrapper and the popover. A `keydown` listener on the wrapper handles `Escape` and the arrow keys.
 
-In Vue, the `mousedown` listener is added and removed by a `watch(open)` (and removed in `onBeforeUnmount`); `keydown` is a template `@keydown` on the wrapper. In React, the `mousedown` listener goes in a `useEffect` gated on `open`; `keydown` is the wrapper's `onKeyDown` prop.
+The `mousedown` listener goes in a `useEffect` gated on `open`; `keydown` is the wrapper's `onKeyDown` prop.
 
 ## Trigger swap
 
-The `trigger` prop (or `#trigger` slot in Vue) is a render-prop:
+The `trigger` prop is a render-prop:
 
 ```tsx
 trigger={({ open, selected, toggle, close }) => (

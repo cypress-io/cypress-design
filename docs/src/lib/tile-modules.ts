@@ -47,20 +47,11 @@ export const tileModules: Record<string, () => Promise<unknown>> = {
     import('@cypress-design/react-tooltip'),
   '@cypress-design/vue-accordion': () =>
     import('@cypress-design/vue-accordion'),
-  '@cypress-design/vue-alert': () => import('@cypress-design/vue-alert'),
   '@cypress-design/vue-button': () => import('@cypress-design/vue-button'),
   '@cypress-design/vue-checkbox': () => import('@cypress-design/vue-checkbox'),
-  '@cypress-design/vue-docmenu': () => import('@cypress-design/vue-docmenu'),
   '@cypress-design/vue-favicon': () => import('@cypress-design/vue-favicon'),
   '@cypress-design/vue-icon': () => import('@cypress-design/vue-icon'),
-  '@cypress-design/vue-logo': () => import('@cypress-design/vue-logo'),
-  '@cypress-design/vue-menu': () => import('@cypress-design/vue-menu'),
   '@cypress-design/vue-modal': () => import('@cypress-design/vue-modal'),
-  '@cypress-design/vue-progressbar': () =>
-    import('@cypress-design/vue-progressbar'),
-  '@cypress-design/vue-runresults': () =>
-    import('@cypress-design/vue-runresults'),
-  '@cypress-design/vue-select': () => import('@cypress-design/vue-select'),
   '@cypress-design/vue-spinner': () => import('@cypress-design/vue-spinner'),
   '@cypress-design/vue-spinner/sfc': () =>
     import('@cypress-design/vue-spinner/sfc'),
@@ -68,8 +59,6 @@ export const tileModules: Record<string, () => Promise<unknown>> = {
     import('@cypress-design/vue-statusicon'),
   '@cypress-design/vue-tabs': () => import('@cypress-design/vue-tabs'),
   '@cypress-design/vue-tag': () => import('@cypress-design/vue-tag'),
-  '@cypress-design/vue-testresult': () =>
-    import('@cypress-design/vue-testresult'),
   '@cypress-design/vue-textbox': () => import('@cypress-design/vue-textbox'),
   '@cypress-design/vue-tooltip': () => import('@cypress-design/vue-tooltip'),
 }

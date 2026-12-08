@@ -5,4 +5,4 @@ framework. The page shows a placeholder pointing to the other tab for each
 one. Vue is deprecated, so a tile missing only its Vue file stays React only.
 Remove a line when its file lands.
 
-- `RunResults/RunStatus` — React only.
+None.

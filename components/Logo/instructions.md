@@ -1,6 +1,6 @@
 ---
 name: components/Logo/instructions
-description: 'Logo API — the CypressMark, CypressLockUp, and CypressWatermark components: props, events, and slots. Fetch when using, reviewing, or referencing Logo in a Vue or React project.'
+description: 'Logo API — the CypressMark, CypressLockUp, and CypressWatermark components: props, events, and slots. Fetch when using, reviewing, or referencing Logo in a React project.'
 ---
 
 # Logo — Props, Events & Slots
@@ -39,7 +39,7 @@ A faded, decorative version of `CypressMark` used as a background element.
 
 ---
 
-All three components render an `<svg>` sized from the asset's `viewBox`. Extra attributes such as `class`/`className`, `width`, and `height` are passed through to it.
+All three components render an `<svg>` sized from the asset's `viewBox`. Extra attributes such as `className`, `width`, and `height` are passed through to it.
 
 ## Events
 
@@ -48,3 +48,7 @@ _None._
 ## Slots
 
 _None._
+
+## References
+
+Figma: [Logo](https://www.figma.com/design/MInXXOFULhBbdflyvAdjdh/Component---Logos--v1.x----latest?node-id=7-36).
