@@ -1,6 +1,5 @@
 import * as React from 'react'
 import { COLORS } from '@cypress-design/constants-spinner'
-import styles from './Spinner.module.css'
 
 function uid() {
   return String(Date.now().toString(32) + Math.random().toString(16)).replace(
@@ -23,7 +22,6 @@ export const Spinner: React.FC<SpinnerProps> = ({ variant = 'light' }) => {
       height="48"
       viewBox="0 0 48 48"
       fill="none"
-      className={styles.spinner}
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
@@ -53,8 +51,10 @@ export const Spinner: React.FC<SpinnerProps> = ({ variant = 'light' }) => {
         cy="24"
         r="23"
         strokeWidth="5"
+        strokeDasharray="30 115"
+        strokeDashoffset="145"
         mask={`url(#${id})`}
-        className={colors.secondary}
+        className={`animate-spinner-dash ${colors.secondary}`}
       />
     </svg>
   )

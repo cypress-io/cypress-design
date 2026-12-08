@@ -240,11 +240,13 @@ export default defineConfig([
         callees: ['clsx', 'twMerge'],
         // Non-Tailwind hook classes: `chevron` and `icon` mark component
         // parts, `icon-light`/`icon-dark` mark the SVG paths tw-icon-plugin
-        // colors, and the rest are styled in docs .astro/.vue <style> blocks
+        // colors, `spinner` is styled in the deprecated Vue Spinner's <style>
+        // block, and the rest are styled in docs .astro/.vue <style> blocks
         // or docs/src/styles/markdown.scss
         whitelist: [
           'chevron',
           'icon',
+          'spinner',
           'icon-(light|dark)',
           'header-anchor',
           'markdown(-title)?',
