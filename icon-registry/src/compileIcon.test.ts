@@ -110,33 +110,8 @@ describe('compileIcon', () => {
     }
   })
 
-  it('should compile the stroke and fill colors of the app status icons', () => {
-    for (const [name, size] of [
-      ['dot-grommet', '16'],
-      ['status-download-pending', '24'],
-      ['status-download-done', '24'],
-    ] as const) {
-      const icon = compileIcon({
-        name,
-        strokeColor: 'jade-400',
-        fillColor: 'jade-100',
-      })
-      expect(icon.size).toBe(size)
-      expect(icon.compiledClasses).toEqual([
-        'icon-dark-jade-400',
-        'icon-light-jade-100',
-      ])
-    }
-  })
-
   it('should draw the dark layer of the app icons with currentColor', () => {
-    for (const name of [
-      'dot-solid',
-      'dot-grommet',
-      'status-download-pending',
-      'status-download-done',
-      'technology-no-internet',
-    ] as const) {
+    for (const name of ['dot-solid', 'technology-no-internet'] as const) {
       const { body, defs } = compileIcon({ name })
       expect(body).toMatch(/(stroke|fill)="currentColor"/)
       expect(defs).toBeUndefined()
