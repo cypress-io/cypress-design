@@ -36,6 +36,37 @@ import {
 
 export type { RunResultsProps } from '@cypress-design/constants-runresults'
 
+// The default pill classes depend only on theme (and, for a link pill, status),
+// so each combination is merged once per module rather than on every render.
+// Merging the caller's class onto a pre-merged string gives the same result as
+// passing every part to one twMerge call: twMerge drops each class a later one
+// conflicts with, and pre-merging only drops some of those sooner.
+const defaultListClasses: Partial<Record<RunResultsTheme, string>> = {}
+function getDefaultListClasses(theme: RunResultsTheme): string {
+  return (defaultListClasses[theme] ??= twMerge(
+    CssClasses.list,
+    CssTheme[theme].list,
+  ))
+}
+
+const defaultRunStatusPillClasses = new Map<string, string>()
+function getDefaultRunStatusPillClasses(
+  theme: RunResultsTheme,
+  hoverStatus: RunStatusConfig['status'] | undefined,
+): string {
+  const key = hoverStatus ? `${theme} ${hoverStatus}` : theme
+  let classes = defaultRunStatusPillClasses.get(key)
+  if (classes === undefined) {
+    classes = twMerge(
+      CssClasses.runStatusPill,
+      CssTheme[theme].runStatusPill,
+      hoverStatus && RunStatusHoverBorderClasses[hoverStatus],
+    )
+    defaultRunStatusPillClasses.set(key, classes)
+  }
+  return classes
+}
+
 interface StatProps {
   statKey: StatKey
   count: number
@@ -172,6 +203,11 @@ const RunStatusPill: React.FC<RunStatusPillProps> = ({
   theme,
 }) => {
   const label = RunStatusLabels[status]
+  const hoverStatus = variant === 'link' ? status : undefined
+  const pillClasses = React.useMemo(() => {
+    const defaults = getDefaultRunStatusPillClasses(theme, hoverStatus)
+    return pillClassName ? twMerge(defaults, pillClassName) : defaults
+  }, [theme, hoverStatus, pillClassName])
   const buildNumberClasses = clsx(
     CssClasses.runStatusSegment,
     branch && [CssClasses.runStatusDivider, CssTheme[theme].runStatusDivider],
@@ -201,16 +237,7 @@ const RunStatusPill: React.FC<RunStatusPillProps> = ({
   const linkClasses = clsx(buildNumberClasses, CssClasses.runStatusLink)
 
   return (
-    <span
-      data-cy="run-status"
-      title={label}
-      className={twMerge(
-        CssClasses.runStatusPill,
-        CssTheme[theme].runStatusPill,
-        variant === 'link' && RunStatusHoverBorderClasses[status],
-        pillClassName,
-      )}
-    >
+    <span data-cy="run-status" title={label} className={pillClasses}>
       {!href ? (
         <span className={buildNumberClasses}>{buildNumberContent}</span>
       ) : renderLink ? (
@@ -281,6 +308,11 @@ export const RunResults = React.forwardRef<
     expanded,
   }
 
+  const listClasses = React.useMemo(() => {
+    const defaults = getDefaultListClasses(theme)
+    return pillClassName ? twMerge(defaults, pillClassName) : defaults
+  }, [theme, pillClassName])
+
   const showTestCounts = hasAnyStat(summaryProps)
   const showRunStatus = !!runStatus && isRunStatusKey(runStatus.status)
   if (runStatus && !showRunStatus) warnInvalidRunStatus(runStatus.status)
@@ -315,13 +347,7 @@ export const RunResults = React.forwardRef<
         />
       )}
       {showTestCounts && (
-        <ul
-          className={twMerge(
-            CssClasses.list,
-            CssTheme[theme].list,
-            pillClassName,
-          )}
-        >
+        <ul className={listClasses}>
           {showFlaky && (
             <Stat
               statKey="flaky"

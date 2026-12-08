@@ -4,6 +4,7 @@ import { mount } from 'cypress/react'
 import { RunResults } from './RunResults'
 import assertions from '../assertions'
 import {
+  RunStatusHoverBorderClasses,
   RunStatusKeys,
   type RunResultsProps,
 } from '@cypress-design/constants-runresults'
@@ -209,6 +210,51 @@ describe('<RunResults /> React', () => {
           expect(after.borderBottomWidth).to.eq('0px')
           expect(after.borderLeftWidth).to.eq('0px')
         })
+      })
+    })
+
+    it('keeps pill overrides in step on re-render', () => {
+      const story = (props: Partial<RunResultsProps>) => (
+        <RunResults passed={3} failed={1} {...props} />
+      )
+      mount(
+        story({
+          pillClassName: 'bg-gray-900',
+          runStatus: { ...runStatus, pillClassName: 'bg-white' },
+        }),
+      ).then(({ rerender }) => {
+        cy.get('[data-cy="run-results"] ul')
+          .should('have.class', 'bg-gray-900')
+          .and('not.have.class', 'bg-white')
+        cy.get('[data-cy="run-status"]')
+          .should('have.class', 'bg-white')
+          .and('not.have.class', 'bg-gray-50')
+        rerender(
+          story({
+            theme: 'dark',
+            pillClassName: 'bg-transparent',
+            runStatus: {
+              ...runStatus,
+              variant: 'link',
+              pillClassName: 'bg-gray-800',
+            },
+          }),
+        )
+        cy.get('[data-cy="run-results"] ul')
+          .should('have.class', 'bg-transparent')
+          .and('not.have.class', 'bg-gray-900')
+          .and('not.have.class', 'bg-gray-1000')
+        cy.get('[data-cy="run-status"]')
+          .should('have.class', 'bg-gray-800')
+          .and('not.have.class', 'bg-white')
+          .and('have.class', RunStatusHoverBorderClasses[runStatus.status])
+        rerender(story({ theme: 'dark', runStatus }))
+        cy.get('[data-cy="run-results"] ul')
+          .should('have.class', 'bg-gray-1000')
+          .and('not.have.class', 'bg-transparent')
+        cy.get('[data-cy="run-status"]')
+          .should('not.have.class', 'bg-gray-800')
+          .and('not.have.class', RunStatusHoverBorderClasses[runStatus.status])
       })
     })
 
