@@ -7,7 +7,7 @@ interface SpinnerProps {
 }
 
 export const Spinner: React.FC<SpinnerProps> = ({ variant = 'light' }) => {
-  // useId's colons would need escaping in `#id` selectors; strip them
+  // React 18 wraps useId values in colons, which `#id` selectors would have to escape
   const id = `cy-spinner-${React.useId().replace(/:/g, '')}`
 
   const colors = COLORS[variant]

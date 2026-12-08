@@ -55,8 +55,10 @@ describe('Spinner', () => {
       expect(match, 'mask is a url(#id) reference').to.not.equal(null)
       const id = match![1]
       expect(document.getElementById(id), `#${id} exists`).to.match('mask')
-      // A bare useId value contains colons, which break `#id` CSS selectors
-      expect(() => document.querySelector(`#${id}`)).not.to.throw()
+      expect(
+        () => document.querySelector(`#${id}`),
+        `#${id} is a valid selector`,
+      ).not.to.throw()
     })
   })
 
