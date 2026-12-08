@@ -53,7 +53,9 @@ Only `columns` and `rows` are required.
 
 A click on the sorted column's button flips its direction. A click on any other sortable column sorts by that column in its `firstSortDirection`. Clicks never return to unsorted; a controlled page can still clear the sort by passing `sort={null}`.
 
-Built-in sorting is stable. It compares `sortValue` results: numbers numerically, strings with `localeCompare` (numeric collation), arrays element by element (for tie-breakers). Without a `sortValue`, a `Date` in `row[key]` sorts by its time. `null`, `undefined`, and `NaN` sort last in both directions.
+`sortable` only adds the sort button. A `defaultSort` or `sort` on a column without it still orders the rows and sets `aria-sort`, so it gives a fixed order users can't change.
+
+Built-in sorting is stable. It compares `sortValue` results: numbers numerically, strings with `localeCompare` (numeric collation), arrays element by element (for tie-breakers). Return arrays of the same length from every row: a shorter array runs out first and sorts last in both directions. Without a `sortValue`, a `Date` in `row[key]` sorts by its time. `null`, `undefined`, and `NaN` sort last in both directions.
 
 ### Rows
 
@@ -90,8 +92,8 @@ interface TableColumn<Row> {
   align?: TableAlign // header and cells; default 'left'
   headerAlign?: TableAlign // header only; overrides `align`
   cellAlign?: TableAlign | ((row: Row) => TableAlign) // cells only; overrides `align` per cell
-  sortable?: boolean // default false
-  sortValue?: (row: Row) => TableSortValue // default row[key]; only read when `sortable`
+  sortable?: boolean // shows the sort button; default false
+  sortValue?: (row: Row) => TableSortValue // default row[key]; used whenever the table sorts by this column
   firstSortDirection?: TableSortDirection // direction of the first click; default 'ascending'
   primary?: boolean // identifying column; default: the first column
   truncate?: boolean // ellipsize long values; default false
@@ -122,7 +124,7 @@ With `stickyHeader`, Table doesn't add its own sideways scrolling, because a scr
 
 ### Cells
 
-By default a cell shows `row[column.key]` as text. A `Date` shows as `toLocaleString()`; use `render` to format it another way.
+By default a cell shows `row[column.key]` as text: strings and numbers as they are, and a `Date` as `toLocaleString()`. Use `render` for any other value: a boolean renders an empty cell, and an object throws. `toLocaleString()` uses the runtime's locale and time zone, which can differ between server and browser, so with server rendering format dates in `render` with a fixed locale and `timeZone`.
 
 `cellIcon` puts an icon before a cell's content. It's a function of the row so each row can show a different icon, or none (return `undefined`): `cellIcon: () => IconDocumentBlank` for every row, `cellIcon: (view) => (view.isPage ? IconDocumentBlank : undefined)` for some. The icon sits inside the row link on clickable rows, and the text next to it still truncates when the column has `truncate`.
 
@@ -171,7 +173,7 @@ Sort buttons show however many rows there are, so the header doesn't change when
 
 Rows are not clickable unless `rowLink` is set. A clickable row:
 
-- Renders the primary cell's content inside the link element (`rowLinkAs`, given the props `rowLink` returns). A click anywhere else on the row follows that link too. Cmd/Ctrl/Shift-click or middle-click (`auxclick`) on the rest of the row opens it in a new tab when the link is an `<a href>`; with another `rowLinkAs` element, the row passes the click, with its button and modifier keys, on to that element. A click that ends a text selection inside the row doesn't navigate; a selection elsewhere on the page doesn't block it.
+- Renders the primary cell's content inside the link element (`rowLinkAs`, given the props `rowLink` returns). A click anywhere else on the row follows that link too. Cmd/Ctrl/Shift-click or middle-click (`auxclick`) on the rest of the row opens it in a new tab when the link is an `<a href>`. With any other link element, including an `<a>` without `href`, the row passes it on as a `click` with its button and modifier keys, so an `onClick` handler runs. A click that ends a text selection inside the row doesn't navigate; a selection elsewhere on the page doesn't block it.
 - Shows a rounded outline on hover, and a darker outline while its link has keyboard focus. Focus on a control in another cell doesn't outline the row.
 
 A row `rowLink` returns `undefined` for renders without a link and without hover or focus styles. Non-clickable tables never show a row hover state.

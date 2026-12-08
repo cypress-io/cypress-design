@@ -241,12 +241,14 @@ export function followRowLink(event: MouseEvent, row: HTMLElement): void {
     event.button === 1 || event.metaKey || event.ctrlKey || event.shiftKey
   if (!newTab) {
     link.click()
-  } else if (link instanceof HTMLAnchorElement) {
+  } else if (link instanceof HTMLAnchorElement && link.hasAttribute('href')) {
+    // Browsers won't open a tab from a synthetic modified click.
     window.open(link.href, '_blank', 'noopener')
   } else {
-    // Another `rowLinkAs` element decides what a modified click does.
+    // Any other link element decides what a modified or middle click does. It
+    // gets a `click` either way, so an `onClick`-only component hears it.
     link.dispatchEvent(
-      new MouseEvent(event.type, {
+      new MouseEvent('click', {
         bubbles: true,
         cancelable: true,
         view: window,

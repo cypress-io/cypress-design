@@ -235,8 +235,8 @@ function TableInner<Row>(
                     ? typeof content === 'string' || typeof content === 'number'
                       ? String(content)
                       : undefined
-                    : typeof value === 'string'
-                      ? value
+                    : typeof value === 'string' || typeof value === 'number'
+                      ? String(value)
                       : undefined
                   const title = column.truncate ? text : undefined
                   const onTitleHover =

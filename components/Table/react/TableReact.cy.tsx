@@ -242,6 +242,71 @@ describe('<Table /> React', () => {
     cy.get('@linkClick').should('not.have.been.called')
   })
 
+  it('passes a middle click to a `rowLinkAs` that only listens for clicks', () => {
+    function ButtonLink({
+      onActivate,
+      className,
+      children,
+    }: {
+      onActivate: (event: React.MouseEvent) => void
+      className?: string
+      children?: React.ReactNode
+    }) {
+      return (
+        <button type="button" className={className} onClick={onActivate}>
+          {children}
+        </button>
+      )
+    }
+    const onActivate = cy.spy().as('activate')
+    cy.window().then((win) => {
+      cy.stub(win, 'open').as('open')
+    })
+    mount(
+      <Table
+        aria-label="Usage"
+        columns={columns}
+        rows={users}
+        rowLinkAs={ButtonLink}
+        rowLink={() => ({ onActivate })}
+      />,
+    )
+    cy.contains('td', '480').trigger('auxclick', {
+      eventConstructor: 'MouseEvent',
+      button: 1,
+    })
+    cy.get('@activate').should('have.been.calledOnce')
+    cy.get('@activate').its('firstCall.args.0.button').should('equal', 1)
+    cy.get('@open').should('not.have.been.called')
+  })
+
+  it('runs the `onClick` of a link without `href` on a modified row click', () => {
+    const onClick = cy.spy().as('linkClick')
+    cy.window().then((win) => {
+      cy.stub(win, 'open').as('open')
+    })
+    mount(
+      <Table
+        aria-label="Usage"
+        columns={columns}
+        rows={users}
+        rowLink={() => ({ onClick })}
+      />,
+    )
+    cy.contains('td', '480').click({ metaKey: true })
+    cy.get('@linkClick').should('have.been.calledOnce')
+    cy.get('@linkClick').its('firstCall.args.0.metaKey').should('equal', true)
+    cy.get('@open').should('not.have.been.called')
+  })
+
+  it("puts the full number in a truncated cell's tooltip", () => {
+    mountStory({
+      columns: [nameColumn, { ...callsColumn, truncate: true }],
+      rows: users.slice(0, 1),
+    })
+    cy.get('[title="480"]').should('contain.text', '480')
+  })
+
   it('takes the truncation tooltip from `render`', () => {
     mountStory({
       columns: [
