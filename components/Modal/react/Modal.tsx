@@ -64,7 +64,10 @@ interface ModalProps {
   'aria-label'?: string
 }
 
-// A counter rather than `React.useId`, which needs React 18.
+// A counter rather than `React.useId`, which needs React 18 and repeats across
+// separate React apps on one page unless each sets `identifierPrefix`. The
+// random prefix keeps two bundled copies of this package from colliding.
+const idPrefix = `cy-modal-${Math.random().toString(36).slice(2, 8)}`
 let modalCount = 0
 
 // React bubbles events through portals, so a modal rendered as a child of
@@ -101,9 +104,11 @@ const Modal: React.FC<ModalProps> = ({
   'use no memo'
   const dialogRef = React.useRef<HTMLDialogElement>(null)
   const [focusReturn] = React.useState(createFocusReturn)
-  const [titleId] = React.useState(() => `cy-modal-title-${++modalCount}`)
+  const [titleId] = React.useState(() => `${idPrefix}-title-${++modalCount}`)
   const hasTitle =
-    title != null && title !== false && title !== true && title !== ''
+    typeof title === 'string'
+      ? title.trim() !== ''
+      : title != null && title !== false && title !== true
   const showRef = React.useRef(show)
   showRef.current = show
   // Set while handling `cancel`, so the native `close` that may follow the

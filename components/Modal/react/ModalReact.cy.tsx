@@ -289,6 +289,59 @@ describe('Modal', () => {
     cy.findByRole('textbox', { name: 'Name' }).should('have.focus')
   })
 
+  it('has no aria-labelledby when the title is only spaces', () => {
+    mount(
+      <Modal show title="   ">
+        <p>Contents</p>
+      </Modal>,
+    )
+    cy.get('dialog').should('not.have.attr', 'aria-labelledby')
+  })
+
+  it('gives the title an id with a per-copy prefix', () => {
+    mount(
+      <Modal show title="Modal">
+        <p>Contents</p>
+      </Modal>,
+    )
+    cy.get('dialog')
+      .invoke('attr', 'aria-labelledby')
+      .should('match', /^cy-modal-[a-z0-9]+-title-\d+$/)
+  })
+
+  it('returns focus inside the outer modal when its trigger button is gone', () => {
+    const Swapping = () => {
+      const [outer, setOuter] = React.useState(false)
+      const [inner, setInner] = React.useState(false)
+      return (
+        <>
+          <button onClick={() => setOuter(true)}>Start</button>
+          <Modal show={outer} title="Outer" onClose={() => setOuter(false)}>
+            {inner ? (
+              <p>Waiting for the inner modal</p>
+            ) : (
+              <button onClick={() => setInner(true)}>Next</button>
+            )}
+          </Modal>
+          <Modal show={inner} title="Inner" onClose={() => setInner(false)}>
+            <p>Inner contents</p>
+          </Modal>
+        </>
+      )
+    }
+    mount(<Swapping />)
+    // Real clicks: Chrome groups a dialog opened without a user gesture with
+    // the one before it, and one Escape then closes both.
+    cy.findByRole('button', { name: 'Start' }).realClick()
+    cy.findByRole('button', { name: 'Next' }).realClick()
+    cy.findByRole('dialog', { name: 'Inner' }).should('be.visible')
+    cy.realPress('Escape')
+    cy.findByRole('dialog', { name: 'Inner' }).should('not.exist')
+    cy.findByRole('dialog', { name: 'Outer' }).should(($dialog) => {
+      expect($dialog[0].contains(document.activeElement)).to.equal(true)
+    })
+  })
+
   it('has no aria-labelledby when title is true', () => {
     mount(
       <Modal show title={true} aria-label="Unsaved changes">
