@@ -2,4 +2,4 @@
 '@cypress-design/react-textbox': patch
 ---
 
-`@cypress-design/react-textbox` now imports `@cypress-design/constants-textbox` instead of bundling its own copy, so apps that use both no longer ship the Textbox class constants twice. The ES build drops from 24,948 to 7,504 bytes (4,703 to 2,527 gzipped). The exports and rendered classes are unchanged.
+`@cypress-design/react-textbox` now imports `@cypress-design/constants-textbox` instead of bundling its own copy. Apps that also import `@cypress-design/constants-textbox` directly no longer ship the class constants twice, which saves about 10 KB of minified JavaScript. Apps that only use the Textbox component see no size change. The exports and rendered classes are unchanged.
