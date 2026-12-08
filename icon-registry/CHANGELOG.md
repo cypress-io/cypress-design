@@ -1,5 +1,11 @@
 # @cypress-design/icon-registry
 
+## 3.7.0
+
+### Minor Changes
+
+- [#846](https://github.com/cypress-io/cypress-design/pull/846) [`51d9508`](https://github.com/cypress-io/cypress-design/commit/51d950866d3dd95c5c43708100cf97d3aa000087) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Adding icon technology-no-internet (x48). Its dark layer follows `strokeColor` and defaults to `currentColor`. It also takes `fillColor`, plus `secondaryStrokeColor` and `secondaryFillColor` for its error badge.
+
 ## 3.6.0
 
 ### Minor Changes
