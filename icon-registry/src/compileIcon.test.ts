@@ -109,4 +109,30 @@ describe('compileIcon', () => {
       expect(compiledClasses).toEqual(['icon-dark-white'])
     }
   })
+
+  it('should draw the dark layer of technology-no-internet with currentColor', () => {
+    const { body, defs } = compileIcon({ name: 'technology-no-internet' })
+    expect(body).toContain('fill="currentColor"')
+    expect(defs).toBeUndefined()
+  })
+
+  it('should compile every color channel of technology-no-internet', () => {
+    expect(
+      compileIcon({
+        name: 'technology-no-internet',
+        strokeColor: 'gray-500',
+        fillColor: 'gray-100',
+        secondaryStrokeColor: 'red-500',
+        secondaryFillColor: 'red-300',
+      }),
+    ).toMatchObject({
+      size: '48',
+      compiledClasses: [
+        'icon-dark-gray-500',
+        'icon-light-gray-100',
+        'icon-dark-secondary-red-500',
+        'icon-light-secondary-red-300',
+      ],
+    })
+  })
 })
