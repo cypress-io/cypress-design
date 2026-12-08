@@ -10,7 +10,9 @@ to: components/<%= h.inflection.camelize(name, false) %>/react/package.json
     "directory": "components/<%= h.inflection.camelize(name, false) %>/react"
   },
   "files": [
-    "*"
+    "dist",
+    "ReadMe.md",
+    "CHANGELOG.md"
   ],
   "typings": "./dist/index.d.ts",
   "module": "./dist/index.es.mjs",

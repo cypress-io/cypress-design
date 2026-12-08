@@ -7,7 +7,9 @@
     "directory": "components/Tooltip/react"
   },
   "files": [
-    "*"
+    "dist",
+    "ReadMe.md",
+    "CHANGELOG.md"
   ],
   "typings": "./dist/index.d.ts",
   "main": "./dist/index.umd.js",

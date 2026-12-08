@@ -7,7 +7,10 @@
     "directory": "components/Favicon/react"
   },
   "files": [
-    "*"
+    "dist",
+    "ReadMe.md",
+    "CHANGELOG.md",
+    "bin"
   ],
   "typings": "./dist/index.d.ts",
   "main": "./dist/index.umd.js",
