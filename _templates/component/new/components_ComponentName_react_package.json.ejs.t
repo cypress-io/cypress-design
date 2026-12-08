@@ -12,6 +12,7 @@ to: components/<%= h.inflection.camelize(name, false) %>/react/package.json
   "files": [
     "*"
   ],
+  "sideEffects": false,
   "typings": "./dist/index.d.ts",
   "module": "./dist/index.es.mjs",
   "main": "./dist/index.umd.js",
