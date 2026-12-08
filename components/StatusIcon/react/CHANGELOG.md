@@ -1,5 +1,15 @@
 # @cypress-design/react-statusicon
 
+## 1.1.2
+
+### Patch Changes
+
+- [#853](https://github.com/cypress-io/cypress-design/pull/853) [`af7065a`](https://github.com/cypress-io/cypress-design/commit/af7065a3b119906f2fe30c54d96dbc8527b7c72d) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - The `running` and `failing` status icons now animate with a CSS transform instead of SMIL `<animate>`, so the browser runs the animation off the main thread rather than restyling and repainting the page every frame. The animation stops under `prefers-reduced-motion: reduce`. The CSS travels inside each icon's SVG, so pages that don't load the design system's CSS get it too. The icons look and spin the same, and their color props work as before.
+
+- Updated dependencies [[`af7065a`](https://github.com/cypress-io/cypress-design/commit/af7065a3b119906f2fe30c54d96dbc8527b7c72d)]:
+  - @cypress-design/icon-registry@3.7.1
+  - @cypress-design/react-icon@3.7.1
+
 ## 1.1.1
 
 ### Patch Changes
