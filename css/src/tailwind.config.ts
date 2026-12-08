@@ -18,11 +18,17 @@ export default (fileGlobs: string[] = []) => {
   const currentPackagePath = resolvePkg('@cypress-design/css')
 
   if (currentPackagePath) {
+    // Only React components and the constants they import at runtime render
+    // classes. Scanning siblings like icon-registry, vue-* or eslint-plugin
+    // slows every consumer build and emits false-positive classes.
+    // UMD and ESM bundles hold the same code, so one format is enough.
+    // This is an allowlist rather than `!` patterns because Tailwind applies
+    // negated patterns to every content glob, including the consumer's own.
     fileGlobs.push(
       path.resolve(
         currentPackagePath,
         '..', // remove css/ from path
-        '*/dist/*.@(js|css)', // look for all component files
+        '@(react|constants)-*/dist/*.umd.js',
       ),
     )
   }
