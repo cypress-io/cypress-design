@@ -27,7 +27,11 @@ Only start this when a maintainer has asked for it. A React change, a parity gap
 2. Unlock the package by adding a negated entry after the glob in `ignore`. Keep the glob: it's what keeps every other Vue package locked.
 
    ```json
-   "ignore": ["@cypress-design/vue-*", "!@cypress-design/vue-<name>"]
+   "ignore": [
+     "@cypress-design/vue-*",
+     "!@cypress-design/vue-<name>",
+     "@cypress-design-test/vue-app"
+   ]
    ```
 
 3. Check the package's dependency ranges against its last release. While it was locked, Changesets kept rewriting its `workspace:^` ranges as its dependencies released new majors, without releasing it. This release would publish those ranges in a patch.
@@ -54,7 +58,7 @@ npm view @cypress-design/vue-<name> version
 
 ## 3. Lock it again
 
-Open a PR that removes the `"!@cypress-design/vue-<name>"` entry from `ignore`, leaving only the glob. Merge it right after the release. Until it merges, any changeset that names the package releases it again.
+Open a PR that removes the `"!@cypress-design/vue-<name>"` entry from `ignore`, leaving the glob and the `@cypress-design-test/vue-app` entry. Changesets requires every package that depends on an ignored package to be ignored too, and the private test app depends on several Vue packages. Merge it right after the release. Until it merges, any changeset that names the package releases it again.
 
 ## 4. Deprecate the new version on npm
 

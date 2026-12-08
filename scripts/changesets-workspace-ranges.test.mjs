@@ -3,9 +3,9 @@
  * republishes a dependent when a dependency's release leaves its range, and
  * leaves it alone otherwise. This runs the real release plan against a fixture
  * using the repo's `.changeset/config.json`, so a Changesets upgrade that
- * changes either behavior fails here. Changesets rejects an `ignore` glob that
+ * changes either behavior fails here. Changesets rejects an `ignore` entry that
  * matches no package, so the base fixture clears `ignore`, and the Vue lock
- * cases name their packages to match the repo's glob.
+ * cases name their packages to match the repo's entries.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
@@ -15,6 +15,8 @@ import * as url from 'url'
 import applyReleasePlanModule from '@changesets/apply-release-plan'
 import { read as readConfig } from '@changesets/config'
 import getReleasePlanModule from '@changesets/get-release-plan'
+import * as getDependentsGraphModule from '@changesets/get-dependents-graph'
+import * as shouldSkipPackageModule from '@changesets/should-skip-package'
 import manypkg from '@manypkg/get-packages'
 
 // CommonJS; depending on the build, the default import is either the export
@@ -22,13 +24,15 @@ import manypkg from '@manypkg/get-packages'
 const applyReleasePlan =
   applyReleasePlanModule.default ?? applyReleasePlanModule
 const getReleasePlan = getReleasePlanModule.default ?? getReleasePlanModule
+const { getDependentsGraph } =
+  getDependentsGraphModule.default ?? getDependentsGraphModule
+const { shouldSkipPackage } =
+  shouldSkipPackageModule.default ?? shouldSkipPackageModule
 const { getPackages } = manypkg.getPackages ? manypkg : manypkg.default
 
+const repoRoot = url.fileURLToPath(new URL('..', import.meta.url))
 const repoConfig = JSON.parse(
-  readFileSync(
-    url.fileURLToPath(new URL('../.changeset/config.json', import.meta.url)),
-    'utf8',
-  ),
+  readFileSync(join(repoRoot, '.changeset/config.json'), 'utf8'),
 )
 
 let root
@@ -94,6 +98,8 @@ describe('Changesets with workspace:^ ranges', () => {
 describe('the Vue release lock', () => {
   const VUE_APP = '@cypress-design/vue-app'
   const VUE_OTHER = '@cypress-design/vue-other'
+  // Mirrors test/vue-app: a private package that depends on a locked one.
+  const TEST_APP = '@cypress-design-test/vue-app'
 
   const useIgnore = (ignore) =>
     writeJson('.changeset/config.json', {
@@ -126,6 +132,12 @@ describe('the Vue release lock', () => {
       name: VUE_OTHER,
       version: '1.0.0',
     })
+    writeJson('packages/test-app/package.json', {
+      name: TEST_APP,
+      version: '0.1.0',
+      private: true,
+      dependencies: { [VUE_OTHER]: '*' },
+    })
     useIgnore(repoConfig.ignore)
   })
 
@@ -154,5 +166,38 @@ describe('the Vue release lock', () => {
     const { type } = await planFor({ [VUE_APP]: 'patch', [VUE_OTHER]: 'patch' })
     expect(type(VUE_APP)).toBe('patch')
     expect(type(VUE_OTHER)).toBe('none')
+  })
+})
+
+// `changeset version` refuses to run when a package depends on an ignored one
+// without being ignored itself, which blocks every release. `changeset status`
+// and `getReleasePlan` don't check this; only the CLI's `version` command
+// does, so this repeats its check against the real workspace and config.
+describe('the repo’s ignore list', () => {
+  it('also ignores every dependent of an ignored package', async () => {
+    const packages = await getPackages(repoRoot)
+    const config = await readConfig(repoRoot, packages)
+    const skip = (pkg) =>
+      shouldSkipPackage(pkg, {
+        ignore: config.ignore,
+        allowPrivatePackages: config.privatePackages.version,
+      })
+    const byName = new Map(
+      packages.packages.map((p) => [p.packageJson.name, p]),
+    )
+    const dependents = getDependentsGraph(packages, {
+      ignoreDevDependencies: true,
+      bumpVersionsWithWorkspaceProtocolOnly:
+        config.bumpVersionsWithWorkspaceProtocolOnly,
+    })
+
+    const unignored = packages.packages
+      .filter(skip)
+      .flatMap((pkg) =>
+        (dependents.get(pkg.packageJson.name) ?? [])
+          .filter((name) => !skip(byName.get(name)))
+          .map((name) => `${name} depends on ${pkg.packageJson.name}`),
+      )
+    expect(unignored).toEqual([])
   })
 })
