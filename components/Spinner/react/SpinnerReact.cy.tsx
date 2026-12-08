@@ -6,6 +6,16 @@ import { renderToString } from 'react-dom/server'
 import { mount } from 'cypress/react'
 import { Spinner } from './Spinner'
 
+// React DOM keeps the props it last rendered on each node. Right after
+// hydration they hold the client's values while the attributes still hold the
+// server's: React logs an attribute mismatch only once per page and never
+// patches it, so comparing the two is the reliable way to catch one.
+function clientProps(el: Element): Record<string, unknown> {
+  const key = Object.keys(el).find((k) => k.startsWith('__reactProps$'))
+  expect(key, 'React props on the hydrated node').to.be.a('string')
+  return (el as unknown as Record<string, Record<string, unknown>>)[key!]
+}
+
 function maskId($svg: JQuery<HTMLElement>) {
   return $svg.find('mask').attr('id')
 }
@@ -63,7 +73,7 @@ describe('Spinner', () => {
     })
   })
 
-  it('hydrates server markup and keeps the server ids', () => {
+  it('hydrates with client ids that match the server markup', () => {
     let hydrated = false
     function Hydrated() {
       React.useEffect(() => {
@@ -71,36 +81,37 @@ describe('Spinner', () => {
       }, [])
       return null
     }
-    const app = (first: 'light' | 'dark') => (
+    const app = (
       <div>
-        <Spinner variant={first} />
+        <Spinner />
         <Spinner variant="dark" />
         <Hydrated />
       </div>
     )
-    const maskIds = (el: HTMLElement) =>
-      Array.from(el.querySelectorAll('mask'), (m) => m.id)
 
     mount(<div data-cy="ssr-root" />)
     cy.get('[data-cy=ssr-root]').then(($root) => {
       const container = $root[0]
-      container.innerHTML = renderToString(app('light'))
-      const serverIds = maskIds(container)
+      container.innerHTML = renderToString(app)
       const recoverableErrors: unknown[] = []
-      const root = hydrateRoot(container, app('light'), {
+      const root = hydrateRoot(container, app, {
         onRecoverableError: (err) => recoverableErrors.push(err),
       })
       cy.wrap(null).should(() => expect(hydrated).to.equal(true))
-      // React logs an attribute mismatch once per page and leaves the server
-      // value in the DOM, so push an update: any client id that differs from
-      // the server's gets written then.
-      cy.then(() => root.render(app('dark')))
-      cy.get('[data-cy=ssr-root] svg > path')
-        .first()
-        .should('have.class', 'fill-gray-700')
       cy.then(() => {
         expect(recoverableErrors).to.deep.equal([])
-        expect(maskIds(container)).to.deep.equal(serverIds)
+        const masks = container.querySelectorAll('mask')
+        const refs = container.querySelectorAll('[mask]')
+        expect(masks).to.have.length(2)
+        expect(refs).to.have.length(4)
+        masks.forEach((el) => {
+          expect(clientProps(el).id, 'client mask id').to.equal(el.id)
+        })
+        refs.forEach((el) => {
+          expect(clientProps(el).mask, 'client mask reference').to.equal(
+            el.getAttribute('mask'),
+          )
+        })
         root.unmount()
       })
     })
