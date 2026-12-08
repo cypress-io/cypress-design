@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/react-table",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cypress-io/cypress-design.git",
@@ -25,7 +25,7 @@
     "build:types": "tsc --project ./tsconfig.types.json && rollup -c ./rollup.dts.config.mjs && rimraf dist/dts"
   },
   "dependencies": {
-    "@cypress-design/react-icon": "workspace:^3.6.0",
+    "@cypress-design/react-icon": "workspace:^3.7.0",
     "clsx": "*",
     "tailwind-merge": "^2.0.0"
   },
