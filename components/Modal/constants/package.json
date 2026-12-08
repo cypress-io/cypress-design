@@ -7,7 +7,9 @@
     "directory": "components/Modal/constants"
   },
   "files": [
-    "*"
+    "dist",
+    "src",
+    "CHANGELOG.md"
   ],
   "main": "dist/index.umd.js",
   "types": "dist/index.d.ts",

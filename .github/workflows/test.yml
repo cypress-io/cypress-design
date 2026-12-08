@@ -80,6 +80,9 @@ jobs:
       - name: Check package repository fields
         run: node scripts/check-repository-field.mjs
 
+      - name: Check package files allow-lists
+        run: node scripts/check-files-field.mjs
+
       - name: Check agent index matches doc descriptions
         run: node scripts/agents-index.mjs --check
 

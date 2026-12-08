@@ -10,7 +10,9 @@ to: components/<%= h.inflection.camelize(name, false) %>/constants/package.json
     "directory": "components/<%= h.inflection.camelize(name, false) %>/constants"
   },
   "files": [
-    "*"
+    "dist",
+    "src",
+    "CHANGELOG.md"
   ],
   "main": "dist/index.umd.js",
   "types": "dist/index.d.ts",

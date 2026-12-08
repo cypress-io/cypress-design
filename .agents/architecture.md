@@ -62,6 +62,8 @@ An `@cypress-design/*` package in a published package's `dependencies` must use 
 
 Releases publish through npm trusted publishing: the release job proves it is `workflow.yml` in this repo through GitHub's OIDC token, so no npm token is stored anywhere. npm attaches provenance to each publish and rejects it (E422) when the package's `repository` field doesn't name this repo, so every published package carries `repository` with its own `directory`. The component templates in `_templates/` include it, and `scripts/check-repository-field.mjs` enforces it in PR CI.
 
+Every published package lists what it ships in `files`: built output, plus the docs and folders consumers use (`ReadMe.md`, `CHANGELOG.md`, `bin/`). Never use `"*"`, which also publishes specs, source and build configs. `scripts/check-files-field.mjs` enforces this in PR CI and checks that the list covers every entry point in `main`, `module`, `types`, `exports` and `bin`.
+
 A brand-new package needs two manual steps, because npm only accepts a trusted publisher for a package that already exists:
 
 1. A maintainer publishes its first version by hand, from an npm account that can publish `@cypress-design`.

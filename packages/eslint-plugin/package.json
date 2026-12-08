@@ -16,6 +16,12 @@
     "name": "Bart Ledoux",
     "email": "bart@cypress.io"
   },
+  "files": [
+    "lib",
+    "docs",
+    "README.md",
+    "CHANGELOG.md"
+  ],
   "main": "./lib/index.js",
   "exports": "./lib/index.js",
   "scripts": {
