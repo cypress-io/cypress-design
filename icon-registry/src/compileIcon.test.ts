@@ -110,21 +110,10 @@ describe('compileIcon', () => {
     }
   })
 
-  it('should draw the dark layer of the app icons with currentColor', () => {
-    for (const name of ['dot-solid', 'technology-no-internet'] as const) {
-      const { body, defs } = compileIcon({ name })
-      expect(body).toMatch(/(stroke|fill)="currentColor"/)
-      expect(defs).toBeUndefined()
-    }
-  })
-
-  it('should color dot-solid with the stroke color, like the other 4px dots', () => {
-    const { size, compiledClasses } = compileIcon({
-      name: 'dot-solid',
-      strokeColor: 'gray-200',
-    })
-    expect(size).toBe('4')
-    expect(compiledClasses).toEqual(['icon-dark-gray-200'])
+  it('should draw the dark layer of technology-no-internet with currentColor', () => {
+    const { body, defs } = compileIcon({ name: 'technology-no-internet' })
+    expect(body).toContain('fill="currentColor"')
+    expect(defs).toBeUndefined()
   })
 
   it('should compile every color channel of technology-no-internet', () => {

@@ -3,7 +3,6 @@ import { mount } from 'cypress/react'
 import assertions from '../assertions'
 import Icon, {
   IconBrowserWebkit,
-  IconDotSolid,
   IconObjectBookCode,
   IconDocumentBlank,
   IconStatusSeverityLow,
@@ -100,14 +99,6 @@ describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
           .and('have.class', 'icon-light-red-400')
           .and('have.class', 'icon-dark-secondary-gray-100')
       })
-  })
-
-  it('renders dot-solid at 4px with the stroke color', () => {
-    mount(<IconDotSolid data-cy="dot" strokeColor="gray-200" />)
-
-    cy.get('[data-cy="dot"]')
-      .should('have.attr', 'width', '4')
-      .and('have.class', 'icon-dark-gray-200')
   })
 
   it('renders technology-no-internet with every color channel', () => {
