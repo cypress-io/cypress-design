@@ -169,6 +169,15 @@ async function generateIndex(iconsObjectUnique, iconsObject) {
     return `cy${pascalCase(icon.kebabCaseName)}X${icon.size},`
   })
 
+  const iconSetByNameContent = iconsObjectUnique
+    .map((icon) => {
+      const sizes = icon.availableSizes
+        .map((size) => `'${size}': cy${pascalCase(icon.kebabCaseName)}X${size}`)
+        .join(', ')
+      return `'${icon.kebabCaseName}': { ${sizes} }`
+    })
+    .join(',\n')
+
   const indexFileContent = iconsObjectUnique
     .map((icon) => {
       // prettier-ignore
@@ -381,5 +390,12 @@ async function generateIndex(iconsObjectUnique, iconsObject) {
  ${indexBodyExport.join('\n')}
 
  export const iconSet = [${indexBodyArray.join('\n')}]
+
+ /**
+  * Icon data keyed by kebab-case name, then size
+  */
+ export const iconSetByName = {
+   ${iconSetByNameContent}
+ } as const
 `
 }

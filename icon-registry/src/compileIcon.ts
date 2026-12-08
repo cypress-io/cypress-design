@@ -1,7 +1,6 @@
-import { camelCase } from 'lodash-es'
 import { COLOR_PREFIXES } from '@cypress-design/color-constants'
 import type { OpenIconProps, ColorIconProps, IconProps } from './icons'
-import { iconsMetadata, ICON_COLOR_PROP_NAMES, iconSet } from './icons'
+import { iconsMetadata, ICON_COLOR_PROP_NAMES, iconSetByName } from './icons'
 
 export const compileIcon = (
   props: Omit<OpenIconProps, 'name'> & Pick<IconProps, 'name'>,
@@ -15,8 +14,11 @@ export const compileIcon = (
     interactiveColorsOnGroup,
   })
 
-  const nameWithSize = camelCase(`${name}_x${sizeWithDefault}`)
-  const iconData = iconSet.find((i) => i.name === nameWithSize)
+  const sizes: Record<string, { data: string }> = iconSetByName[name]
+  // Guards against sizes like 'constructor' resolving through the prototype
+  const iconData = Object.prototype.hasOwnProperty.call(sizes, sizeWithDefault)
+    ? sizes[sizeWithDefault]
+    : undefined
   if (!iconData) {
     throw new Error(`icon '${name}' at size ${sizeWithDefault} not found`)
   }
