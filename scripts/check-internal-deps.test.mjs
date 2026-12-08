@@ -125,6 +125,67 @@ describe('checkPackage React imports', () => {
   })
 })
 
+describe('checkPackage React peers of dependencies', () => {
+  const TOOLTIP = '@cypress-design/react-tooltip'
+  const RESULTS = '@cypress-design/react-runresults'
+  const reactVersions = new Map([
+    [TOOLTIP, '2.2.2'],
+    [RESULTS, '1.2.0'],
+  ])
+  const peers = new Map([
+    [TOOLTIP, { react: '^18.0.0', 'react-dom': '^18.0.0', clsx: '*' }],
+  ])
+  const dependencies = { [TOOLTIP]: 'workspace:^2.2.2' }
+
+  it("flags a dependency's react-dom peer the package doesn't pass on", () => {
+    const pkg = {
+      name: RESULTS,
+      dependencies,
+      peerDependencies: { react: '^18.0.0' },
+    }
+    expect(checkPackage(pkg, reactVersions, ['react'], peers)).toEqual([
+      {
+        dependency: 'react-dom',
+        reason: `is a peer of ${TOOLTIP}, list it in peerDependencies`,
+      },
+    ])
+  })
+
+  it('passes when the package passes the React peers on', () => {
+    const pkg = {
+      name: RESULTS,
+      dependencies,
+      peerDependencies: { react: '^18.0.0', 'react-dom': '^18.0.0' },
+    }
+    expect(checkPackage(pkg, reactVersions, ['react'], peers)).toEqual([])
+  })
+
+  it('ignores the peers of a devDependency', () => {
+    const pkg = {
+      name: RESULTS,
+      devDependencies: { [TOOLTIP]: '*' },
+      peerDependencies: { react: '^18.0.0' },
+    }
+    expect(checkPackage(pkg, reactVersions, ['react'], peers)).toEqual([])
+  })
+
+  it('reports a react-dom that is both imported and inherited once', () => {
+    const pkg = { name: RESULTS, dependencies }
+    expect(
+      checkPackage(pkg, reactVersions, ['react', 'react-dom'], peers),
+    ).toEqual([
+      {
+        dependency: 'react',
+        reason: 'imported from dist/ but not in peerDependencies',
+      },
+      {
+        dependency: 'react-dom',
+        reason: 'imported from dist/ but not in peerDependencies',
+      },
+    ])
+  })
+})
+
 describe('trackedImports', () => {
   it('finds static, re-export and dynamic imports, reduced to package names', async () => {
     const code = `

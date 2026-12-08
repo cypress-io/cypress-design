@@ -22,6 +22,6 @@
 '@cypress-design/react-tooltip': minor
 ---
 
-React packages now declare `react` as a peer dependency, and `react-dom` too in the packages that render through a portal (`react-modal`, `react-tooltip`, `react-runresults`, `react-spec-results`). Your app always provides the one copy of React that every component uses, instead of relying on how your package manager hoists it. Strict installs such as Yarn Plug'n'Play and pnpm can now load the components: before, they refused because the packages imported React without declaring it.
+React packages now declare `react` as a peer dependency, and `react-dom` too in the packages that render through a portal (`react-modal`, `react-tooltip`, `react-runresults`, `react-spec-results`). Your app always provides the one copy of React that every component uses, instead of relying on how your package manager hoists it. Apps that install with Yarn Plug'n'Play in strict mode can now load the components: before, Yarn refused because the packages imported React without declaring it.
 
 The peer range is `^18.0.0 || ^19.0.0`. Components use APIs added in React 18, like `useId`, so apps on React 17 or earlier now see the mismatch when they install instead of as a runtime error.
