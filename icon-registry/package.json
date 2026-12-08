@@ -26,6 +26,7 @@
     "src/compileIcon.ts",
     "src/index.ts"
   ],
+  "sideEffects": false,
   "dependencies": {
     "@cypress-design/color-constants": "workspace:^1.1.0"
   },
