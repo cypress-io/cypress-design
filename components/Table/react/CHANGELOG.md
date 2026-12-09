@@ -1,5 +1,16 @@
 # @cypress-design/react-table
 
+## 1.1.0
+
+### Minor Changes
+
+- [#855](https://github.com/cypress-io/cypress-design/pull/855) [`543ffd8`](https://github.com/cypress-io/cypress-design/commit/543ffd8b4188c5612f091a1871cc6f5191a03e8d) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - `react-table` now declares `react` as a peer dependency, like the other React packages. Your app provides the one copy of React the table uses, and Yarn Plug'n'Play no longer warns about an unmet React peer. The peer range is `^18.0.0 || ^19.0.0`.
+
+### Patch Changes
+
+- Updated dependencies [[`cb10545`](https://github.com/cypress-io/cypress-design/commit/cb105457ac8e398deddf16998a108dc6f7f47e7a)]:
+  - @cypress-design/react-icon@3.8.0
+
 ## 1.0.0
 
 ### Major Changes
