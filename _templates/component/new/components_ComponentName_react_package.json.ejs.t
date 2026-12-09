@@ -29,6 +29,9 @@ to: components/<%= h.inflection.camelize(name, false) %>/react/package.json
   "dependencies": {
     "clsx": "*"
   },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
   "devDependencies": {
     "@cypress-design/constants-<%= name.toLowerCase() %>": "*",
     "@cypress-design/rollup-plugin-tailwind-keep": "*"
