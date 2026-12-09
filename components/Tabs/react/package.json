@@ -30,6 +30,9 @@
     "@cypress-design/constants-tabs": "workspace:^1.2.4",
     "clsx": "*"
   },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
   "devDependencies": {
     "@cypress-design/rollup-plugin-tailwind-keep": "*"
   },

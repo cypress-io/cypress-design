@@ -30,6 +30,9 @@
     "@cypress-design/react-icon": "workspace:^3.3.2",
     "clsx": "*"
   },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
   "devDependencies": {
     "@cypress-design/constants-checkbox": "*",
     "@cypress-design/rollup-plugin-tailwind-keep": "*"

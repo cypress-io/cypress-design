@@ -33,6 +33,10 @@
     "@cypress-design/react-tooltip": "workspace:^2.2.2",
     "clsx": "*"
   },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
   "devDependencies": {
     "@cypress-design/constants-spec-results": "*",
     "@cypress-design/rollup-plugin-tailwind-keep": "*"

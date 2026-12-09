@@ -10,6 +10,7 @@ import Icon, {
   IconStatusSeverityHigh,
   IconTechnologyLogoNextjs,
   IconTechnologyLogoVite,
+  IconTechnologyNoInternet,
 } from './index'
 
 describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
@@ -98,6 +99,25 @@ describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
           .and('have.class', 'icon-light-red-400')
           .and('have.class', 'icon-dark-secondary-gray-100')
       })
+  })
+
+  it('renders technology-no-internet with every color channel', () => {
+    mount(
+      <IconTechnologyNoInternet
+        data-cy="no-internet"
+        strokeColor="gray-500"
+        fillColor="gray-100"
+        secondaryStrokeColor="red-500"
+        secondaryFillColor="red-300"
+      />,
+    )
+
+    cy.get('[data-cy="no-internet"]')
+      .should('have.attr', 'width', '48')
+      .and('have.class', 'icon-dark-gray-500')
+      .and('have.class', 'icon-light-gray-100')
+      .and('have.class', 'icon-dark-secondary-red-500')
+      .and('have.class', 'icon-light-secondary-red-300')
   })
 
   it('renders technology logos', { viewportWidth: 200 }, () => {
