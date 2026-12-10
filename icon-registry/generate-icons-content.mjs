@@ -169,8 +169,6 @@ async function generateIndex(iconsObjectUnique, iconsObject) {
     return `cy${pascalCase(icon.kebabCaseName)}X${icon.size},`
   })
 
-  // The explicit `typeof` type keeps the emitted .d.ts from inlining every
-  // icon's SVG string a second time.
   /**
    * @param {(constName: string) => string} formatValue
    * @param {string} prefix
@@ -402,6 +400,8 @@ async function generateIndex(iconsObjectUnique, iconsObject) {
 
  export const iconSet = [${indexBodyArray.join('\n')}]
 
+ // Typed with \`typeof\` references so the emitted .d.ts doesn't inline
+ // every icon's SVG string a second time
  export interface IconSetByName {
    ${iconSetByNameEntries((constName) => `typeof ${constName}`, 'readonly ', ';')}
  }
