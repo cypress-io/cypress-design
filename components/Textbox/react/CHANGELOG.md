@@ -1,5 +1,15 @@
 # @cypress-design/react-textbox
 
+## 1.2.1
+
+### Patch Changes
+
+- [#849](https://github.com/cypress-io/cypress-design/pull/849) [`7c103fc`](https://github.com/cypress-io/cypress-design/commit/7c103fc9f9c522f9d7616149c4949b2647615c55) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Your bundler can now drop the parts of these packages that your app doesn't use. Each package declares `"sideEffects": false`, so webpack, Rollup, Vite, and esbuild can skip a whole module when none of its exports are used, instead of keeping code they can't prove is safe to remove.
+
+  For example, importing only `SelectOptionItem` from `@cypress-design/react-select` no longer bundles `@cypress-design/react-textbox` or `@cypress-design/react-tabs`, which only the full `Select` uses. In an esbuild test, that bundle went from 48.4 kB to 34.9 kB minified (10.9 kB to 9.2 kB gzipped).
+
+- [#851](https://github.com/cypress-io/cypress-design/pull/851) [`dc724d6`](https://github.com/cypress-io/cypress-design/commit/dc724d623f9c22f26b760a05ab47c6d2b5b33a54) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - `@cypress-design/react-textbox` now imports `@cypress-design/constants-textbox` instead of bundling its own copy. Apps that also import `@cypress-design/constants-textbox` directly no longer ship the class constants twice, which saves about 10 KB of minified JavaScript. Apps that only use the Textbox component see no size change. The exports and rendered classes are unchanged.
+
 ## 1.2.0
 
 ### Minor Changes

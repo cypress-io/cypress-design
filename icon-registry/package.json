@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/icon-registry",
-  "version": "3.8.0",
+  "version": "3.8.1",
   "description": "All svg files to be exposed to the Icon component",
   "repository": {
     "type": "git",
