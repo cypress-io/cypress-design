@@ -20,7 +20,7 @@ yarn add --dev eslint @cypress-design/eslint-plugin
 
 ### Recommended config
 
-The `recommended` config turns on every rule that works without options (today that's `no-windicss`):
+The `recommended` config turns on every rule that works without options: `no-windicss` as an error, and `prefer-tree-shakable-icons` as a warning.
 
 ```js
 // eslint.config.js
@@ -62,6 +62,7 @@ export default [
     plugins: { '@cypress-design': cypressDesign },
     rules: {
       '@cypress-design/no-windicss': 'error',
+      '@cypress-design/prefer-tree-shakable-icons': 'warn',
     },
   },
 ]
@@ -74,13 +75,16 @@ The `deprecate-imports` and `deprecate-imports-again` rules are deprecated and w
 <!-- begin auto-generated rules list -->
 
 💼 Configurations enabled in.\
+⚠️ Configurations set to warn in.\
 ✅ Set in the `recommended` configuration.\
+💡 Manually fixable by [editor suggestions](https://eslint.org/docs/latest/use/core-concepts#rule-suggestions).\
 ❌ Deprecated.
 
-| Name                                                             | Description                                                           | 💼  | ❌  |
-| :--------------------------------------------------------------- | :-------------------------------------------------------------------- | :-- | :-- |
-| [deprecate-imports](docs/rules/deprecate-imports.md)             | list the imports you want to warn on and the docs to fix it           |     | ❌  |
-| [deprecate-imports-again](docs/rules/deprecate-imports-again.md) | list the imports you want to warn on and the docs to fix it           |     | ❌  |
-| [no-windicss](docs/rules/no-windicss.md)                         | Disallow new WindiCSS imports and references to the `WindiColor` type | ✅  |     |
+| Name                                                                   | Description                                                                                                    | 💼  | ⚠️  | 💡  | ❌  |
+| :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- | :-- | :-- | :-- | :-- |
+| [deprecate-imports](docs/rules/deprecate-imports.md)                   | list the imports you want to warn on and the docs to fix it                                                    |     |     |     | ❌  |
+| [deprecate-imports-again](docs/rules/deprecate-imports-again.md)       | list the imports you want to warn on and the docs to fix it                                                    |     |     |     | ❌  |
+| [no-windicss](docs/rules/no-windicss.md)                               | Disallow new WindiCSS imports and references to the `WindiColor` type                                          | ✅  |     |     |     |
+| [prefer-tree-shakable-icons](docs/rules/prefer-tree-shakable-icons.md) | Prefer per-icon components over the generic `Icon` from `@cypress-design/react-icon`, which bundles every icon |     | ✅  | 💡  |     |
 
 <!-- end auto-generated rules list -->

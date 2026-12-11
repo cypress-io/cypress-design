@@ -10,6 +10,7 @@ describe('plugin', () => {
       'deprecate-imports',
       'deprecate-imports-again',
       'no-windicss',
+      'prefer-tree-shakable-icons',
     ])
     assert.strictEqual(plugin.meta.name, '@cypress-design/eslint-plugin')
   })

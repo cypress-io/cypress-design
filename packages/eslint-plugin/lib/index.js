@@ -20,6 +20,7 @@ plugin.configs.recommended = {
   plugins: { '@cypress-design': plugin },
   rules: {
     '@cypress-design/no-windicss': 'error',
+    '@cypress-design/prefer-tree-shakable-icons': 'warn',
   },
 }
 

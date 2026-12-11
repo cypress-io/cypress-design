@@ -14,34 +14,7 @@ yarn add @cypress-design/react-icon
 
 ## Usage
 
-```ts
-import Icon from '@cypress-design/react-icon'
-```
-
-The simple way using the Icon component
-
-```tsx live
-import Icon from '@cypress-design/react-icon'
-
-export const MyButtonWithIcon = () => {
-  return (
-    <button className="border-1 flex items-center gap-[8px] border-red-500 p-[8px]">
-      <Icon
-        name="object-book"
-        size="16"
-        strokeColor="blue-600"
-        fillColor="red-200"
-        className="bg-red-100"
-      />
-      Read
-    </button>
-  )
-}
-```
-
-We can also import each icon components separately. When we use named imports, the results becomes tree-shakable (more optimized).
-This means that the final bundle will not contain any of the unused icons code.
-Only imported icons will end up in your app or website js.
+Import each icon as its own component: `Icon` + the PascalCase icon name (`object-book` → `IconObjectBook`). Only the icons you import end up in your bundle.
 
 ```tsx live
 import { IconObjectBook } from '@cypress-design/react-icon'
@@ -52,6 +25,58 @@ export const MyButtonWithIcon = () => {
   )
 }
 ```
+
+### Icon names known only at runtime
+
+The package also exports a generic `Icon` (the default export, also exported as `Icon`) that takes the icon name as a `name` prop. Because it can render any name, bundlers keep every icon in the set. Use it only when the name is computed at runtime, such as an icon picker or names stored in data:
+
+```tsx
+import type { ComponentProps } from 'react'
+import Icon from '@cypress-design/react-icon'
+
+// `icon` comes from data, for example `{ name: 'object-book', size: '16' }`
+export const IconFromData = ({
+  icon,
+}: {
+  icon: ComponentProps<typeof Icon>
+}) => {
+  return <Icon {...icon} />
+}
+```
+
+When the possible names are known ahead of time, map them to per-icon components instead, so the bundle keeps only those:
+
+```tsx
+import {
+  IconStatusFailedSolid,
+  IconStatusPassedSolid,
+} from '@cypress-design/react-icon'
+
+const statusIcons = {
+  passed: IconStatusPassedSolid,
+  failed: IconStatusFailedSolid,
+}
+
+export const StatusIcon = ({ status }: { status: 'passed' | 'failed' }) => {
+  const StatusIconComponent = statusIcons[status]
+  return <StatusIconComponent size="16" />
+}
+```
+
+The `prefer-tree-shakable-icons` rule in [`@cypress-design/eslint-plugin`](https://www.npmjs.com/package/@cypress-design/eslint-plugin) flags imports of the generic `Icon` and suggests the per-icon component for each literal `name`.
+
+### Bundle size
+
+Rendering one icon, `chevron-down-small`, from `@cypress-design/react-icon` 3.8.1, bundled by esbuild 0.21 with `--bundle --minify` and React left external:
+
+| Import                                                              | Minified  | Gzipped (`gzip -9`) |
+| ------------------------------------------------------------------- | --------- | ------------------- |
+| `import Icon from '@cypress-design/react-icon'`                     | 445,460 B | 100,330 B           |
+| `import { IconChevronDownSmall } from '@cypress-design/react-icon'` | 13,138 B  | 4,981 B             |
+
+The generic `Icon` adds about 95 kB gzipped for a single icon.
+
+### Hover and focus colors
 
 Should you need to change the color of the icon on `hover` or `focus` prefix the props with these words.
 

@@ -1,6 +1,6 @@
 ---
 name: components/Icon/instructions
-description: 'Icon API — tree-shaken named icon exports: usage, shared props, events, and slots. Fetch when using, reviewing, or referencing Icon in a Vue or React project.'
+description: 'Icon API — tree-shaken named icon exports, when the generic Icon is still appropriate: usage, shared props, events, and slots. Fetch when using, reviewing, or referencing Icon in a Vue or React project.'
 ---
 
 # Icon — Props, Events & Slots
@@ -25,7 +25,11 @@ import {
 } from '@cypress-design/react-icon'
 ```
 
-Use named imports. The default export `Icon` takes a `name` prop (`<Icon name="action-play-small" />`), but it imports the full icon set, so it defeats tree-shaking. React also exports it as the named `Icon`.
+Use named imports. The default export `Icon` takes a `name` prop (`<Icon name="action-play-small" />`), but it imports the full icon set, so it defeats tree-shaking. React also exports it as the named `Icon`. In React, rendering one icon through `Icon` bundles to about 100 kB gzipped, against about 5 kB for the matching named export; the [React ReadMe](https://design.cypress.io/agents/components/Icon/react/ReadMe.md) has the measurement.
+
+Reach for `Icon` only when the icon name is computed at runtime, such as an icon picker or names stored in data. When the possible names are known ahead of time, map each one to its named export (`{ passed: IconStatusPassedSolid, failed: IconStatusFailedSolid }`) so the bundle keeps only those.
+
+In React projects, the `prefer-tree-shakable-icons` rule in `@cypress-design/eslint-plugin` warns on `Icon` imports and suggests the named export for each string-literal `name`. It's on in the plugin's `recommended` config.
 
 ## Props
 
