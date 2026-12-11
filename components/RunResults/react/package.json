@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/react-runresults",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cypress-io/cypress-design.git",
@@ -26,9 +26,9 @@
     "build:types": "tsc --project ./tsconfig.types.json && rollup -c ./rollup.dts.config.mjs && rimraf dist/dts"
   },
   "dependencies": {
-    "@cypress-design/react-icon": "workspace:^3.8.0",
-    "@cypress-design/react-statusicon": "workspace:^1.2.0",
-    "@cypress-design/react-tooltip": "workspace:^2.3.0",
+    "@cypress-design/react-icon": "workspace:^3.8.1",
+    "@cypress-design/react-statusicon": "workspace:^1.2.1",
+    "@cypress-design/react-tooltip": "workspace:^2.3.1",
     "clsx": "*",
     "tailwind-merge": "^2.0.0"
   },

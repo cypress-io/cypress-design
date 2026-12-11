@@ -1,5 +1,12 @@
 # @cypress-design/react-icon
 
+## 3.8.1
+
+### Patch Changes
+
+- Updated dependencies [[`7c103fc`](https://github.com/cypress-io/cypress-design/commit/7c103fc9f9c522f9d7616149c4949b2647615c55)]:
+  - @cypress-design/icon-registry@3.8.1
+
 ## 3.8.0
 
 ### Minor Changes
