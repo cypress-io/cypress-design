@@ -460,6 +460,30 @@ describe('Modal', () => {
       })
   })
 
+  it('stays open on repeated Escape after the focused button is removed when closeOnEscape is false', () => {
+    const onClose = cy.stub().as('onClose')
+    const Saving = () => {
+      const [saving, setSaving] = React.useState(false)
+      return (
+        <Modal show title="Edit" closeOnEscape={false} onClose={onClose}>
+          {saving ? (
+            <p>Saving…</p>
+          ) : (
+            <button onClick={() => setSaving(true)}>Save</button>
+          )}
+        </Modal>
+      )
+    }
+    mount(<Saving />)
+    cy.findByRole('button', { name: 'Save' }).realClick()
+    cy.contains('Saving…')
+    cy.realPress('Escape')
+    cy.realPress('Escape')
+    cy.realPress('Escape')
+    cy.findByRole('dialog', { name: 'Edit' }).should('have.attr', 'open')
+    cy.get('@onClose').should('not.have.been.called')
+  })
+
   it('lets createFocusReturn methods be called on their own', () => {
     cy.get('body').then(($body) => {
       const button = document.createElement('button')

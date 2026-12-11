@@ -5,6 +5,7 @@ const CY_MODAL_CLASS = 'cy-modal-overflow-hidden'
 // count lives on `<body>`, not in this module, because each component package
 // bundles its own copy of this file: modals from two copies on one page share
 // the lock, so one copy can't unlock the page under the other's open modal.
+// Copies built before the count moved here ignore it and still unlock.
 const ATTR_DATA_MODAL_LOCKS = 'data-modal-locks'
 
 function getLocks() {

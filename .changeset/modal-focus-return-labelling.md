@@ -12,3 +12,4 @@ Modal is easier to use with a keyboard and a screen reader:
 - Opening one modal from another keeps the page scroll locked until the last one closes.
 - A modal rendered inside another no longer closes its parent when you click inside it or press Escape.
 - A modal opened from inside another returns focus inside that modal when the button that opened it is gone.
+- With `closeOnEscape={false}`, a repeated Escape no longer closes the modal after the focused element inside it is removed, such as a Save button replaced by a spinner.

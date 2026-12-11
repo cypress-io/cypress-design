@@ -195,14 +195,21 @@ const Modal: React.FC<ModalProps> = ({
   // Escape, which the browser won't let us cancel. Give the parent the chance
   // to close; if it keeps `show` true, reopen so the dialog matches `show`
   // (and the scroll lock stays consistent).
-  const handleKeyDown = React.useCallback<
-    React.KeyboardEventHandler<HTMLDialogElement>
-  >((event) => {
-    if (event.key !== 'Escape' || !isFromDialog(event, dialogRef.current))
-      return
-    pressedEscape.current = true
-    setTimeout(() => (pressedEscape.current = false))
-  }, [])
+  // Listen on the document, not the dialog: when the focused element inside
+  // the modal is removed (a Save button that turns into a spinner), focus
+  // falls to `<body>` and the keydown never reaches the dialog, but the
+  // browser still closes it on a repeated Escape. A press meant for a modal
+  // stacked on top only marks this one; this one gets no native close.
+  React.useEffect(() => {
+    if (!show) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      pressedEscape.current = true
+      setTimeout(() => (pressedEscape.current = false))
+    }
+    document.addEventListener('keydown', handleKeyDown, true)
+    return () => document.removeEventListener('keydown', handleKeyDown, true)
+  }, [show])
 
   // The last element focused inside the dialog, so reopening after a native
   // close puts focus back there instead of on the close button.
@@ -250,7 +257,6 @@ const Modal: React.FC<ModalProps> = ({
         )}
         onClick={handleBackdropClick}
         onCancel={handleCancel}
-        onKeyDown={handleKeyDown}
         onFocus={handleFocus}
         onClose={handleNativeClose}
       >
