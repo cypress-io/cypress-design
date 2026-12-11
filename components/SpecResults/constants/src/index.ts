@@ -1,3 +1,5 @@
+import { createShimmerStyle } from '@cypress-design/constants-progressbar'
+
 // Statuses this component accepts, in the fixed order pills and ticks both
 // render in. UNCLAIMED has no pill of its own — it only ever appears folded
 // into the RUNNING pill's "remaining" count and in the tick bar.
@@ -523,3 +525,19 @@ export function buildSpecResultsView(
 
   return { pills, groups, indeterminate, isComplete, remaining, total }
 }
+
+// Tailwind's JIT can't synthesize a `linear-gradient(...)` + `@keyframes` pair
+// from arbitrary utility values in a way that's portable across every
+// consumer's Tailwind config, so the running tick's shimmer is a small style
+// registered once per Document or ShadowRoot rather than a class -- see
+// architecture.md ("Running tick shimmer").
+export const RUNNING_TICK_CLASS = 'cy-spec-results-running-tick'
+
+/** Registers the running-tick shimmer in the Document or ShadowRoot holding `node`. */
+export const ensureShimmerStyle: (node?: Node) => void =
+  /* @__PURE__ */ createShimmerStyle({
+    className: RUNNING_TICK_CLASS,
+    animationName: 'cy-spec-results-shimmer-band',
+    styleId: 'cy-spec-results-shimmer-style',
+    hostCss: 'background-color: #6470F3;',
+  })

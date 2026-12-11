@@ -1441,6 +1441,8 @@ __metadata:
 "@cypress-design/constants-spec-results@npm:*, @cypress-design/constants-spec-results@workspace:components/SpecResults/constants":
   version: 0.0.0-use.local
   resolution: "@cypress-design/constants-spec-results@workspace:components/SpecResults/constants"
+  dependencies:
+    "@cypress-design/constants-progressbar": "npm:*"
   languageName: unknown
   linkType: soft
 

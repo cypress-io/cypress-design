@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 import * as React from 'react'
+import { createPortal } from 'react-dom'
 import { mount } from 'cypress/react'
 import { SpecResults } from './SpecResults'
 import type { SpecResultsProps } from './SpecResults'
@@ -417,5 +418,154 @@ describe('<SpecResults /> React', () => {
       .children()
       .should('have.length', 1)
       .should('have.class', 'bg-orange-400')
+  })
+})
+
+const band = 'cy-spec-results-shimmer-band'
+const running: SpecResultsProps['results'] = {
+  passed: 4,
+  running: 2,
+  queued: 1,
+}
+
+function sheetsWithShimmer(root: Document | ShadowRoot) {
+  return [...root.adoptedStyleSheets, ...Array.from(root.styleSheets)].filter(
+    (sheet) =>
+      Array.from(sheet.cssRules).some((rule) =>
+        rule.cssText.includes('.cy-spec-results-running-tick::after'),
+      ),
+  )
+}
+
+function shimmerAnimations(root: Document | ShadowRoot) {
+  return root
+    .getAnimations()
+    .filter((animation) => (animation as CSSAnimation).animationName === band)
+}
+
+// Rendered through a portal so the strips live inside the host's shadow root.
+function ShadowHost({ children }: { children: React.ReactNode }) {
+  const [root, setRoot] = React.useState<ShadowRoot | null>(null)
+  const attach = React.useCallback((host: HTMLDivElement | null) => {
+    if (host) setRoot(host.shadowRoot ?? host.attachShadow({ mode: 'open' }))
+  }, [])
+  return (
+    <div data-cy="shadow-host" ref={attach}>
+      {root && createPortal(children, root)}
+    </div>
+  )
+}
+
+function Strips({ count }: { count: number }) {
+  return (
+    <div className="p-8">
+      {Array.from({ length: count }, (_, index) => (
+        <SpecResults key={index} results={running} />
+      ))}
+    </div>
+  )
+}
+
+function emulateReducedMotion(reduce: boolean) {
+  cy.then(() =>
+    Cypress.automation('remote:debugger:protocol', {
+      command: 'Emulation.setEmulatedMedia',
+      params: {
+        features: [
+          { name: 'prefers-reduced-motion', value: reduce ? 'reduce' : '' },
+        ],
+      },
+    }),
+  )
+}
+
+describe('<SpecResults /> React — running tick shimmer', () => {
+  it('registers one stylesheet in the document for 50 strips, and keeps it after unmount', () => {
+    mount(<Strips count={50} />)
+    cy.get('[data-cy="spec-results"]').should('have.length', 50)
+    cy.document().then((doc) => {
+      expect(sheetsWithShimmer(doc)).to.have.length(1)
+    })
+    mount(<Strips count={0} />)
+    cy.get('[data-cy="spec-results"]').should('not.exist')
+    cy.document().then((doc) => {
+      expect(sheetsWithShimmer(doc)).to.have.length(1)
+    })
+    mount(<Strips count={50} />)
+    cy.document().then((doc) => {
+      expect(sheetsWithShimmer(doc)).to.have.length(1)
+    })
+  })
+
+  it('keeps the running tick color and shimmers it', () => {
+    mountStory({ results: running })
+    cy.get('.cy-spec-results-running-tick').should(($tick) => {
+      expect(getComputedStyle($tick[0]).backgroundColor).to.equal(
+        'rgb(100, 112, 243)',
+      )
+      expect(getComputedStyle($tick[0], '::after').animationName).to.equal(band)
+    })
+  })
+
+  it('registers one stylesheet in a shadow root, where the band animates', () => {
+    mount(
+      <ShadowHost>
+        <Strips count={50} />
+      </ShadowHost>,
+    )
+    cy.get('[data-cy="shadow-host"]')
+      .should(($host) => {
+        const root = $host[0].shadowRoot!
+        expect(sheetsWithShimmer(root)).to.have.length(1)
+        expect(shimmerAnimations(root)).to.have.length(50)
+      })
+      .then(($host) => {
+        const target = () =>
+          $host[0].shadowRoot!.querySelector('.cy-spec-results-running-tick')!
+        const start = getComputedStyle(target(), '::after').transform
+        cy.get('[data-cy="shadow-host"]').should(() => {
+          expect(getComputedStyle(target(), '::after').transform).not.to.equal(
+            start,
+          )
+        })
+      })
+  })
+
+  describe('with prefers-reduced-motion', () => {
+    before(function () {
+      // Media emulation goes through the Chrome DevTools Protocol.
+      if (Cypress.browser.family !== 'chromium') this.skip()
+    })
+
+    afterEach(() => {
+      if (Cypress.browser.family === 'chromium') emulateReducedMotion(false)
+    })
+
+    it('stops the shimmer, including when the setting changes while mounted', () => {
+      mount(<Strips count={3} />)
+      cy.document().should((doc) => {
+        expect(shimmerAnimations(doc)).to.have.length(3)
+      })
+      emulateReducedMotion(true)
+      cy.document().should((doc) => {
+        expect(doc.getAnimations()).to.have.length(0)
+      })
+      cy.get('.cy-spec-results-running-tick').each(($tick) => {
+        expect(getComputedStyle($tick[0], '::after').display).to.equal('none')
+      })
+      emulateReducedMotion(false)
+      cy.document().should((doc) => {
+        expect(shimmerAnimations(doc)).to.have.length(3)
+      })
+    })
+
+    it('never starts the shimmer when the setting is already on', () => {
+      emulateReducedMotion(true)
+      mount(<Strips count={3} />)
+      cy.get('.cy-spec-results-running-tick').should('have.length', 3)
+      cy.document().should((doc) => {
+        expect(doc.getAnimations()).to.have.length(0)
+      })
+    })
   })
 })

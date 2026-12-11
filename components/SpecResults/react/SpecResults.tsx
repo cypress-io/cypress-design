@@ -13,7 +13,9 @@ import {
   HOVER_TEXT_CLASS,
   HOVER_COUNT_CLASS,
   STATUS_META,
+  RUNNING_TICK_CLASS,
   buildSpecResultsView,
+  ensureShimmerStyle,
   type SpecResultCounts,
 } from '@cypress-design/constants-spec-results'
 
@@ -60,31 +62,12 @@ const capitalize = (word: string) =>
 const fsLabel = (name: string, trackingContext?: string) =>
   trackingContext ? `${trackingContext} - ${name}` : name
 
-// Tailwind's JIT can't synthesize a `linear-gradient(...)` + `@keyframes` pair
-// from arbitrary utility values in a way that's portable across every
-// consumer's Tailwind config, so the running tick's shimmer is a small,
-// once-injected global style rather than a class -- see architecture.md
-// ("Running tick shimmer").
-let shimmerStyleInjected = false
-const RUNNING_TICK_CLASS = 'cy-spec-results-running-tick'
-function ensureShimmerStyle() {
-  if (shimmerStyleInjected || typeof document === 'undefined') return
-  shimmerStyleInjected = true
-  const style = document.createElement('style')
-  style.textContent = `
-    .${RUNNING_TICK_CLASS} {
-      background-color: #6470F3;
-      background-image: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
-      background-size: 160px 100%;
-      background-repeat: no-repeat;
-      animation: cy-spec-results-shimmer 1.6s ease-in-out infinite;
-    }
-    @keyframes cy-spec-results-shimmer {
-      from { background-position: -160px 0; }
-      to { background-position: calc(100% + 160px) 0; }
-    }
-  `
-  document.head.appendChild(style)
+// A ref callback runs in the same commit phase as layout effects, so the
+// shimmer style exists before the tick first paints, and it gets the element,
+// which tells ensureShimmerStyle which Document or ShadowRoot to register in.
+// Module-level so React only calls it when a running tick mounts.
+function registerRunningTick(node: HTMLDivElement | null) {
+  if (node) ensureShimmerStyle(node)
 }
 
 type PillLinkProps = {
@@ -152,7 +135,6 @@ export const SpecResults: FC<SpecResultsProps> = ({
   trackingContext,
   renderLink,
 }) => {
-  ensureShimmerStyle()
   const {
     pills,
     groups,
@@ -375,6 +357,7 @@ export const SpecResults: FC<SpecResultsProps> = ({
         {groups.map((group, index) => (
           <div
             key={group.status}
+            ref={group.status === 'RUNNING' ? registerRunningTick : undefined}
             className={cs(
               CssClasses.tick,
               index === 0 && CssClasses.tickFirst,

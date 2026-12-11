@@ -62,7 +62,7 @@ A status with a count of zero is not rendered at all.
 - `errored` filters on `ERRORED` + `TIMEDOUT`; `skipped` filters on `NOTESTS` + `CANCELLED`; the remaining pill filters on `RUNNING` + `UNCLAIMED` (`STATUS_FILTER_VALUES` in `components/SpecResults/constants/src/index.ts`).
 - Hover: linked pills get a `gray-50` background and their text takes the status's hue (`HOVER_TEXT_CLASS` / `HOVER_COUNT_CLASS` in the same constants file; the skipped pill stays gray).
 - Cancel run fires `onCancel`. The component does not confirm or disable itself; the caller owns that flow.
-- The bar is not interactive. The running segment animates (shimmer) while live; queued track is empty.
+- The bar is not interactive. The running segment animates (shimmer) while live; queued track is empty. The shimmer doesn't run for users with `prefers-reduced-motion: reduce`.
 - Below 576px of the strip's own rendered width the pills and Cancel button stack vertically and left-align. This is a container query (`@container` on the strip), not a viewport media query, so it responds to the strip's actual width inside a sidebar or split pane.
 - Tooltips (`@cypress-design/react-tooltip`, dark) open on hover/focus. Rows for a zero cause are omitted.
   - `skipped` always lists its causes: "N specs skipped with no tests", and "N specs skipped via Auto Cancellation" (lightning-bolt icon) or "… via Manual Cancellation" (skipped icon) when `cancelledReason="manual"`.

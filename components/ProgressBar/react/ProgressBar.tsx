@@ -14,6 +14,14 @@ export interface ProgressBarProps
   className?: string
 }
 
+// A ref callback runs in the same commit phase as layout effects, so the
+// shimmer style exists before the fill first paints, and it gets the element,
+// which tells ensureActiveStyle which Document or ShadowRoot to register in.
+// Module-level so React only calls it when an active fill mounts.
+function registerActiveFill(node: HTMLDivElement | null) {
+  if (node) ensureActiveStyle(node)
+}
+
 // `forwardRef` so a parent can attach a `ref` to the track `<div>`.
 export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
   function ProgressBar(
@@ -45,12 +53,6 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
       valueText: valueText ?? ariaValueText,
     })
 
-    // React's hook for injecting styles: it runs before layout effects, so
-    // the shimmer rule exists before the active fill first paints.
-    React.useInsertionEffect(() => {
-      if (view.hasActiveFill) ensureActiveStyle()
-    }, [view.hasActiveFill])
-
     const label = rest['aria-label']
     const labelledBy = rest['aria-labelledby']
     React.useEffect(() => {
@@ -73,6 +75,7 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
           <div
             key={fill.key}
             data-cy="progress-bar-fill"
+            ref={fill.active ? registerActiveFill : undefined}
             className={twMerge(...fill.classes)}
             style={{ width: `${fill.width}%` }}
           />

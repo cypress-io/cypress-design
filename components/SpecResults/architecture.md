@@ -66,10 +66,17 @@ as `RunResults`), so consumers install one package.
   the icon's two colorable layers a shape belongs to, not a page theme. Editing
   the raw `stroke` attribute in the SVG does nothing: consumer class rules beat
   presentation attributes, so confirm color changes with `getComputedStyle`.
-- **Running-tick shimmer is an injected `<style>`** (`ensureShimmerStyle`),
+- **Running-tick shimmer is a registered stylesheet, not a utility class**,
   because `@cypress-design/css` has no `shimmer` keyframe (it owns `cardHover`
-  only), so there's no utility class for it. The injected rule uses a raw hex,
-  not the indigo token.
+  only), and Tailwind can't generate a gradient plus `@keyframes` pair
+  portably across consumers' configs. `ensureShimmerStyle` in
+  `constants/src/index.ts` comes from ProgressBar's `createShimmerStyle`, so
+  both components share one band: a compositor-only `transform` on the tick's
+  `::after`, registered once per Document or ShadowRoot, off under
+  `prefers-reduced-motion: reduce`. See ProgressBar's `architecture.md`
+  ("Shimmer") for the geometry and registration rules. `SpecResults.tsx` calls
+  it from a ref callback on the running tick, never during render. The rule
+  uses a raw hex for the tick color, not the indigo token.
 - **Sizes are literal `[Npx]` values, not Tailwind's rem scale**, because
   `cypress-services` still ships `bootstrap-sass`'s `html { font-size: 10px }`
   and every rem utility renders there at 62.5% (tracked as PD-32 in that repo).

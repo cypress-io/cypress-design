@@ -17,5 +17,8 @@
   "scripts": {
     "build": "rollup -c ./rollup.config.mjs"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@cypress-design/constants-progressbar": "*"
+  }
 }

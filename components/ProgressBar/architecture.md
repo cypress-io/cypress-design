@@ -15,7 +15,8 @@ components/ProgressBar/
 ├── architecture.md        # This file
 ├── assertions.ts          # Shared Cypress assertions (React + Vue)
 ├── a11y-assertions.ts     # Shared accessibility assertions
-├── constants/src/index.ts # Classes, types, defaults, buildProgressBarView, shimmer style
+├── constants/src/index.ts # Classes, types, defaults, buildProgressBarView
+├── constants/src/shimmer.ts # Shimmer CSS and per-root registration, shared with SpecResults
 ├── react/ProgressBar.tsx
 └── vue/ProgressBar.vue
 ```
@@ -46,6 +47,13 @@ Only the last visible fill gets `rounded-r-full`. The track's `rounded-full` plu
 
 ## Shimmer
 
-The active shimmer is a gradient plus a `@keyframes` rule. `@cypress-design/css` has no keyframe for it, so `ensureActiveStyle` injects one global `<style id="cy-progress-bar-active-style">` the first time an active fill renders: from `useInsertionEffect` in React, so render stays pure, and from a `watchEffect` in Vue. The id check means a page with both the React and Vue packages injects it once. The rule sets only `background-image`, never `background-color`, so it layers over any fill color, including custom ones. It's turned off under `prefers-reduced-motion: reduce`, and Percy freezes animations globally (`.percy.yml`).
+The active shimmer is a gradient band plus a `@keyframes` rule. `@cypress-design/css` has no keyframe for it, so `constants/src/shimmer.ts` builds the CSS, and `ensureActiveStyle` registers it. SpecResults' running tick imports the same `createShimmerStyle` with its own class, keyframe name, and tick color. The constants package is private and bundled into each React dist, so this adds no install-time dependency between the two, and each bundle registers its own copy.
+
+- **Compositor-only.** The band lives on the fill's `::after`, not in the fill's background: the fill gets `position: relative; overflow: hidden`, and only the pseudo-element's `transform` animates. Animating `background-position` repaints the fill every frame; a transform runs on the compositor, with no Paint or style recalc on the main thread.
+- **Geometry.** The pseudo-element starts 160px left of the fill and ends at its right edge, with the 160px band drawn at its right end. Translating it from `calc(-100% + 160px)` to `160px` moves the band from just off the left edge to just off the right at any fill width, the same path the old background animation took. Spanning only the fill's width would clip the band on fills narrower than 160px.
+- **One long iteration.** While the document listens for `animationiteration`, which React DOM always does, Blink recalculates style at every iteration boundary. The keyframes fold 75 cycles of 1.6s into one 2-minute iteration, each cycle with its own `ease-in-out`, snapping back in its last 0.1ms while the band is off the fill.
+- **Registered once per root.** The React fill calls `ensureActiveStyle(node)` from a module-level ref callback when an active fill mounts. Refs attach in the same commit phase as layout effects, before paint, and the node tells it which Document or ShadowRoot to style. A module-level `WeakSet` tracks styled roots; the style is never removed. Each document gets one constructed `CSSStyleSheet` (a sheet can only be adopted in the document that built it), pushed onto the root's `adoptedStyleSheets` so sheets other code adopted stay put. Where constructable stylesheets or the mutable array aren't supported, it appends one `<style id="cy-progress-bar-active-style">` to the document's head or the shadow root. The Vue component calls `ensureActiveStyle()` with no node, which styles the current document.
+- **Reduced motion.** `@media (prefers-reduced-motion: reduce)` hides the pseudo-element. Media rules apply live, so the shimmer stops when the setting changes while a bar is mounted. Percy freezes animations globally (`.percy.yml`).
+- **Color.** The fill's own background stays untouched, so the band layers over any fill color, including custom ones.
 
 Fill widths are inline `style` widths, since they're computed at runtime; that's the one inline style in the component.

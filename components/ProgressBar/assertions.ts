@@ -141,10 +141,10 @@ export default function assertions(mountStory: MountFn): void {
     it('animates the fill when active', () => {
       mountStory({ value: 40, active: true })
       cy.get(fill).should('have.class', 'cy-progress-bar-active')
-      cy.get(fill)
-        .should('have.css', 'animation-name')
-        .and('equal', 'cy-progress-bar-shimmer')
-      cy.get('style#cy-progress-bar-active-style').should('have.length', 1)
+      cy.get(fill).should(($fill) => {
+        const band = getComputedStyle($fill[0], '::after')
+        expect(band.animationName).to.equal('cy-progress-bar-shimmer-band')
+      })
     })
 
     it('does not animate by default', () => {

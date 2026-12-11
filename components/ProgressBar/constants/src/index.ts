@@ -1,3 +1,7 @@
+import { createShimmerStyle } from './shimmer'
+
+export { createShimmerStyle } from './shimmer'
+
 // Every height is a literal `[Npx]` value rather than Tailwind's rem scale:
 // cypress-services sets `html { font-size: 10px }`, which shrinks every rem
 // utility to 62.5% there. See SpecResults' architecture.md for the details.
@@ -86,35 +90,20 @@ export interface ProgressBarProps {
 }
 
 // The shimmer needs a gradient plus a @keyframes rule, and @cypress-design/css
-// has no keyframe for it, so it's a small global style injected once per
-// document. The id guard keeps React and Vue copies on one page from
-// injecting it twice.
+// has no keyframe for it, so it's a small style registered once per Document
+// or ShadowRoot. See architecture.md ("Shimmer").
 export const ActiveFillClass = 'cy-progress-bar-active'
-const ActiveStyleId = 'cy-progress-bar-active-style'
-const ActiveStyleCss = `
-.${ActiveFillClass} {
-  background-image: linear-gradient(90deg, transparent, color-mix(in srgb, white 55%, transparent), transparent);
-  background-size: 160px 100%;
-  background-repeat: no-repeat;
-  animation: cy-progress-bar-shimmer 1.6s ease-in-out infinite;
-}
-@keyframes cy-progress-bar-shimmer {
-  from { background-position: -160px 0; }
-  to { background-position: calc(100% + 160px) 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .${ActiveFillClass} { animation: none; background-image: none; }
-}
-`
 
-export function ensureActiveStyle() {
-  if (typeof document === 'undefined') return
-  if (document.getElementById(ActiveStyleId)) return
-  const style = document.createElement('style')
-  style.id = ActiveStyleId
-  style.textContent = ActiveStyleCss
-  document.head.appendChild(style)
-}
+/**
+ * Registers the active-fill shimmer in the Document or ShadowRoot holding
+ * `node`, or in the current document when called without one.
+ */
+export const ensureActiveStyle: (node?: Node) => void =
+  /* @__PURE__ */ createShimmerStyle({
+    className: ActiveFillClass,
+    animationName: 'cy-progress-bar-shimmer-band',
+    styleId: 'cy-progress-bar-active-style',
+  })
 
 // Consumers' bundlers replace `process.env.NODE_ENV` at build time. Where
 // nothing does and `process` doesn't exist, the read throws and the warning

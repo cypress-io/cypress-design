@@ -145,8 +145,16 @@ export default function a11yAssertions(mountStory: MountFn): void {
 
   it('stops the shimmer for reduced motion', () => {
     mountStory({ value: 40, active: true, 'aria-label': 'Uploading' })
-    cy.get('style#cy-progress-bar-active-style')
-      .invoke('text')
-      .should('contain', 'prefers-reduced-motion: reduce')
+    cy.document().should((doc) => {
+      const css = [...doc.adoptedStyleSheets, ...Array.from(doc.styleSheets)]
+        .flatMap((sheet) => Array.from(sheet.cssRules))
+        .map((rule) => rule.cssText)
+        .find(
+          (text) =>
+            text.includes('prefers-reduced-motion: reduce') &&
+            text.includes('.cy-progress-bar-active::after'),
+        )
+      expect(css, 'reduced-motion rule').to.include('display: none')
+    })
   })
 }
