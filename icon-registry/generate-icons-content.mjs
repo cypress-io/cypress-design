@@ -70,6 +70,14 @@ export default async function getIcons() {
         },
       ).data
 
+      // A <style> in an icon's markup restyles the whole page each time the
+      // icon mounts or unmounts. Animation CSS lives in src/animationStyles.ts.
+      if (/<style[\s>]/.test(svgContent)) {
+        throw new Error(
+          `${icon} contains a <style> element. Move its CSS to icon-registry/src/animationStyles.ts.`,
+        )
+      }
+
       const iconMetaWithSize = {
         interfaceName: `Icon${pascalCase(kebabCaseName)}Props`,
         kebabCaseName,

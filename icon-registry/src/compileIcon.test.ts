@@ -1,5 +1,11 @@
 import { it, expect, describe, vi } from 'vitest'
 import { compileIcon } from './compileIcon'
+import { iconSet } from './icons'
+import {
+  ensureIconAnimationStyles,
+  hasIconAnimation,
+  iconAnimationCss,
+} from './animationStyles'
 
 vi.mock('@cypress-design/color-constants', () => {
   return {
@@ -135,4 +141,61 @@ describe('compileIcon', () => {
       ],
     })
   })
+
+  describe('animated icons', () => {
+    it('should keep <style> out of every icon', () => {
+      const withStyle = iconSet
+        .filter((icon) => icon.data.includes('<style'))
+        .map((icon) => icon.name)
+      expect(withStyle).toEqual([])
+    })
+
+    it('should find the animated icons', () => {
+      const animated = iconSet
+        .filter((icon) => hasIconAnimation(icon.data))
+        .map((icon) => icon.name)
+        .sort()
+      expect(animated).toEqual([
+        'statusFailingOutlineX16',
+        'statusFailingOutlineX24',
+        'statusRunningOutlineX12',
+        'statusRunningOutlineX16',
+        'statusRunningOutlineX24',
+        'statusRunningSimpleX4',
+        'statusRunningSimpleX8',
+      ])
+    })
+
+    it('should leave the animation CSS out of the body by default', () => {
+      const { body } = compileIcon({ name: 'status-running-outline' })
+      expect(body).toContain('cy-icon-spin')
+      expect(body).not.toContain('<style')
+    })
+
+    it('should inline the animation CSS when asked', () => {
+      const { body } = compileIcon(
+        { name: 'status-running-simple', size: '4' },
+        { inlineAnimationStyles: true },
+      )
+      expect(body).toMatch(
+        new RegExp(`^<style>${escapeRegExp(iconAnimationCss)}</style><`),
+      )
+    })
+
+    it('should not inline the CSS into a static icon', () => {
+      const { body } = compileIcon(
+        { name: 'object-book' },
+        { inlineAnimationStyles: true },
+      )
+      expect(body).not.toContain('<style')
+    })
+
+    it('should do nothing outside a browser', () => {
+      expect(() => ensureIconAnimationStyles()).not.toThrow()
+    })
+  })
 })
+
+function escapeRegExp(str: string) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}

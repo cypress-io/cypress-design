@@ -1,6 +1,36 @@
 import * as React from 'react'
 import type { ColorIconProps } from '@cypress-design/icon-registry'
-import { ICON_COLOR_PROP_NAMES } from '@cypress-design/icon-registry'
+import {
+  ICON_COLOR_PROP_NAMES,
+  ensureIconAnimationStyles,
+  hasIconAnimation,
+} from '@cypress-design/icon-registry'
+
+const registerAnimationStyles = (node: SVGSVGElement | null) => {
+  if (!node) return
+  const root = node.getRootNode()
+  // nodeType rather than instanceof, so icons portaled into an iframe match.
+  // A node in a detached tree has an element as its root.
+  const isDocument = root.nodeType === Node.DOCUMENT_NODE
+  const isShadowRoot =
+    root.nodeType === Node.DOCUMENT_FRAGMENT_NODE && 'host' in root
+  ensureIconAnimationStyles(
+    isDocument || isShadowRoot
+      ? (root as Document | ShadowRoot)
+      : node.ownerDocument,
+  )
+}
+
+function mergeRefs<T>(
+  ...refs: (React.Ref<T> | undefined)[]
+): React.RefCallback<T> {
+  return (node) => {
+    refs.forEach((ref) => {
+      if (typeof ref === 'function') ref(node)
+      else if (ref) (ref as React.MutableRefObject<T | null>).current = node
+    })
+  }
+}
 
 export const compileReactIconProperties = ({
   body,
@@ -56,6 +86,21 @@ export const compileReactIconProperties = ({
     }
   }, [defs, name, size])
 
+  // A callback ref runs before the first paint, so the icon is animated from
+  // its first frame, and it gives the root the icon actually renders in.
+  const animated = hasIconAnimation(body)
+  const userRef = (filteredAttributes as { ref?: React.Ref<SVGSVGElement> }).ref
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const ref = React.useMemo(
+    () =>
+      !animated
+        ? userRef
+        : userRef
+          ? mergeRefs(userRef, registerAnimationStyles)
+          : registerAnimationStyles,
+    [animated, userRef],
+  )
+
   const componentProps = {
     width: size,
     height: size,
@@ -70,6 +115,7 @@ export const compileReactIconProperties = ({
     },
     className: undefined as string | undefined,
     ...filteredAttributes, // add all standard attributes back to the svg tag
+    ref,
   }
 
   if (attributes.className) {

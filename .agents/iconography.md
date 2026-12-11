@@ -21,12 +21,13 @@ For illustration craft (style, framing, lighting, theme, and guidelines), see [i
 
 ## Animating a registry icon
 
-An icon in `icon-registry/icons-static/` that moves (the `status-running-*` and `status-failing-*` icons) carries its animation in a `<style>` inside the SVG, so it runs where the design system's CSS isn't loaded. Copy the `<style>` from `icon-registry/icons-static/status-running-outline_x16.svg` and keep to these rules:
+An icon in `icon-registry/icons-static/` that moves (the `status-running-*` and `status-failing-*` icons) only carries a class, such as `cy-icon-spin`. Its CSS lives once in `iconAnimationCss` in `icon-registry/src/animationStyles.ts`, and the React icons register it in the page with `ensureIconAnimationStyles()` the first time an animated icon renders. Keep to these rules:
 
+- **Never put a `<style>` in an icon's SVG.** Adding or removing a stylesheet restyles the whole page, so an icon that carries its own `<style>` slows every mount and unmount. The icon build fails on one.
 - **Animate only `transform` or `opacity`.** The browser runs those off the main thread. SMIL `<animate>` and animated geometry or `stroke-dashoffset` restyle and repaint the page every frame.
-- **Use the same rule text for a class in every file.** An inline `<style>` applies to the whole HTML page, so two icons that define `.cy-icon-spin` differently override each other. Prefix keyframe and class names with `cy-`, and center with `transform-box: fill-box; transform-origin: center` rather than a per-size pixel origin.
+- **Add a new animation to `iconAnimationCss`, and match its class in `hasIconAnimation()`** in the same file, or the React icons won't register the CSS. Prefix keyframe and class names with `cy-`, and center with `transform-box: fill-box; transform-origin: center` rather than a per-size pixel origin.
 - **Put the animation class on a direct child of `<svg>`**, alongside `icon-dark` or `icon-light`. The color classes only reach direct children, so wrapping the shape in a `<g>` drops its color prop.
-- **Stop it under `@media (prefers-reduced-motion: reduce)`.** SVGO's `inlineStyles` would delete that block, so it's off in `icon-registry/svgo.config.js`.
+- **Stop it under `@media (prefers-reduced-motion: reduce)`** in `iconAnimationCss`.
 
 ## Two-tone icons: coloring the light and dark layers
 

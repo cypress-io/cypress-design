@@ -1,9 +1,13 @@
 import * as React from 'react'
+import { createRoot } from 'react-dom/client'
+import { flushSync } from 'react-dom'
 import { mount } from 'cypress/react'
 import assertions from '../assertions'
 import Icon, {
   IconBrowserWebkit,
   IconObjectBookCode,
+  IconStatusRunningOutline,
+  IconStatusPassedSimple,
   IconDocumentBlank,
   IconStatusSeverityLow,
   IconStatusSeverityMedium,
@@ -131,5 +135,86 @@ describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
 
     cy.get('svg').first().should('have.class', 'icon-dark-white')
     cy.get('linearGradient').should('have.length.at.least', 2)
+  })
+
+  describe('animated icons', () => {
+    // Counts the animation stylesheets in a root, adopted or <style>
+    const countAnimationSheets = (root: Document | ShadowRoot) =>
+      [...root.adoptedStyleSheets, ...Array.from(root.styleSheets)].filter(
+        (sheet) =>
+          Array.from(sheet.cssRules).some((rule) =>
+            rule.cssText.includes('cy-icon-spin'),
+          ),
+      ).length
+
+    it('adds one stylesheet to the document for any number of icons, and keeps it', () => {
+      const ICON_COUNT = 50
+      const Icons = ({ count }: { count: number }) => (
+        <div className="flex flex-wrap" data-testid="icons">
+          {Array.from({ length: count }, (_, i) => (
+            <IconStatusRunningOutline key={i} size={i % 2 ? '16' : '24'} />
+          ))}
+        </div>
+      )
+      cy.document().then((doc) => {
+        const styleElementsBefore = doc.querySelectorAll('style').length
+        mount(<Icons count={ICON_COUNT} />).then(({ rerender }) => {
+          cy.get('[data-testid="icons"] svg').should('have.length', ICON_COUNT)
+          cy.get('[data-testid="icons"] svg style').should('not.exist')
+          cy.then(() => {
+            expect(countAnimationSheets(doc)).to.eq(1)
+            expect(doc.querySelectorAll('style').length).to.eq(
+              styleElementsBefore,
+            )
+          })
+          cy.then(() => rerender(<Icons count={0} />))
+          cy.get('[data-testid="icons"] svg').should('not.exist')
+          cy.then(() => expect(countAnimationSheets(doc)).to.eq(1))
+        })
+      })
+    })
+
+    it('leaves a static icon still', () => {
+      mount(<IconStatusPassedSimple />)
+      cy.get('svg').should('exist')
+      cy.document().should((doc) => {
+        expect(doc.getAnimations()).to.have.length(0)
+      })
+    })
+
+    it('animates inside a shadow root, with its own stylesheet', () => {
+      cy.document().then((doc) => {
+        const host = doc.createElement('div')
+        doc.body.appendChild(host)
+        const shadowRoot = host.attachShadow({ mode: 'open' })
+        const container = doc.createElement('div')
+        shadowRoot.appendChild(container)
+        const root = createRoot(container)
+        flushSync(() => {
+          root.render(
+            <>
+              <IconStatusRunningOutline />
+              <IconStatusRunningOutline size="24" />
+            </>,
+          )
+        })
+
+        cy.wrap(shadowRoot).should(() => {
+          const shadow = shadowRoot
+          expect(shadow.querySelectorAll('svg')).to.have.length(2)
+          expect(countAnimationSheets(shadow)).to.eq(1)
+          const arc = shadow.querySelector('.cy-icon-spin')!
+          expect(getComputedStyle(arc).animationName).to.eq('cy-icon-spin')
+          const animations = Array.from(
+            shadow.querySelectorAll('.cy-icon-spin'),
+          ).flatMap((el) => el.getAnimations())
+          expect(animations).to.have.length(2)
+        })
+        cy.then(() => {
+          root.unmount()
+          host.remove()
+        })
+      })
+    })
   })
 })

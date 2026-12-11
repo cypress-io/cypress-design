@@ -114,6 +114,43 @@ describe('StatusIcon', () => {
       })
     })
 
+    it('starts and stops when prefers-reduced-motion changes, without remounting', () => {
+      mount(<StatusIcon status="running" variant="outline" size="16" />)
+      cy.get('svg').then(($svg) => {
+        cy.document().should((doc) => {
+          expect(doc.getAnimations()).to.have.length(1)
+        })
+        cy.then(() => setReducedMotion('reduce'))
+        cy.document().should((doc) => {
+          expect(doc.getAnimations()).to.have.length(0)
+        })
+        cy.then(() => setReducedMotion(''))
+        cy.document().should((doc) => {
+          expect(doc.getAnimations()).to.have.length(1)
+        })
+        cy.get('svg').should(($current) => {
+          expect($current[0]).to.eq($svg[0])
+        })
+      })
+    })
+
+    it('renders no <style> in the icon markup', () => {
+      mount(
+        <div>
+          {animatedIcons.map(({ status, variant, size }) => (
+            <StatusIcon
+              key={`${status}-${variant}-${size}`}
+              status={status}
+              variant={variant}
+              size={size}
+            />
+          ))}
+        </div>,
+      )
+      cy.get('svg').should('have.length', animatedIcons.length)
+      cy.get('svg style').should('not.exist')
+    })
+
     // Icon color classes target direct children of the <svg>, so the
     // animated element has to stay one to pick up the status color.
     it('colors the spinning arc with the status color', () => {
