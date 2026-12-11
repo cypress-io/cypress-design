@@ -1758,8 +1758,8 @@ __metadata:
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     tailwind-merge: "npm:^2.0.0"
   peerDependencies:
-    react: ">=17"
-    react-dom: ">=17"
+    react: ">=16.8"
+    react-dom: ">=16.8"
   languageName: unknown
   linkType: soft
 

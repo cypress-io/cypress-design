@@ -1,16 +1,26 @@
 /**
+ * An element that can take focus: HTML, or SVG such as an icon-only
+ * `<svg tabindex="0" role="button">`.
+ */
+export type FocusTarget = HTMLElement | SVGElement
+
+function isFocusTarget(element: unknown): element is FocusTarget {
+  return element instanceof HTMLElement || element instanceof SVGElement
+}
+
+/**
  * Triggers of the modals that are open, from the closest to the furthest.
  * When modal B opens from a button inside modal A, and A closes in the same
  * update, that button is removed with A; B falls back to A's trigger.
  */
-const openModals = new Map<HTMLDialogElement, HTMLElement[]>()
+const openModals = new Map<HTMLDialogElement, FocusTarget[]>()
 
 const FOCUSABLE =
   'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
 // `focus()` fails silently on an inert element, such as one behind a modal
 // that is still open, so check that focus really moved.
-function tryFocus(element: HTMLElement) {
+function tryFocus(element: FocusTarget) {
   element.focus({ preventScroll: true })
   return document.activeElement === element
 }
@@ -30,12 +40,12 @@ function focusFirstIn(dialog: HTMLDialogElement) {
  */
 export function createFocusReturn() {
   let open = false
-  let triggers: HTMLElement[] = []
+  let triggers: FocusTarget[] = []
   let dialog: HTMLDialogElement | null = null
 
-  function read(): HTMLElement[] {
+  function read(): FocusTarget[] {
     const active = document.activeElement
-    if (!(active instanceof HTMLElement) || active === document.body) {
+    if (!isFocusTarget(active) || active === document.body) {
       return []
     }
     const container = active.closest('dialog')

@@ -19,6 +19,7 @@ import {
   ClassTitleBox,
   createFocusReturn,
   disableBodyScroll,
+  type FocusTarget,
   freeBodyScroll,
   type ModalSize,
 } from '@cypress-design/constants-modal'
@@ -109,6 +110,9 @@ const Modal: React.FC<ModalProps> = ({
     typeof title === 'string'
       ? title.trim() !== ''
       : title != null && title !== false && title !== true
+  // An `aria-label` of only spaces would give the dialog a blank name, so it
+  // counts as unset and the title names the dialog instead.
+  const label = ariaLabel?.trim() ? ariaLabel : undefined
   const showRef = React.useRef(show)
   showRef.current = show
   // Set while handling `cancel`, so the native `close` that may follow the
@@ -123,7 +127,7 @@ const Modal: React.FC<ModalProps> = ({
   // may already hold focus.
   // It's only a candidate until the effect commits it, so a render React
   // throws away can't leave a stale trigger behind.
-  const pendingTrigger = React.useRef<HTMLElement[]>([])
+  const pendingTrigger = React.useRef<FocusTarget[]>([])
   if (show && !focusReturn.open) pendingTrigger.current = focusReturn.read()
 
   React.useEffect(() => {
@@ -135,7 +139,10 @@ const Modal: React.FC<ModalProps> = ({
       // it; `showModal()` would otherwise move it to the close button.
       const active = document.activeElement
       const focusedChild =
-        active instanceof HTMLElement && dialog.contains(active) ? active : null
+        (active instanceof HTMLElement || active instanceof SVGElement) &&
+        dialog.contains(active)
+          ? active
+          : null
       disableBodyScroll()
       dialog.showModal()
       focusedChild?.focus()
@@ -230,8 +237,8 @@ const Modal: React.FC<ModalProps> = ({
     createPortal(
       <dialog
         ref={dialogRef}
-        aria-label={ariaLabel}
-        aria-labelledby={hasTitle && !ariaLabel ? titleId : undefined}
+        aria-label={label}
+        aria-labelledby={hasTitle && !label ? titleId : undefined}
         className={twMerge(
           show ? ClassModal : null,
           fullscreen

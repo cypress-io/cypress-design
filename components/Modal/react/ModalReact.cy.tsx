@@ -77,6 +77,14 @@ describe('Modal', () => {
       cy.findByRole('dialog', { name: 'Delete' }).should('be.visible')
     })
 
+    it('ignores an aria-label of only spaces and keeps the title as the name', () => {
+      mountStory({ title: 'Delete', 'aria-label': '   ' })
+      openModal()
+      cy.findByRole('dialog', { name: 'Delete' })
+        .should('be.visible')
+        .and('not.have.attr', 'aria-label')
+    })
+
     it('has no aria-labelledby without a title', () => {
       mountStory()
       openModal()
@@ -401,6 +409,55 @@ describe('Modal', () => {
       cy.findByRole('dialog', { name: 'Outer' }).should('be.visible')
       cy.findByRole('button', { name: 'Open inner' }).should('have.focus')
     })
+  })
+
+  it('returns focus to an SVG trigger', () => {
+    const SvgTrigger = () => {
+      const [show, setShow] = React.useState(false)
+      return (
+        <>
+          <svg
+            tabIndex={0}
+            role="button"
+            aria-label="Open Modal"
+            width={24}
+            height={24}
+            onClick={() => setShow(true)}
+          >
+            <circle cx={12} cy={12} r={10} />
+          </svg>
+          <Modal show={show} title="Modal" onClose={() => setShow(false)}>
+            <p>Contents</p>
+          </Modal>
+        </>
+      )
+    }
+    mount(<SvgTrigger />)
+    cy.findByRole('button', { name: 'Open Modal' }).focus().click()
+    cy.findByRole('dialog').should('be.visible')
+    cy.findByRole('button', { name: 'Close' }).click()
+    cy.findByRole('dialog').should('not.exist')
+    cy.findByRole('button', { name: 'Open Modal' }).should('have.focus')
+  })
+
+  it('keeps the page locked while a modal from another copy of the package is open', () => {
+    // Another copy of the constants bundled in another package keeps its own
+    // module state; it shares only what it writes on <body>.
+    cy.get('body').then(($body) => {
+      $body[0].setAttribute('data-modal-locks', '1')
+      $body[0].classList.add('cy-modal-overflow-hidden')
+    })
+    mountStory({ title: 'Modal' })
+    openModal()
+    cy.findByRole('button', { name: 'Close' }).click()
+    cy.findByRole('dialog').should('not.exist')
+    cy.get('body')
+      .should('have.class', 'cy-modal-overflow-hidden')
+      .and('have.attr', 'data-modal-locks', '1')
+      .then(($body) => {
+        $body[0].removeAttribute('data-modal-locks')
+        $body[0].classList.remove('cy-modal-overflow-hidden')
+      })
   })
 
   it('lets createFocusReturn methods be called on their own', () => {
