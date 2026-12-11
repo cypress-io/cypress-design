@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { checkPackage, internalImports } from './check-internal-deps.mjs'
+import { checkPackage, trackedImports } from './check-internal-deps.mjs'
 
 const ICON = '@cypress-design/vue-icon'
 const MODAL = '@cypress-design/vue-modal'
@@ -90,17 +90,129 @@ describe('checkPackage dist imports', () => {
   })
 })
 
-describe('internalImports', () => {
+describe('checkPackage React imports', () => {
+  const REACT_PKG = '@cypress-design/react-tooltip'
+  const peers = { react: '^18.0.0', 'react-dom': '^18.0.0' }
+
+  it('passes when react and react-dom are peers', () => {
+    const pkg = { name: REACT_PKG, peerDependencies: peers }
+    expect(checkPackage(pkg, versions, ['react', 'react-dom'])).toEqual([])
+  })
+
+  it('flags react imported but not a peer, even with a devDependency', () => {
+    const pkg = { name: REACT_PKG, devDependencies: { react: '18' } }
+    expect(checkPackage(pkg, versions, ['react'])).toEqual([
+      {
+        dependency: 'react',
+        reason: 'imported from dist/ but not in peerDependencies',
+      },
+    ])
+  })
+
+  it('flags react-dom in dependencies, which would ship a second copy', () => {
+    const pkg = {
+      name: REACT_PKG,
+      dependencies: { 'react-dom': '^18.0.0' },
+      peerDependencies: { react: '^18.0.0' },
+    }
+    expect(checkPackage(pkg, versions, ['react', 'react-dom'])).toEqual([
+      {
+        dependency: 'react-dom',
+        reason:
+          'is in dependencies, move it to peerDependencies so apps load one copy',
+      },
+    ])
+  })
+})
+
+describe('checkPackage React peers of dependencies', () => {
+  const TOOLTIP = '@cypress-design/react-tooltip'
+  const RESULTS = '@cypress-design/react-runresults'
+  const reactVersions = new Map([
+    [TOOLTIP, '2.2.2'],
+    [RESULTS, '1.2.0'],
+  ])
+  const peers = new Map([
+    [TOOLTIP, { react: '^18.0.0', 'react-dom': '^18.0.0', clsx: '*' }],
+  ])
+  const dependencies = { [TOOLTIP]: 'workspace:^2.2.2' }
+
+  it("flags a dependency's react-dom peer the package doesn't pass on", () => {
+    const pkg = {
+      name: RESULTS,
+      dependencies,
+      peerDependencies: { react: '^18.0.0' },
+    }
+    expect(checkPackage(pkg, reactVersions, ['react'], peers)).toEqual([
+      {
+        dependency: 'react-dom',
+        reason: `is a peer of ${TOOLTIP}, list it in peerDependencies`,
+      },
+    ])
+  })
+
+  it('passes when the package passes the React peers on', () => {
+    const pkg = {
+      name: RESULTS,
+      dependencies,
+      peerDependencies: { react: '^18.0.0', 'react-dom': '^18.0.0' },
+    }
+    expect(checkPackage(pkg, reactVersions, ['react'], peers)).toEqual([])
+  })
+
+  it('ignores the peers of a devDependency', () => {
+    const pkg = {
+      name: RESULTS,
+      devDependencies: { [TOOLTIP]: '*' },
+      peerDependencies: { react: '^18.0.0' },
+    }
+    expect(checkPackage(pkg, reactVersions, ['react'], peers)).toEqual([])
+  })
+
+  it('reports a react-dom that is both imported and inherited once', () => {
+    const pkg = { name: RESULTS, dependencies }
+    expect(
+      checkPackage(pkg, reactVersions, ['react', 'react-dom'], peers),
+    ).toEqual([
+      {
+        dependency: 'react',
+        reason: 'imported from dist/ but not in peerDependencies',
+      },
+      {
+        dependency: 'react-dom',
+        reason: 'imported from dist/ but not in peerDependencies',
+      },
+    ])
+  })
+})
+
+describe('trackedImports', () => {
   it('finds static, re-export and dynamic imports, reduced to package names', async () => {
     const code = `
       import { IconX } from '@cypress-design/vue-icon'
       export { a } from '@cypress-design/vue-tooltip'
       const m = import('@cypress-design/icon-registry/dist/x')
       import vue from 'vue'`
-    expect(await internalImports(code)).toEqual([
+    expect(await trackedImports(code)).toEqual([
       ICON,
       '@cypress-design/vue-tooltip',
       '@cypress-design/icon-registry',
+    ])
+  })
+
+  it('reduces react and react-dom subpaths and skips lookalikes', async () => {
+    const code = `
+      import * as React from 'react'
+      import { jsx } from 'react/jsx-runtime'
+      import { createPortal } from 'react-dom'
+      import { createRoot } from 'react-dom/client'
+      import { useFloating } from '@floating-ui/react'
+      import x from 'react-is'`
+    expect(await trackedImports(code)).toEqual([
+      'react',
+      'react',
+      'react-dom',
+      'react-dom',
     ])
   })
 })

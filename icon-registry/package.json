@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/icon-registry",
-  "version": "3.6.0",
+  "version": "3.8.1",
   "description": "All svg files to be exposed to the Icon component",
   "repository": {
     "type": "git",
@@ -26,6 +26,7 @@
     "src/compileIcon.ts",
     "src/index.ts"
   ],
+  "sideEffects": false,
   "dependencies": {
     "@cypress-design/color-constants": "workspace:^1.1.0"
   },

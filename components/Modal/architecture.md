@@ -53,7 +53,7 @@ This section and the next two describe React only; the deprecated Vue package do
 
 The `<dialog>` gets `aria-labelledby` pointing at an element that wraps the title, only when there is a title that renders text and no `aria-label` (the consumer-facing rule is in [instructions.md](https://design.cypress.io/agents/components/Modal/instructions.md#accessibility)). `aria-labelledby` outranks `aria-label` in the accessible name, which is why the modal leaves it off when both are set.
 
-The title's id is a module counter behind a random prefix, not `React.useId`: `useId` needs React 18, and it repeats across separate React apps on one page unless each sets `identifierPrefix`. The random prefix keeps two bundled copies of the package from producing the same id. The modal renders into `document.body`, so it is never server-rendered and the random prefix can't cause a hydration mismatch.
+The title's id is a module counter behind a random prefix, not `React.useId`: `useId` repeats across separate React apps on one page unless each sets `identifierPrefix`. The random prefix keeps two bundled copies of the package from producing the same id. The modal renders into `document.body`, so it is never server-rendered and the random prefix can't cause a hydration mismatch.
 
 The outer title element keeps `id="cy_modal_label"` because consumer specs select it. It isn't unique, so nothing in the modal references it. Vue still uses that id, with no `aria-labelledby`.
 

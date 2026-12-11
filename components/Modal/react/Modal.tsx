@@ -65,8 +65,8 @@ interface ModalProps {
   'aria-label'?: string
 }
 
-// A counter rather than `React.useId`, which needs React 18 and repeats across
-// separate React apps on one page unless each sets `identifierPrefix`. The
+// A counter rather than `React.useId`, which repeats across separate React
+// apps on one page unless each sets `identifierPrefix`. The
 // random prefix keeps two bundled copies of this package from colliding.
 const idPrefix = `cy-modal-${Math.random().toString(36).slice(2, 8)}`
 let modalCount = 0

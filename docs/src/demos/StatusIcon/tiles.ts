@@ -6,5 +6,6 @@ export default [
   { name: 'Variants', title: 'Variants' },
   { name: 'Sizes', title: 'Sizes' },
   { name: 'Statuses', title: 'Statuses' },
+  { name: 'Animated', title: 'Animated statuses' },
   { name: 'TreeShakable', title: 'Tree-shakable import' },
 ]

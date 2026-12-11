@@ -1,5 +1,45 @@
 # @cypress-design/react-icon
 
+## 3.8.1
+
+### Patch Changes
+
+- Updated dependencies [[`7c103fc`](https://github.com/cypress-io/cypress-design/commit/7c103fc9f9c522f9d7616149c4949b2647615c55)]:
+  - @cypress-design/icon-registry@3.8.1
+
+## 3.8.0
+
+### Minor Changes
+
+- [#852](https://github.com/cypress-io/cypress-design/pull/852) [`cb10545`](https://github.com/cypress-io/cypress-design/commit/cb105457ac8e398deddf16998a108dc6f7f47e7a) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - React packages now declare `react` as a peer dependency, and `react-dom` too in the packages that render through a portal (`react-modal`, `react-tooltip`, `react-runresults`, `react-spec-results`). Your app always provides the one copy of React that every component uses, instead of relying on how your package manager hoists it. Yarn Plug'n'Play no longer warns about unmet React peers, and apps that set `pnpFallbackMode: none` can now load the components: before, Yarn refused because the packages imported React without declaring it.
+
+  The peer range is `^18.0.0 || ^19.0.0`. Components use APIs added in React 18, like `useId`, so apps on React 17 or earlier now see the mismatch when they install instead of as a runtime error.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @cypress-design/icon-registry@3.8.0
+
+## 3.7.1
+
+### Patch Changes
+
+- [#853](https://github.com/cypress-io/cypress-design/pull/853) [`af7065a`](https://github.com/cypress-io/cypress-design/commit/af7065a3b119906f2fe30c54d96dbc8527b7c72d) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - The `running` and `failing` status icons now animate with a CSS transform instead of SMIL `<animate>`, so the browser runs the animation off the main thread rather than restyling and repainting the page every frame. The animation stops under `prefers-reduced-motion: reduce`. The CSS travels inside each icon's SVG, so pages that don't load the design system's CSS get it too. The icons look and spin the same, and their color props work as before.
+
+- Updated dependencies [[`af7065a`](https://github.com/cypress-io/cypress-design/commit/af7065a3b119906f2fe30c54d96dbc8527b7c72d)]:
+  - @cypress-design/icon-registry@3.7.1
+
+## 3.7.0
+
+### Minor Changes
+
+- [#846](https://github.com/cypress-io/cypress-design/pull/846) [`51d9508`](https://github.com/cypress-io/cypress-design/commit/51d950866d3dd95c5c43708100cf97d3aa000087) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Adding icon technology-no-internet (x48). Its dark layer follows `strokeColor` and defaults to `currentColor`. It also takes `fillColor`, plus `secondaryStrokeColor` and `secondaryFillColor` for its error badge.
+
+### Patch Changes
+
+- Updated dependencies [[`51d9508`](https://github.com/cypress-io/cypress-design/commit/51d950866d3dd95c5c43708100cf97d3aa000087)]:
+  - @cypress-design/icon-registry@3.7.0
+
 ## 3.6.0
 
 ### Minor Changes

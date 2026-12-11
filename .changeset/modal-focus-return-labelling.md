@@ -12,4 +12,3 @@ Modal is easier to use with a keyboard and a screen reader:
 - Opening one modal from another keeps the page scroll locked until the last one closes.
 - A modal rendered inside another no longer closes its parent when you click inside it or press Escape.
 - A modal opened from inside another returns focus inside that modal when the button that opened it is gone.
-- The package now declares React 16.8 or later as a peer dependency.
