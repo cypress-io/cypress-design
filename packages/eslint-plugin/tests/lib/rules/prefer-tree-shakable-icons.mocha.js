@@ -38,6 +38,10 @@ new RuleTester({
     "import Icon from '@cypress-design/vue-icon'",
     "import Icon from './Icon'",
     "import { Icon } from '@cypress-design/react-icon-extra'",
+    "import * as icons from '@cypress-design/react-icon'\nexport const A = () => <icons.IconObjectBook />",
+    "export * from '@cypress-design/react-icon'",
+    "export { IconObjectBook } from '@cypress-design/react-icon'",
+    "const { IconObjectBook } = require('@cypress-design/react-icon')",
   ],
   invalid: [
     {
@@ -146,7 +150,7 @@ new RuleTester({
         "import Icon from '@cypress-design/react-icon'",
         'export const A = ({ name }) => <Icon name={name} />',
         'export const B = () => <Icon name="object-book" />',
-        'export const C = () => <Icon name="general-1x" />',
+        'export const C = () => <Icon name="general-1X" />',
       ].join('\n'),
       errors: [
         withNames(
@@ -159,11 +163,11 @@ new RuleTester({
                 "import Icon, { IconObjectBook } from '@cypress-design/react-icon'",
                 'export const A = ({ name }) => <Icon name={name} />',
                 'export const B = () => <IconObjectBook />',
-                'export const C = () => <Icon name="general-1x" />',
+                'export const C = () => <Icon name="general-1X" />',
               ].join('\n'),
             ),
             replace(
-              'general-1x',
+              'general-1X',
               'IconGeneral1X',
               [
                 "import Icon, { IconGeneral1X } from '@cypress-design/react-icon'",
@@ -242,6 +246,121 @@ new RuleTester({
       ].join('\n'),
       errors: [generic()],
     },
+    {
+      // A closer binding with the component's name would capture the
+      // rewritten element, so there's no suggestion.
+      code: [
+        "import Icon from '@cypress-design/react-icon'",
+        'export function A() {',
+        '  const IconObjectBook = () => null',
+        '  return <Icon name="object-book" />',
+        '}',
+      ].join('\n'),
+      errors: [withNames(['IconObjectBook'], [])],
+    },
+    {
+      code: [
+        "import Icon, { IconObjectBook as Book } from '@cypress-design/react-icon'",
+        'export const A = (Book) => <Icon name="object-book" />',
+      ].join('\n'),
+      errors: [withNames(['IconObjectBook'], [])],
+    },
+    {
+      // Imports are hoisted, so JSX above the import still counts.
+      code: [
+        'export const A = () => <Icon name="object-book" />',
+        "import Icon from '@cypress-design/react-icon'",
+      ].join('\n'),
+      errors: [
+        withNames(
+          ['IconObjectBook'],
+          [
+            replace(
+              'object-book',
+              'IconObjectBook',
+              [
+                'export const A = () => <IconObjectBook />',
+                "import { IconObjectBook } from '@cypress-design/react-icon'",
+              ].join('\n'),
+            ),
+          ],
+        ),
+      ],
+    },
+    {
+      // Not in the installed icon set, so no component is named.
+      code: [
+        "import Icon from '@cypress-design/react-icon'",
+        'export const A = () => <Icon name="object-bok" />',
+      ].join('\n'),
+      errors: [generic()],
+    },
+    {
+      // Without a resolvable icon registry the name isn't checked.
+      code: [
+        "import Icon from '@cypress-design/react-icon'",
+        'export const A = () => <Icon name="object-bok" />',
+      ].join('\n'),
+      filename: '/no-project-here/src/File.jsx',
+      errors: [
+        withNames(
+          ['IconObjectBok'],
+          [
+            replace(
+              'object-bok',
+              'IconObjectBok',
+              [
+                "import { IconObjectBok } from '@cypress-design/react-icon'",
+                'export const A = () => <IconObjectBok />',
+              ].join('\n'),
+            ),
+          ],
+        ),
+      ],
+    },
+    {
+      code: [
+        "import * as I from '@cypress-design/react-icon'",
+        'export const A = () => <I.Icon name="object-book"></I.Icon>',
+        'export const B = ({ name }) => <I.default name={name} />',
+      ].join('\n'),
+      errors: [
+        withNames(['IconObjectBook'], [], 'I.Icon'),
+        generic('I.default'),
+      ],
+    },
+    {
+      code: [
+        "import * as I from '@cypress-design/react-icon'",
+        'export const a = I.default',
+        "export const b = I['Icon']",
+        'export const c = I.IconObjectBook',
+      ].join('\n'),
+      errors: [generic('I.default'), generic('I.Icon')],
+    },
+    {
+      code: [
+        "export { default } from '@cypress-design/react-icon'",
+        "export { Icon as Glyph, IconObjectBook } from '@cypress-design/react-icon'",
+      ].join('\n'),
+      errors: [
+        { messageId: 'genericIconReexport', data: { local: 'default' } },
+        { messageId: 'genericIconReexport', data: { local: 'Icon' } },
+      ],
+    },
+    {
+      code: [
+        "const { Icon, IconObjectBook } = require('@cypress-design/react-icon')",
+        "const Glyph = require('@cypress-design/react-icon').default",
+        "const icons = require('@cypress-design/react-icon')",
+        'export const A = () => <icons.Icon name="object-book" />',
+      ].join('\n'),
+      errors: [
+        generic('Icon'),
+        generic('default'),
+        withNames(['IconObjectBook'], [], 'icons.Icon'),
+      ],
+    },
   ],
 })
 
@@ -257,6 +376,8 @@ new RuleTester({
     "import type { Icon } from '@cypress-design/react-icon'",
     "import { type Icon, IconObjectBook } from '@cypress-design/react-icon'",
     "import { type IconId } from '@cypress-design/react-icon'",
+    "export type { Icon } from '@cypress-design/react-icon'",
+    "export { type Icon, IconObjectBook } from '@cypress-design/react-icon'",
   ],
   invalid: [
     {
