@@ -37,10 +37,22 @@ function knownIcons(directory) {
 // Mirrors the `startCase(camelCase(name))` that
 // `components/Icon/react/generate-icons.js` uses to name each export, so
 // `general-grid-2x2` becomes `IconGeneralGrid2X2`.
+const WORD = new RegExp(
+  [
+    // lodash keeps ordinals such as `1st` or `4TH` as one word
+    '[0-9]*(?:1st|2nd|3rd|(?![123])[0-9]th)(?=\\b|[A-Z_])',
+    '[0-9]*(?:1ST|2ND|3RD|(?![123])[0-9]TH)(?=\\b|[a-z_])',
+    '[A-Z]?[a-z]+',
+    '[A-Z]+(?![a-z])',
+    '[0-9]+',
+  ].join('|'),
+  'g',
+)
+
 function toComponentName(iconName) {
   const words = iconName
     .split(/[^A-Za-z0-9]+/)
-    .flatMap((part) => part.match(/[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[0-9]+/g) || [])
+    .flatMap((part) => part.match(WORD) || [])
   if (!words.length) {
     return null
   }
@@ -140,6 +152,19 @@ function staticString(value) {
   return null
 }
 
+// `sourceCode.getScope` only exists from ESLint 8.37; this is what it does.
+function acquireScope(scopeManager, node) {
+  for (let current = node; current; current = current.parent) {
+    const scope = scopeManager.acquire(current, current.type !== 'Program')
+    if (scope) {
+      return scope.type === 'function-expression-name'
+        ? scope.childScopes[0]
+        : scope
+    }
+  }
+  return scopeManager.globalScope
+}
+
 function findVariable(scope, name) {
   for (let current = scope; current; current = current.upper) {
     const variable = current.set.get(name)
@@ -167,6 +192,8 @@ module.exports = {
         '`{{local}}` from @cypress-design/react-icon looks icons up by name at runtime, so it bundles the whole icon set. Import each icon as its own component instead (`Icon` + the PascalCase icon name, such as `IconActionPlaySmall`). Keep `{{local}}` only where the icon name is computed at runtime.',
       genericIconWithNames:
         '`{{local}}` from @cypress-design/react-icon looks icons up by name at runtime, so it bundles the whole icon set. Import {{components}} instead. Keep `{{local}}` only where the icon name is computed at runtime.',
+      namespaceReexport:
+        '`export * as {{name}}` from @cypress-design/react-icon exposes the generic `Icon` as `{{name}}.Icon`, which bundles the whole icon set wherever it is used, and hides those uses from this rule. Re-export the per-icon components you need instead.',
       genericIconReexport:
         'Re-exporting `{{local}}` from @cypress-design/react-icon bundles the whole icon set wherever the re-export is used, and hides those uses from this rule. Re-export the per-icon components you need instead.',
       replaceWithComponent:
@@ -186,10 +213,16 @@ module.exports = {
       ? path.dirname(filename)
       : context.cwd || context.getCwd()
 
+    function declaredVariables(node) {
+      return sourceCode.getDeclaredVariables
+        ? sourceCode.getDeclaredVariables(node)
+        : context.getDeclaredVariables(node)
+    }
+
     function scopeOf(node) {
       return sourceCode.getScope
         ? sourceCode.getScope(node)
-        : context.getScope(node)
+        : acquireScope(sourceCode.scopeManager, node)
     }
 
     // The per-icon component for a literal name, or null when the name isn't
@@ -356,11 +389,26 @@ module.exports = {
               iconName: literalIconName(opening),
             })
           }
+          continue
+        }
+        if (name.type !== 'JSXMemberExpression') {
+          continue
+        }
+        let root = name
+        while (root.type === 'JSXMemberExpression') {
+          root = root.object
+        }
+        const rootVariable =
+          root.type === 'JSXIdentifier' ? findVariable(scope, root.name) : null
+        // `<Icon.Something />` still needs the generic import.
+        const owner =
+          rootVariable && generics.find((g) => g.variable === rootVariable)
+        if (owner) {
+          owner.otherJsxUses += 1
         } else if (
-          name.type === 'JSXMemberExpression' &&
-          name.object.type === 'JSXIdentifier' &&
+          name.object === root &&
           GENERIC_EXPORTS.has(name.property.name) &&
-          namespaces.includes(findVariable(scope, name.object.name))
+          namespaces.includes(rootVariable)
         ) {
           const iconName = literalIconName(opening)
           reportGeneric(
@@ -400,18 +448,33 @@ module.exports = {
         iconImports.push(node)
         for (const specifier of node.specifiers) {
           if (specifier.type === 'ImportNamespaceSpecifier') {
-            namespaces.push(...sourceCode.getDeclaredVariables(specifier))
+            namespaces.push(...declaredVariables(specifier))
             continue
           }
           if (!isGenericIconSpecifier(specifier)) {
             continue
           }
-          const [variable] = sourceCode.getDeclaredVariables(specifier)
+          const [variable] = declaredVariables(specifier)
           generics.push({
             specifier,
             variable,
             local: specifier.local.name,
             usages: [],
+            otherJsxUses: 0,
+          })
+        }
+      },
+
+      ExportAllDeclaration(node) {
+        if (
+          node.exported &&
+          node.source.value === ICON_PACKAGE &&
+          node.exportKind !== 'type'
+        ) {
+          context.report({
+            node: node.exported,
+            messageId: 'namespaceReexport',
+            data: { name: moduleExportName(node.exported) },
           })
         }
       },
@@ -448,13 +511,20 @@ module.exports = {
           parent.object === node &&
           GENERIC_EXPORTS.has(memberPropertyName(parent))
         ) {
-          reportGeneric(parent, memberPropertyName(parent), [])
+          const declarator = parent.parent
+          const local =
+            declarator.type === 'VariableDeclarator' &&
+            declarator.init === parent &&
+            declarator.id.type === 'Identifier'
+              ? declarator.id.name
+              : `require(…).${memberPropertyName(parent)}`
+          reportGeneric(parent, local, [])
         } else if (
           parent.type === 'VariableDeclarator' &&
           parent.init === node
         ) {
           if (parent.id.type === 'Identifier') {
-            namespaces.push(...sourceCode.getDeclaredVariables(parent))
+            namespaces.push(...declaredVariables(parent))
           } else if (parent.id.type === 'ObjectPattern') {
             for (const property of parent.id.properties) {
               const key =
@@ -462,10 +532,30 @@ module.exports = {
                   ? moduleExportName(property.key)
                   : null
               if (GENERIC_EXPORTS.has(key)) {
-                reportGeneric(property, key, [])
+                const binding =
+                  property.value.type === 'AssignmentPattern'
+                    ? property.value.left
+                    : property.value
+                reportGeneric(
+                  property,
+                  binding.type === 'Identifier' ? binding.name : key,
+                  [],
+                )
               }
             }
           }
+        }
+      },
+
+      TSImportEqualsDeclaration(node) {
+        const reference = node.moduleReference
+        if (
+          node.importKind !== 'type' &&
+          reference.type === 'TSExternalModuleReference' &&
+          reference.expression.type === 'Literal' &&
+          reference.expression.value === ICON_PACKAGE
+        ) {
+          namespaces.push(...declaredVariables(node))
         }
       },
 
@@ -477,7 +567,7 @@ module.exports = {
         collectUsages()
         reportNamespaceMembers()
         for (const generic of generics) {
-          const { specifier, variable, usages, local } = generic
+          const { specifier, variable, usages, local, otherJsxUses } = generic
           const nonJsxReferences = variable
             ? variable.references.filter(
                 (reference) => reference.identifier.type !== 'JSXIdentifier',
@@ -495,6 +585,7 @@ module.exports = {
           }
           generic.otherUsageCount = (iconName) =>
             nonJsxReferences +
+            otherJsxUses +
             usages.filter((usage) => usage.iconName !== iconName).length
 
           const suggest = [...byName]

@@ -11,21 +11,21 @@
 - one component per icon, such as `IconChevronDownSmall`, which carries only that icon’s SVG
 - a generic `Icon` (the default export, also exported as `Icon`) that takes a `name` prop and looks the icon up at runtime
 
-Because the generic `Icon` can render any name, a bundler can’t tell which icons you use, so it keeps all of them. Rendering one icon through it adds about 100 kB gzipped to your bundle, compared with about 5 kB for the matching per-icon component. The [React Icon ReadMe](https://github.com/cypress-io/cypress-design/blob/main/components/Icon/react/ReadMe.md#bundle-size) has the measurement.
+Because the generic `Icon` can render any name, a bundler can’t tell which icons you use, so it keeps all of them. Rendering one icon through it bundles to about 100 kB gzipped, compared with about 5 kB for the matching per-icon component. The [React Icon ReadMe](https://github.com/cypress-io/cypress-design/blob/main/components/Icon/react/ReadMe.md#bundle-size) has the measurement.
 
 This rule reports each runtime way of reaching the default export or the named `Icon` export of `@cypress-design/react-icon`:
 
 - `import Icon from …`, `import { Icon } from …`, and `import { default as … } from …`
-- `I.Icon` and `I.default`, including `<I.Icon />`, through `import * as I from …` or `const I = require(…)`
+- `I.Icon` and `I.default`, including `<I.Icon />`, through `import * as I from …`, `const I = require(…)`, or TypeScript’s `import I = require(…)`
 - `const { Icon } = require(…)` and `require(…).default`
-- re-exports such as `export { default as Icon } from …`, which hide every use behind them from this rule
+- re-exports such as `export { default as Icon } from …` and `export * as Icons from …`, which hide every use behind them from this rule
 
 Type-only imports and re-exports aren’t reported. Neither is `export * from …`, which doesn’t re-export the default and only bundles the named `Icon` where something imports it. Dynamic `import()` isn’t checked.
 
 When the file renders the generic `Icon` with a string-literal `name`, the message names the per-icon component to import, and your editor offers a suggestion for each name. Applying one swaps those elements for the per-icon component, adds its import, and removes the generic import once nothing else uses it. The rule never fixes anything automatically. It offers no suggestion for:
 
 - a `name` computed at runtime, or an element with spread props
-- a name that isn’t in the installed icon set, such as a typo. The rule reads the icon ids from the `@cypress-design/icon-registry` that your `@cypress-design/react-icon` depends on; when it can’t find them, it skips this check.
+- a name that isn’t in the installed icon set, such as a typo. The rule reads the icon ids from the `@cypress-design/icon-registry` that your `@cypress-design/react-icon` depends on; when it can’t find them, it skips this check. It reads them once per folder, so after upgrading `@cypress-design/react-icon`, restart your editor’s ESLint server to pick up new icons.
 - an element where another binding with the component’s name is in scope, because the rewritten element would render that binding instead
 - elements reached through a namespace or `require()`, which you rewrite by hand
 
