@@ -166,6 +166,20 @@ describe('compileIcon', () => {
       ])
     })
 
+    it('should match whole animation class names only', () => {
+      expect(hasIconAnimation('<circle class="icon-dark cy-icon-spin"/>')).toBe(
+        true,
+      )
+      expect(
+        hasIconAnimation("<circle class='cy-icon-pulse icon-light'/>"),
+      ).toBe(true)
+      expect(hasIconAnimation('<circle class="cy-icon-spin-slow"/>')).toBe(
+        false,
+      )
+      expect(hasIconAnimation('<circle class="my-cy-icon-spin"/>')).toBe(false)
+      expect(hasIconAnimation('<circle class="icon-dark"/>')).toBe(false)
+    })
+
     it('should leave the animation CSS out of the body by default', () => {
       const { body } = compileIcon({ name: 'status-running-outline' })
       expect(body).toContain('cy-icon-spin')

@@ -6,19 +6,30 @@ import {
   hasIconAnimation,
 } from '@cypress-design/icon-registry'
 
+const getStyleRoot = (node: SVGSVGElement): Document | ShadowRoot | null => {
+  const root = node.getRootNode()
+  // nodeType rather than instanceof, so icons portaled into an iframe match
+  if (root.nodeType === Node.DOCUMENT_NODE) return root as Document
+  if (root.nodeType === Node.DOCUMENT_FRAGMENT_NODE && 'host' in root)
+    return root as ShadowRoot
+  return null
+}
+
 const registerAnimationStyles = (node: SVGSVGElement | null) => {
   if (!node) return
-  const root = node.getRootNode()
-  // nodeType rather than instanceof, so icons portaled into an iframe match.
-  // A node in a detached tree has an element as its root.
-  const isDocument = root.nodeType === Node.DOCUMENT_NODE
-  const isShadowRoot =
-    root.nodeType === Node.DOCUMENT_FRAGMENT_NODE && 'host' in root
-  ensureIconAnimationStyles(
-    isDocument || isShadowRoot
-      ? (root as Document | ShadowRoot)
-      : node.ownerDocument,
-  )
+  const root = getStyleRoot(node)
+  if (root) {
+    ensureIconAnimationStyles(root)
+    return
+  }
+  // The icon rendered into a detached tree. Register in its document now, and
+  // again on the next frame in case the tree was then attached to a shadow
+  // root. Moving an icon between roots after that isn't detected.
+  ensureIconAnimationStyles(node.ownerDocument)
+  node.ownerDocument.defaultView?.requestAnimationFrame(() => {
+    const laterRoot = getStyleRoot(node)
+    if (laterRoot) ensureIconAnimationStyles(laterRoot)
+  })
 }
 
 // Returns the cleanups that React 19 callback refs give back, so a user's

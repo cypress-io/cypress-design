@@ -11,7 +11,9 @@ export const iconAnimationCss =
   '.cy-icon-pulse{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:cy-icon-pulse 1.5s linear infinite}' +
   '@media (prefers-reduced-motion:reduce){.cy-icon-spin{animation:none}.cy-icon-pulse{transform:none;animation:none}}'
 
-const ANIMATION_CLASS_RE = /\bcy-icon-(?:spin|pulse)\b/
+// Whole class tokens only: \b would also match `cy-icon-spin-slow`
+const ANIMATION_CLASS_RE =
+  /class=(["'])(?:[^"']*\s)?cy-icon-(?:spin|pulse)(?:\s[^"']*)?\1/
 
 /**
  * Whether an icon's markup uses one of the classes in `iconAnimationCss`.

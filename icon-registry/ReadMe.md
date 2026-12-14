@@ -58,7 +58,8 @@ A few icons move: `status-running-outline`, `status-running-simple` and `status-
 ```ts
 import { ensureIconAnimationStyles } from '@cypress-design/icon-registry'
 
-// Safe to call on every render: after the first call for a root it does nothing
+// Safe to call on every render: later calls for a root only check the styles
+// are still there, and add them back if something removed them
 ensureIconAnimationStyles() // the document
 ensureIconAnimationStyles(shadowRoot)
 ```

@@ -174,6 +174,30 @@ describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
       })
     })
 
+    it('animates when rendered detached, then attached to a shadow root', () => {
+      cy.document().then((doc) => {
+        const host = doc.createElement('div')
+        doc.body.appendChild(host)
+        const shadowRoot = host.attachShadow({ mode: 'open' })
+        const container = doc.createElement('div')
+        const root = createRoot(container)
+        flushSync(() => {
+          root.render(<IconStatusRunningOutline />)
+        })
+        shadowRoot.appendChild(container)
+
+        cy.wrap(shadowRoot).should(() => {
+          expect(countAnimationSheets(shadowRoot)).to.eq(1)
+          const arc = shadowRoot.querySelector('.cy-icon-spin')!
+          expect(arc.getAnimations()).to.have.length(1)
+        })
+        cy.then(() => {
+          root.unmount()
+          host.remove()
+        })
+      })
+    })
+
     it('adds the stylesheet back if something else removed it', () => {
       mount(<IconStatusRunningOutline key="first" />)
       cy.document().then((doc) => {
