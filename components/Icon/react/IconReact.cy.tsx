@@ -174,6 +174,23 @@ describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
       })
     })
 
+    it('adds the stylesheet back if something else removed it', () => {
+      mount(<IconStatusRunningOutline key="first" />)
+      cy.document().then((doc) => {
+        expect(countAnimationSheets(doc)).to.eq(1)
+        doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter(
+          (sheet) =>
+            !Array.from(sheet.cssRules).some((rule) =>
+              rule.cssText.includes('cy-icon-spin'),
+            ),
+        )
+        expect(countAnimationSheets(doc)).to.eq(0)
+        mount(<IconStatusRunningOutline key="second" />)
+        cy.get('svg').should('exist')
+        cy.then(() => expect(countAnimationSheets(doc)).to.eq(1))
+      })
+    })
+
     it('leaves a static icon still', () => {
       mount(<IconStatusPassedSimple />)
       cy.get('svg').should('exist')

@@ -21,14 +21,26 @@ const registerAnimationStyles = (node: SVGSVGElement | null) => {
   )
 }
 
+// Returns the cleanups that React 19 callback refs give back, so a user's
+// cleanup still runs when the icon detaches
 function mergeRefs<T>(
   ...refs: (React.Ref<T> | undefined)[]
 ): React.RefCallback<T> {
   return (node) => {
-    refs.forEach((ref) => {
-      if (typeof ref === 'function') ref(node)
-      else if (ref) (ref as React.MutableRefObject<T | null>).current = node
+    // React 18's types say callback refs return void; React 19's can return a cleanup
+    const cleanups = refs.map((ref): unknown => {
+      if (typeof ref === 'function') return ref(node)
+      if (ref) (ref as React.MutableRefObject<T | null>).current = node
     })
+    if (!cleanups.some((cleanup) => typeof cleanup === 'function')) return
+    return () => {
+      refs.forEach((ref, i) => {
+        const cleanup = cleanups[i]
+        if (typeof cleanup === 'function') (cleanup as () => void)()
+        else if (typeof ref === 'function') ref(null)
+        else if (ref) (ref as React.MutableRefObject<T | null>).current = null
+      })
+    }
   }
 }
 
@@ -86,8 +98,10 @@ export const compileReactIconProperties = ({
     }
   }, [defs, name, size])
 
-  // A callback ref runs before the first paint, so the icon is animated from
-  // its first frame, and it gives the root the icon actually renders in.
+  // A callback ref runs before the browser paints the icon, so a
+  // client-rendered icon animates from its first frame, and it gives the root
+  // the icon actually renders in. Refs don't run on the server: server-rendered
+  // HTML needs iconAnimationCss in the page's own CSS to spin before hydration.
   const animated = hasIconAnimation(body)
   const userRef = (filteredAttributes as { ref?: React.Ref<SVGSVGElement> }).ref
   // eslint-disable-next-line react-hooks/rules-of-hooks
