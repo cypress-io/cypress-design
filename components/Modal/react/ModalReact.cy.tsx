@@ -233,6 +233,36 @@ describe('Modal', () => {
     cy.findByRole('button', { name: 'Rename' }).should('have.focus')
   })
 
+  it('returns focus to the trigger when an autofocused child re-renders the parent', () => {
+    const Field = ({ onMount }: { onMount: () => void }) => {
+      const mounted = React.useRef(false)
+      React.useLayoutEffect(() => {
+        if (mounted.current) return
+        mounted.current = true
+        onMount()
+      })
+      return <input autoFocus aria-label="Name" />
+    }
+    const Rerendering = () => {
+      const [show, setShow] = React.useState(false)
+      const [, setRenders] = React.useState(0)
+      return (
+        <>
+          <button onClick={() => setShow(true)}>Open Modal</button>
+          <Modal show={show} title="Rename" onClose={() => setShow(false)}>
+            <Field onMount={() => setRenders((n) => n + 1)} />
+          </Modal>
+        </>
+      )
+    }
+    mount(<Rerendering />)
+    cy.findByRole('button', { name: 'Open Modal' }).click()
+    cy.findByRole('textbox', { name: 'Name' }).should('have.focus')
+    cy.findByRole('button', { name: 'Close' }).click()
+    cy.findByRole('dialog').should('not.exist')
+    cy.findByRole('button', { name: 'Open Modal' }).should('have.focus')
+  })
+
   it('returns focus to the first trigger when a modal replaces another', () => {
     const Steps = () => {
       const [step, setStep] = React.useState<0 | 1 | 2>(0)

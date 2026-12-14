@@ -126,9 +126,16 @@ const Modal: React.FC<ModalProps> = ({
   // layout effect, the modal's children have mounted and an `autoFocus` field
   // may already hold focus.
   // It's only a candidate until the effect commits it, so a render React
-  // throws away can't leave a stale trigger behind.
+  // throws away can't leave a stale trigger behind. A read from inside this
+  // dialog never replaces it: once focus is in the modal, the trigger read
+  // before is the one to keep, whenever React runs the effect.
   const pendingTrigger = React.useRef<FocusTarget[]>([])
-  if (show && !focusReturn.open) pendingTrigger.current = focusReturn.read()
+  if (show && !focusReturn.open) {
+    const read = focusReturn.read()
+    if (!dialogRef.current?.contains(read[0] ?? null)) {
+      pendingTrigger.current = read
+    }
+  }
 
   React.useEffect(() => {
     const dialog = dialogRef.current
