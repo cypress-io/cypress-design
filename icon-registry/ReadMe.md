@@ -53,13 +53,14 @@ iconSet.forEach((icon) => {
 
 ## Animated icons
 
-A few icons move: `status-running-outline`, `status-running-simple` and `status-failing-outline`. Their markup has classes such as `cy-icon-spin`, but no CSS: one `<style>` per icon would restyle the whole page each time an icon mounts or unmounts. `@cypress-design/react-icon` registers the CSS for you. If you render the registry markup yourself, register it once per document, or per shadow root the icons render in:
+A few icons move: `status-running-outline`, `status-running-simple` and `status-failing-outline`. Their markup has classes such as `cy-icon-spin`, but no CSS: one `<style>` per icon would restyle the whole page each time an icon mounts or unmounts. `@cypress-design/react-icon` and `@cypress-design/vue-icon` register the CSS for you. If you render the registry markup yourself, register it once per document, or per shadow root the icons render in:
 
 ```ts
 import { ensureIconAnimationStyles } from '@cypress-design/icon-registry'
 
 // Safe to call on every render: later calls for a root only check the styles
 // are still there, and add them back if something removed them
+ensureIconAnimationStyles(svgElement) // whichever root the icon renders in
 ensureIconAnimationStyles() // the document
 ensureIconAnimationStyles(shadowRoot)
 ```

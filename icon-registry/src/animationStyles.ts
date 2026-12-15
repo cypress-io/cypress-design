@@ -53,21 +53,62 @@ function getSharedSheet(doc: Document): CSSStyleSheet | undefined {
   return sheet
 }
 
+// Node types, as numbers so this runs without DOM globals
+const ELEMENT_NODE = 1
+const DOCUMENT_NODE = 9
+const DOCUMENT_FRAGMENT_NODE = 11
+
+function getStyleRoot(element: Element): Document | ShadowRoot | null {
+  const root = element.getRootNode()
+  // nodeType rather than instanceof, so elements in an iframe match
+  if (root.nodeType === DOCUMENT_NODE) return root as Document
+  if (root.nodeType === DOCUMENT_FRAGMENT_NODE && 'host' in root)
+    return root as ShadowRoot
+  return null
+}
+
 /**
- * Registers `iconAnimationCss` once in `root`: the document, or the shadow root
+ * Registers `iconAnimationCss` once in a root: the document, or the shadow root
  * an icon renders in. Later calls for the same root only check that the
  * styles are still there, without changing the DOM, and the styles are never
  * removed, so mounting and unmounting animated icons doesn't change the page's
  * stylesheets. If something else removed them, the next call adds them back.
  *
+ * Pass the rendered icon element to register in whichever root it's in. An
+ * element in a detached tree registers in its document, and again on the next
+ * frame in case the tree was then attached to a shadow root. Pass a document or
+ * shadow root to register there directly. Without an argument, it registers in
+ * `document`, and does nothing outside a browser.
+ *
  * Uses a shared constructed stylesheet in `adoptedStyleSheets` where the
  * browser supports it, and a single `<style data-cy-icon-animations>`
- * otherwise. Without `root`, it registers in `document`, and does nothing
- * outside a browser.
+ * otherwise.
  */
-export function ensureIconAnimationStyles(root?: Document | ShadowRoot): void {
-  const target = root ?? (typeof document === 'undefined' ? null : document)
-  if (!target || isStillRegistered(target)) return
+export function ensureIconAnimationStyles(
+  rootOrElement?: Document | ShadowRoot | Element,
+): void {
+  if (rootOrElement?.nodeType === ELEMENT_NODE) {
+    const element = rootOrElement as Element
+    const root = getStyleRoot(element)
+    if (root) {
+      registerIn(root)
+      return
+    }
+    registerIn(element.ownerDocument)
+    element.ownerDocument.defaultView?.requestAnimationFrame(() => {
+      const laterRoot = getStyleRoot(element)
+      if (laterRoot) registerIn(laterRoot)
+    })
+    return
+  }
+  const target =
+    (rootOrElement as Document | ShadowRoot | undefined) ??
+    (typeof document === 'undefined' ? null : document)
+  if (target) registerIn(target)
+}
+
+function registerIn(target: Document | ShadowRoot): void {
+  if (isStillRegistered(target)) return
 
   const doc =
     target.nodeType === 9 ? (target as Document) : target.ownerDocument!
