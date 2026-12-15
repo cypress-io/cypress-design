@@ -241,7 +241,7 @@ export interface GroupStoryControls {
 export function groupAssertions(
   mountGroup: (options?: GroupStoryOptions) => GroupStoryControls,
 ): void {
-  describe('TooltipGroup', () => {
+  describe('Tooltip.Group', () => {
     it('keeps only one tooltip open at a time', () => {
       mountGroup()
       cy.contains('Trigger One').realHover()

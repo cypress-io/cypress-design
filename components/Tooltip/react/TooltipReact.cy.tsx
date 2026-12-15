@@ -12,7 +12,6 @@ import assertions, {
   type GroupStoryOptions,
 } from '../assertions'
 import Tooltip, { type TooltipDelay } from './Tooltip'
-import TooltipGroup from './TooltipGroup'
 
 const TooltipStoryMulti = ({
   color = 'light',
@@ -124,7 +123,7 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
         setFirstOpen = setOpen
         return (
           <div className="m-4 flex flex-col gap-20">
-            <TooltipGroup {...options}>
+            <Tooltip.Group {...options}>
               {GROUP_ITEMS.map((item) => (
                 <Tooltip
                   key={item}
@@ -155,7 +154,7 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
                   Trigger {item}
                 </Tooltip>
               ))}
-            </TooltipGroup>
+            </Tooltip.Group>
           </div>
         )
       }

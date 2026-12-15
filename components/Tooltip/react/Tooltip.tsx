@@ -19,7 +19,7 @@ import {
   OffsetOptions,
   ShiftOptions,
 } from '@floating-ui/react'
-import { TooltipGroupContext } from './TooltipGroup'
+import TooltipGroup, { TooltipGroupContext } from './TooltipGroup'
 
 interface TooltipProps {
   /**
@@ -72,7 +72,7 @@ interface TooltipProps {
   offsetOptions?: OffsetOptions | number
   /**
    * Milliseconds to wait before opening and closing on hover. A number applies
-   * to both. Keyboard focus always opens immediately. Inside a `TooltipGroup`,
+   * to both. Keyboard focus always opens immediately. Inside a `Tooltip.Group`,
    * this overrides the group's delay, and the open delay is skipped while
    * another tooltip in the group is open.
    */
@@ -309,4 +309,7 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
   )
 }
 
-export default Tooltip
+// The group ships as a static property, not a named export, so the CommonJS
+// build stays `module.exports = Tooltip` and `require()` keeps returning the
+// component.
+export default Object.assign(Tooltip, { Group: TooltipGroup })
