@@ -98,7 +98,7 @@ export const MyButtonWithIcon = () => {
 
 ## Animated icons
 
-`status-running-outline`, `status-running-simple` and `status-failing-outline` spin or pulse. The first animated icon to render adds one stylesheet to the document, or to the shadow root it renders in, and every later one reuses it. You don't need `@cypress-design/css` for them to move, and they stop when the user asks for reduced motion.
+`status-running-outline`, `status-running-simple` and `status-failing-outline` spin or pulse. The first animated icon to render adds one stylesheet to the document, or to the shadow root it renders in, and every later one reuses it. An icon rendered into a detached tree is checked again on the next frame, in case the tree was attached to a shadow root. If you attach it to a shadow root later than that, register the styles there yourself with `ensureIconAnimationStyles(shadowRoot)`, also exported from this package. You don't need `@cypress-design/css` for them to move, and they stop when the user asks for reduced motion.
 
 With server rendering, the stylesheet only arrives once React hydrates the page, so the icons sit still until then. To have them move from the first paint, ship the CSS with your page's own styles:
 

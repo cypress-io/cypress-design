@@ -118,7 +118,9 @@ export const compileReactIconProperties = ({
     },
     className: undefined as string | undefined,
     ...filteredAttributes, // add all standard attributes back to the svg tag
-    ref,
+    // Only when set, so callers that spread these props over their own don't
+    // lose a React 19 `ref` prop
+    ...(ref ? { ref } : {}),
   }
 
   if (attributes.className) {
