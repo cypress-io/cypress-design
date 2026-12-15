@@ -94,6 +94,15 @@ module.exports = TailwindConfig([
 ])
 ```
 
+Besides the files you pass, `TailwindConfig()` scans the installed `@cypress-design/react-*` and `@cypress-design/constants-*` packages (`dist/*.umd.js` only), so the classes the React components render are always generated. It skips every other `@cypress-design` package, such as `icon-registry` and the deprecated `vue-*` packages. If you still use a `vue-*` package, add its files yourself:
+
+```js
+module.exports = TailwindConfig([
+  './src/**/*.{vue,js,ts,jsx,tsx}',
+  './node_modules/@cypress-design/vue-*/dist/*.@(js|css)',
+])
+```
+
 ### The explicit way
 
 If you plan on configuring

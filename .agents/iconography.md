@@ -19,6 +19,15 @@ For illustration craft (style, framing, lighting, theme, and guidelines), see [i
 - Apply this to `strokeWidth="2"` on every `<svg>` line icon. SVGs should use `stroke="currentColor"`, `fill="none"`, `strokeLinecap="round"`, `strokeLinejoin="round"`.
 - Brand logos are exempt — leave them as-is.
 
+## Animating a registry icon
+
+An icon in `icon-registry/icons-static/` that moves (the `status-running-*` and `status-failing-*` icons) carries its animation in a `<style>` inside the SVG, so it runs where the design system's CSS isn't loaded. Copy the `<style>` from `icon-registry/icons-static/status-running-outline_x16.svg` and keep to these rules:
+
+- **Animate only `transform` or `opacity`.** The browser runs those off the main thread. SMIL `<animate>` and animated geometry or `stroke-dashoffset` restyle and repaint the page every frame.
+- **Use the same rule text for a class in every file.** An inline `<style>` applies to the whole HTML page, so two icons that define `.cy-icon-spin` differently override each other. Prefix keyframe and class names with `cy-`, and center with `transform-box: fill-box; transform-origin: center` rather than a per-size pixel origin.
+- **Put the animation class on a direct child of `<svg>`**, alongside `icon-dark` or `icon-light`. The color classes only reach direct children, so wrapping the shape in a `<g>` drops its color prop.
+- **Stop it under `@media (prefers-reduced-motion: reduce)`.** SVGO's `inlineStyles` would delete that block, so it's off in `icon-registry/svgo.config.js`.
+
 ## Two-tone icons: coloring the light and dark layers
 
 Some `icon-registry` icons are two-tone — a `currentColor`-driven layer plus a second "light" layer (some ship a hardcoded light-mode hex baked into the path itself, e.g. earth's `fill="#D0D2E0"`). That reads fine on a light background but renders as a wrong-toned blob the moment the icon sits on a dark surface — it needs an explicit color, not just inheriting `color`.

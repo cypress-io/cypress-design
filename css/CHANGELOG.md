@@ -1,5 +1,13 @@
 # @cypress-design/css
 
+## 2.1.0
+
+### Minor Changes
+
+- [#850](https://github.com/cypress-io/cypress-design/pull/850) [`f090b96`](https://github.com/cypress-io/cypress-design/commit/f090b967490f2e5ac87b029d074fe72d325f369c) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - `TailwindConfig()` now scans only the `@cypress-design/react-*` and `@cypress-design/constants-*` packages (`dist/*.umd.js`) instead of every sibling `@cypress-design` package. Consumer Tailwind builds read about 58% fewer bytes and emit less CSS, and every class a React component renders is still generated.
+
+  The preset no longer scans `icon-registry`, the deprecated `vue-*` packages, or tooling packages. If you still use a `vue-*` package, add `'./node_modules/@cypress-design/vue-*/dist/*.@(js|css)'` to the files you pass to `TailwindConfig()`.
+
 ## 2.0.0
 
 ### Major Changes

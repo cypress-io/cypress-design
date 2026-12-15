@@ -75,4 +75,56 @@ describe('StatusIcon', () => {
     mount(<StatusIconStory />)
     cy.percySnapshot()
   })
+
+  describe('animation', () => {
+    const animatedIcons = [
+      { status: 'running', variant: 'outline', size: '24' },
+      { status: 'failing', variant: 'outline', size: '16' },
+      { status: 'running', variant: 'simple', size: '8' },
+      { status: 'running', variant: 'simple', size: '4' },
+    ] as const
+
+    const setReducedMotion = (value: 'reduce' | '') =>
+      Cypress.automation('remote:debugger:protocol', {
+        command: 'Emulation.setEmulatedMedia',
+        params: { features: [{ name: 'prefers-reduced-motion', value }] },
+      })
+
+    afterEach(() => {
+      cy.wrap(setReducedMotion(''))
+    })
+
+    animatedIcons.forEach(({ status, variant, size }) => {
+      it(`animates ${status} ${variant} at ${size} with CSS, not SMIL`, () => {
+        mount(<StatusIcon status={status} variant={variant} size={size} />)
+        cy.get('svg animate').should('not.exist')
+        cy.document().should((doc) => {
+          expect(doc.getAnimations()).to.have.length(1)
+          expect(doc.getAnimations()[0].playState).to.eq('running')
+        })
+      })
+
+      it(`stops ${status} ${variant} at ${size} under prefers-reduced-motion`, () => {
+        cy.wrap(setReducedMotion('reduce'))
+        mount(<StatusIcon status={status} variant={variant} size={size} />)
+        cy.get('svg').should('exist')
+        cy.document().should((doc) => {
+          expect(doc.getAnimations()).to.have.length(0)
+        })
+      })
+    })
+
+    // Icon color classes target direct children of the <svg>, so the
+    // animated element has to stay one to pick up the status color.
+    it('colors the spinning arc with the status color', () => {
+      mount(<StatusIcon status="running" variant="outline" size="16" />)
+      cy.get('svg').then(($svg) => {
+        const arc = $svg[0].querySelector('.cy-icon-spin')
+        expect(arc?.parentElement).to.eq($svg[0])
+        expect(getComputedStyle(arc as Element).stroke).not.to.eq(
+          getComputedStyle($svg[0]).color,
+        )
+      })
+    })
+  })
 })
