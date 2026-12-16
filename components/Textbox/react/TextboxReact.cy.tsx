@@ -439,6 +439,100 @@ describe('Suffix', () => {
     cy.get('input').should('not.have.focus')
   })
 
+  it('keeps focus and value while the suffix appears and disappears', () => {
+    function SearchField() {
+      const [query, setQuery] = React.useState('')
+      return (
+        <Textbox
+          aria-label="Search specs"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          suffix={
+            query ? (
+              <button type="button" onClick={() => setQuery('')}>
+                Clear
+              </button>
+            ) : null
+          }
+        />
+      )
+    }
+    let original: HTMLInputElement
+    mount(<SearchField />)
+    cy.get('input').then(($input) => {
+      original = $input[0] as HTMLInputElement
+    })
+    cy.get('input').focus().type('log')
+    cy.contains('button', 'Clear').should('exist')
+    cy.get('input').should('have.value', 'log').and('have.focus')
+    cy.get('input').type('{selectall}{backspace}')
+    cy.contains('button', 'Clear').should('not.exist')
+    cy.get('input').should('have.value', '').and('have.focus')
+    cy.get('input').should(($input) => {
+      expect($input[0], 'same input element').to.equal(original)
+    })
+  })
+
+  it('links the labels to the input when id is passed as undefined', () => {
+    mountWithSuffix({ id: undefined, labelLeft: 'Specs' })
+    cy.get('input')
+      .invoke('attr', 'id')
+      .should('be.a', 'string')
+      .then((id) => {
+        cy.contains('label', 'Specs').should('have.attr', 'for', id)
+      })
+    cy.contains('label', 'Specs').click()
+    cy.get('input').should('have.focus')
+  })
+
+  it('does not style the field as disabled for a disabled suffix button', () => {
+    mount(
+      <div className="flex w-96 flex-col gap-4 p-4">
+        <div data-cy="plain">
+          <Textbox aria-label="Plain" iconLeft={IconShapeLightningBolt} />
+        </div>
+        <div data-cy="disabled-input">
+          <Textbox
+            aria-label="Disabled input"
+            iconLeft={IconShapeLightningBolt}
+            disabled
+            suffix={<button type="button">Clear</button>}
+          />
+        </div>
+        <div data-cy="disabled-button">
+          <Textbox
+            aria-label="With disabled button"
+            iconLeft={IconShapeLightningBolt}
+            suffix={
+              <button type="button" disabled>
+                Clear
+              </button>
+            }
+          />
+        </div>
+      </div>,
+    )
+    const look = (selector: string) =>
+      cy.get(`${selector} > *`).then(($field) => {
+        const field = $field[0]
+        const icon = field.querySelector('svg')!
+        return {
+          background: getComputedStyle(field).backgroundColor,
+          border: getComputedStyle(field).borderTopColor,
+          cursor: getComputedStyle(field).cursor,
+          icon: getComputedStyle(icon).color,
+        }
+      })
+    look('[data-cy=plain]').then((plain) => {
+      look('[data-cy=disabled-button]').should('deep.equal', plain)
+      look('[data-cy=disabled-input]').then((disabled) => {
+        expect(disabled.cursor).to.equal('not-allowed')
+        expect(disabled.background).not.to.equal(plain.background)
+        expect(disabled.icon).not.to.equal(plain.icon)
+      })
+    })
+  })
+
   it('keeps the field height, padding, and invalid styling', () => {
     mount(
       <div className="flex w-96 flex-col gap-4 p-4">

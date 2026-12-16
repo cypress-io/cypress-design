@@ -35,11 +35,15 @@ Interactive content inside a `<label>` would join the input's accessible name, a
 - **Name** — the icons and input sit in a `<label className="contents">` inside the input container, so the box model matches the no-suffix tree. `labelLeft` / `labelRight` render as `<label htmlFor>` elements pointing at the input's `id` (the caller's `id`, or `useId()`).
 - **Click-to-focus** — the wrapper's `onMouseDown` focuses the input unless the press started on a label or an interactive element inside the field. It calls `preventDefault()` so the input doesn't blur and refocus.
 
+The layout switches on whether `suffix` is passed (`!== undefined`), not on whether it has content: switching between the `<label>` and `<div>` trees would remount the input and drop its focus. An empty suffix (`null`, `false`, `''`) renders no slot, so it adds no gap.
+
+The `has-[…]` state selectors name `input` (`has-[input:disabled]`, `has-[input:placeholder-shown]`) so a disabled button or an input inside the suffix doesn't restyle the field.
+
 The suffix itself sits in the input container after `iconRight`, so the container's padding and the wrapper's height are the same with and without it. The no-suffix tree is unchanged, so existing selectors and markup snapshots keep working.
 
 ## State handling is CSS-only
 
-State is driven by CSS pseudo-classes on the wrapper, not by a JS state prop or a discrete state key in constants. The variant class lookup is always `${theme}-${variant}-default`; the class string for that key includes modifiers like `hover:`, `focus-within:`, `has-[:disabled]:`, and `has-[:placeholder-shown]:` that the browser applies automatically.
+State is driven by CSS pseudo-classes on the wrapper, not by a JS state prop or a discrete state key in constants. The variant class lookup is always `${theme}-${variant}-default`; the class string for that key includes modifiers like `hover:`, `focus-within:`, `has-[input:disabled]:`, and `has-[input:placeholder-shown]:` that the browser applies automatically.
 
 Consequences:
 

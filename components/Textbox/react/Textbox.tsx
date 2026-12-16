@@ -55,11 +55,15 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
     )
     const generatedId = React.useId()
     const inputId = rest.id ?? generatedId
-    const hasSuffix =
-      suffix !== undefined && suffix !== null && suffix !== false
+    // The layout follows whether `suffix` is passed, not whether it has
+    // content, so `suffix={query ? <Button /> : null}` keeps the same tree and
+    // the input isn't remounted (losing focus) as the slot fills and empties.
+    const hasSuffix = suffix !== undefined
+    const hasSuffixContent =
+      suffix !== null && suffix !== false && suffix !== ''
 
     // Build variant class key: theme-variant-default
-    // Disabled state is handled by CSS has-[:disabled]: pseudo-class
+    // Disabled state is handled by CSS has-[input:disabled]: pseudo-class
     const variantKey =
       `${theme}-${variant}-default` as keyof typeof TextboxConstants.CssVariantClasses
 
@@ -99,7 +103,7 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
     )
 
     // Get icon color classes
-    // Disabled state is handled by CSS has-[:disabled]: pseudo-class
+    // Disabled state is handled by CSS has-[input:disabled]: pseudo-class
     const iconColorKey =
       `${theme}-${variant}-default` as keyof typeof TextboxConstants.CssIconColorClasses
     const iconColorClasses = TextboxConstants.CssIconColorClasses[iconColorKey]
@@ -184,8 +188,8 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
           disabled={disabled}
           placeholder={placeholder}
           aria-invalid={ariaInvalidValue}
-          {...(hasSuffix ? { id: inputId } : {})}
           {...rest}
+          {...(hasSuffix ? { id: inputId } : {})}
         />
         {renderIcon(IconRight)}
       </>
@@ -224,7 +228,9 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
         {labelLeft && renderLabel('left', labelLeft)}
         <div className={inputContainerClasses}>
           <label className="contents">{fieldContent}</label>
-          <div className="flex shrink-0 items-center gap-2">{suffix}</div>
+          {hasSuffixContent && (
+            <div className="flex shrink-0 items-center gap-2">{suffix}</div>
+          )}
         </div>
         {labelRight && renderLabel('right', labelRight)}
       </div>
