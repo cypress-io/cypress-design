@@ -5,6 +5,8 @@ import {
   ButtonProps,
   DefaultSize,
   DefaultVariant,
+  CssAriaDisabledStaticClasses,
+  CssAriaDisabledVariantClassesTable,
   CssLoadingClasses,
   CssLoadingIndicatorSizeClassesTable,
   CssSizeClassesTable,
@@ -66,9 +68,11 @@ function findLeadingIcon(content: HTMLElement): Element | null {
 
 // Box of the icon relative to the root's padding box, in CSS pixels even
 // when an ancestor is scaled
-function measureIcon(root: HTMLElement, icon: Element): IconBox {
+function measureIcon(root: HTMLElement, icon: Element): IconBox | null {
   const rootRect = root.getBoundingClientRect()
   const iconRect = icon.getBoundingClientRect()
+  // A hidden icon (`display: none`, `hidden md:inline`) has nothing to cover
+  if (!iconRect.width || !iconRect.height) return null
   const scale = root.offsetWidth ? rootRect.width / root.offsetWidth : 1
   return {
     left: (iconRect.left - rootRect.left) / scale - root.clientLeft,
@@ -91,9 +95,11 @@ function sameBox(a: IconBox | null, b: IconBox | null) {
 }
 
 function setRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
-  if (typeof ref === 'function') ref(value)
-  else if (ref) (ref as React.MutableRefObject<T | null>).current = value
+  if (typeof ref === 'function') return ref(value) as unknown
+  if (ref) (ref as React.MutableRefObject<T | null>).current = value
 }
+
+const SUPPORTS_REF_CLEANUP = parseInt(React.version, 10) >= 19
 
 // React 19 moved `ref` from the element onto its props
 function getElementRef(element: React.ReactElement) {
@@ -128,8 +134,8 @@ function mergeChildProps(
 export const Button = React.forwardRef<
   HTMLButtonElement | HTMLAnchorElement,
   ReactButtonProps
->(function Button(
-  {
+>(function Button(props, ref) {
+  const {
     variant = DefaultVariant,
     size = DefaultSize,
     disabled = false,
@@ -141,9 +147,14 @@ export const Button = React.forwardRef<
     type = 'button',
     square = false,
     ...rest
-  },
-  ref,
-) {
+  } = props
+
+  // Once a Button takes `loading`, even as `undefined` (`loading={query?.busy}`),
+  // it keeps the wrapped content for good, so toggling never remounts it
+  const loadingAwareRef = React.useRef(false)
+  if ('loading' in props) loadingAwareRef.current = true
+  const loadingAware = loadingAwareRef.current
+
   const blocked = disabled || !!loading
 
   // Determine if we should use the disabled variant
@@ -161,6 +172,10 @@ export const Button = React.forwardRef<
     variant === 'disabled' ||
     variant === 'outline-disabled' ||
     variant === 'disabled-dark-mode'
+  // Everything but `loading` disables natively. A loading button stays
+  // focusable (a native `disabled` would drop keyboard focus to <body>), so it
+  // is disabled with `aria-disabled` and blocked clicks instead.
+  const nativeDisabled = finalDisabled && !(loading && !disabled)
 
   const child =
     asChild && React.isValidElement(children)
@@ -173,20 +188,41 @@ export const Button = React.forwardRef<
   const contentRef = React.useRef<HTMLSpanElement>(null)
   const [iconBox, setIconBox] = React.useState<IconBox | null>(null)
 
-  // Runs after every render while loading, and only sets state when the
-  // icon's box changed, so it settles after one extra render (before paint)
-  useIsomorphicLayoutEffect(() => {
+  const remeasure = React.useCallback(() => {
     const icon =
       loading && contentRef.current && findLeadingIcon(contentRef.current)
     const next =
       icon && rootRef.current ? measureIcon(rootRef.current, icon) : null
-    if (!sameBox(next, iconBox)) setIconBox(next)
-  })
+    setIconBox((prev) => (sameBox(prev, next) ? prev : next))
+  }, [loading])
+
+  // Runs after every render while loading, and only sets state when the
+  // icon's box changed, so it settles after one extra render (before paint)
+  useIsomorphicLayoutEffect(remeasure)
+
+  // Layout can change without a render (resize, font load), so follow it
+  React.useEffect(() => {
+    const root = rootRef.current
+    if (!loading || !root || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(remeasure)
+    observer.observe(root)
+    if (contentRef.current) {
+      const icon = findLeadingIcon(contentRef.current)
+      if (icon) observer.observe(icon)
+    }
+    return () => observer.disconnect()
+  }, [loading, remeasure])
 
   const iconMode = !!loading && !!iconBox
 
   // The indicator is positioned against the root. Don't override a position
   // the consumer set: Tailwind's `relative` would win and move the button.
+  // Elements blocked without a native `disabled` get the `disabled:` styles
+  // through `aria-disabled`. A disabled `href` link keeps its old look.
+  const ariaDisabled = asChild
+    ? finalDisabled && !(child?.type === 'button' && nativeDisabled)
+    : !!loading && !nativeDisabled
+
   const needsPositionedRoot =
     !!loading && !POSITION_CLASS.test(clsx(className, childClassName))
 
@@ -196,6 +232,8 @@ export const Button = React.forwardRef<
     CssSizeClassesTable[size],
     CssSizeClassesTableSquare[size][square ? 'square' : 'wide'],
     needsPositionedRoot && CssLoadingClasses.root,
+    ariaDisabled && CssAriaDisabledStaticClasses,
+    ariaDisabled && CssAriaDisabledVariantClassesTable[finalVariant],
     className,
   )
 
@@ -221,35 +259,45 @@ export const Button = React.forwardRef<
   ) : null
 
   // Buttons that never take `loading` keep the content as direct children
-  const finalContent =
-    loading === undefined ? (
-      content
-    ) : (
-      <>
-        <span
-          ref={contentRef}
-          className={clsx(
-            CssLoadingClasses.content,
-            loading &&
-              (iconMode
-                ? CssLoadingClasses.contentIcon
-                : CssLoadingClasses.contentLabel),
-          )}
-        >
-          {content}
-        </span>
-        {indicator}
-      </>
-    )
+  const finalContent = !loadingAware ? (
+    content
+  ) : (
+    <>
+      <span
+        ref={contentRef}
+        className={clsx(
+          CssLoadingClasses.content,
+          loading &&
+            (iconMode
+              ? CssLoadingClasses.contentIcon
+              : CssLoadingClasses.contentLabel),
+        )}
+      >
+        {content}
+      </span>
+      {indicator}
+    </>
+  )
 
   const busyProps = loading ? { 'aria-busy': true } : {}
 
   const childRef = child ? getElementRef(child) : undefined
+  // Passes the node to the forwarded and child refs. On React 19 it returns
+  // a cleanup that runs theirs, or clears them, as React would on its own.
   const mergedRef = React.useCallback(
     (node: HTMLButtonElement | HTMLAnchorElement | null) => {
       rootRef.current = node
-      setRef(ref, node)
-      setRef(childRef, node)
+      const refs = [ref, childRef as React.Ref<typeof node> | undefined]
+      const cleanups = refs.map((r) => setRef(r, node))
+      if (!SUPPORTS_REF_CLEANUP || !node) return
+      return () => {
+        rootRef.current = null
+        refs.forEach((r, i) => {
+          const cleanup = cleanups[i]
+          if (typeof cleanup === 'function') cleanup()
+          else setRef(r, null)
+        })
+      }
     },
     [ref, childRef],
   )
@@ -278,7 +326,7 @@ export const Button = React.forwardRef<
               'aria-disabled': true,
               onClick: preventClick,
               onAuxClick: preventClick,
-              ...(nativeButton ? { disabled: true } : {}),
+              ...(nativeButton && nativeDisabled ? { disabled: true } : {}),
             }
           : {}),
         className: clsx(classes, childClassName),
@@ -296,11 +344,11 @@ export const Button = React.forwardRef<
     ref: mergedRef,
     href,
     className: classes,
-    disabled: finalDisabled,
-    ...(finalDisabled && href ? { 'aria-disabled': true } : {}),
-    ...(loading && href
-      ? { onClick: preventClick, onAuxClick: preventClick }
+    disabled: nativeDisabled,
+    ...((finalDisabled && href) || ariaDisabled
+      ? { 'aria-disabled': true }
       : {}),
+    ...(loading ? { onClick: preventClick, onAuxClick: preventClick } : {}),
     ...busyProps,
   }
   return React.createElement(href ? 'a' : 'button', elementProps, finalContent)
