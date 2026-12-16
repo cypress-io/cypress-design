@@ -1,5 +1,15 @@
 # @cypress-design/react-statusicon
 
+## 1.2.2
+
+### Patch Changes
+
+- [#859](https://github.com/cypress-io/cypress-design/pull/859) [`0c9d0b8`](https://github.com/cypress-io/cypress-design/commit/0c9d0b88d36def738461334a817e44a0d9993a91) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Mounting or unmounting a running or failing status icon no longer restyles the whole page. The icons share one stylesheet per document or shadow root, added the first time an animated icon renders.
+
+- Updated dependencies [[`0c9d0b8`](https://github.com/cypress-io/cypress-design/commit/0c9d0b88d36def738461334a817e44a0d9993a91), [`0c9d0b8`](https://github.com/cypress-io/cypress-design/commit/0c9d0b88d36def738461334a817e44a0d9993a91)]:
+  - @cypress-design/icon-registry@3.9.0
+  - @cypress-design/react-icon@3.9.0
+
 ## 1.2.1
 
 ### Patch Changes

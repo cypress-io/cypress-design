@@ -1,5 +1,17 @@
 # @cypress-design/react-tooltip
 
+## 2.4.0
+
+### Minor Changes
+
+- [#841](https://github.com/cypress-io/cypress-design/pull/841) [`f7687de`](https://github.com/cypress-io/cypress-design/commit/f7687deb53eb2d86a6b367d53619584ce55feae1) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Tooltip: add `delay` (milliseconds before opening and closing on hover; a number sets both, or pass `{ open, close }`) and `hideArrow`. Keyboard focus still opens the tooltip immediately. Exports the `TooltipDelay` type.
+
+  A tooltip disabled while open no longer reappears when it is enabled again.
+
+- [#841](https://github.com/cypress-io/cypress-design/pull/841) [`f7687de`](https://github.com/cypress-io/cypress-design/commit/f7687deb53eb2d86a6b367d53619584ce55feae1) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Tooltip: add `Tooltip.Group`. Tooltips inside a group share an open state: only one is open at a time, and once one is open, the next opens without waiting for the open delay. The group takes `delay` (used by tooltips that don't set their own) and `timeoutMs` (how long it keeps skipping the open delay after the last tooltip closes).
+
+  Exports the `TooltipGroupProps` type. The group is a property of the default export rather than a named export, so CommonJS `require('@cypress-design/react-tooltip')` still returns the component.
+
 ## 2.3.1
 
 ### Patch Changes

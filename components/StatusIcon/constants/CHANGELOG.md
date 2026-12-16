@@ -1,5 +1,11 @@
 # @cypress-design/constants-statusicon
 
+## 1.1.0
+
+### Minor Changes
+
+- [#859](https://github.com/cypress-io/cypress-design/pull/859) [`0c9d0b8`](https://github.com/cypress-io/cypress-design/commit/0c9d0b88d36def738461334a817e44a0d9993a91) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - The running and failing icon markup no longer carries its own `<style>`. If you render this markup yourself, call `ensureIconAnimationStyles()` from `@cypress-design/icon-registry` so the icons keep animating.
+
 ## 1.0.4
 
 ### Patch Changes

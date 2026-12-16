@@ -28,7 +28,7 @@
   "dependencies": {
     "@cypress-design/vue-button": "workspace:^1.13.2",
     "@cypress-design/vue-checkbox": "workspace:^1.2.2",
-    "@cypress-design/vue-icon": "workspace:^3.6.1",
+    "@cypress-design/vue-icon": "workspace:^3.6.2",
     "@cypress-design/vue-tabs": "workspace:^1.2.6",
     "@cypress-design/vue-tag": "workspace:^1.1.2",
     "@cypress-design/vue-textbox": "workspace:^1.0.3"
