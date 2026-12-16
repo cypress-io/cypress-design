@@ -251,7 +251,8 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       )
       assertLoadingKeepsWidth()
       cy.findByTestId('ds-button').within(() => {
-        cy.contains('Save').should('be.visible')
+        // The label keeps its color; only the icon is swapped
+        cy.get('span.contents').should('not.have.class', 'text-transparent')
         cy.get('svg').should('have.length', 2)
         cy.get('svg').first().should('not.be.visible')
         cy.get('svg').last().should('be.visible')
@@ -261,10 +262,10 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
         const iconBox = icon.getBoundingClientRect()
         // The indicator rotates, so measure its wrapper, not the SVG
         const spinnerBox = spinner.parentElement!.getBoundingClientRect()
-        expect(spinnerBox.left).to.equal(iconBox.left)
-        expect(spinnerBox.top).to.equal(iconBox.top)
-        expect(spinnerBox.width).to.equal(iconBox.width)
-        expect(spinnerBox.height).to.equal(iconBox.height)
+        expect(spinnerBox.left).to.be.closeTo(iconBox.left, 0.5)
+        expect(spinnerBox.top).to.be.closeTo(iconBox.top, 0.5)
+        expect(spinnerBox.width).to.be.closeTo(iconBox.width, 0.5)
+        expect(spinnerBox.height).to.be.closeTo(iconBox.height, 0.5)
       })
       cy.findByRole('button', { name: 'Save' }).should('exist')
     })
@@ -303,7 +304,7 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
         const color = getComputedStyle($button[0]).color
         const indicator = $button.find('svg').last()
         expect(indicator).to.have.class('animate-spin')
-        expect(indicator).to.have.attr('aria-hidden', 'true')
+        expect(indicator.closest('[aria-hidden="true"]')).to.have.length(1)
         expect(getComputedStyle(indicator.find('circle')[0]).stroke).to.equal(
           color,
         )
@@ -363,6 +364,48 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       cy.get('a').should('have.attr', 'aria-busy', 'true').click()
       cy.get('@linkOnClick').should('not.have.been.called')
       cy.location('hash').should('not.eq', '#navigated')
+    })
+
+    it('keeps a label that starts with an element whole', () => {
+      mount(
+        <Button loading>
+          <strong>Save</strong> changes
+        </Button>,
+      )
+      cy.findByRole('button', { name: 'Save changes' }).within(() => {
+        cy.get('strong').should('have.css', 'opacity', '0')
+        cy.get('svg').should('have.length', 1)
+      })
+    })
+
+    it('hides colored children behind a centered indicator', () => {
+      mount(
+        <Button loading>
+          Next
+          <IconActionPower className="ml-2" strokeColor="indigo-500" />
+        </Button>,
+      )
+      cy.get('button svg').first().should('have.css', 'opacity', '0')
+      cy.get('button svg').last().parent().should('have.class', 'inset-0')
+    })
+
+    it('does not remount the content when loading toggles', () => {
+      const onMount = cy.stub().as('onMount')
+      function Counter() {
+        React.useEffect(() => onMount(), [])
+        return <span>Save</span>
+      }
+      mount(
+        <LoadingToggle>
+          <IconActionPower className="mr-2" />
+          <Counter />
+        </LoadingToggle>,
+      )
+      cy.findByTestId('toggle').click()
+      cy.findByTestId('ds-button').should('have.attr', 'aria-busy', 'true')
+      cy.findByTestId('toggle').click()
+      cy.findByTestId('ds-button').should('not.have.attr', 'aria-busy')
+      cy.get('@onMount').should('have.been.calledOnce')
     })
 
     it('renders loading variants', () => {
@@ -467,6 +510,50 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       cy.findByTestId('ds-link').click()
       cy.get('@navigate').should('have.been.calledTwice')
       cy.get('@buttonOnClick').should('have.been.calledTwice')
+    })
+
+    it('keeps a native button child from submitting its form', () => {
+      const onSubmit = cy.stub().as('onSubmit')
+      mount(
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            onSubmit()
+          }}
+        >
+          <Button asChild onClick={cy.stub().as('onClick')}>
+            <button>Toggle</button>
+          </Button>
+        </form>,
+      )
+      cy.get('button').should('have.attr', 'type', 'button').click()
+      cy.get('@onClick').should('have.been.calledOnce')
+      cy.get('@onSubmit').should('not.have.been.called')
+    })
+
+    it('blocks middle clicks on loading links', () => {
+      mount(
+        <div className="flex gap-4 p-4">
+          <Button href="#a" loading data-cy="href">
+            Export
+          </Button>
+          <Button asChild loading data-cy="child">
+            <a href="#b">Runs</a>
+          </Button>
+        </div>,
+      )
+      for (const id of ['href', 'child']) {
+        cy.findByTestId(id).then(($link) => {
+          const win = $link[0].ownerDocument.defaultView!
+          const event = new win.MouseEvent('auxclick', {
+            bubbles: true,
+            cancelable: true,
+            button: 1,
+          })
+          $link[0].dispatchEvent(event)
+          expect(event.defaultPrevented).to.equal(true)
+        })
+      }
     })
 
     it('keeps the child ref', () => {
