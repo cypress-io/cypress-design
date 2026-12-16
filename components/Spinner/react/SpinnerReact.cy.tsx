@@ -22,7 +22,7 @@ describe('Spinner', () => {
     cy.percySnapshot()
   })
 
-  it('announces a status named "Loading" by default', () => {
+  it('renders "Loading" as visually hidden text in a status region by default', () => {
     mount(<Spinner />)
     cy.get('[role="status"]')
       .should('have.length', 1)
@@ -31,14 +31,14 @@ describe('Spinner', () => {
     cy.get('svg').should('have.attr', 'aria-hidden', 'true')
   })
 
-  it('mounts the status empty, then adds the label so it is announced', () => {
+  it('mounts the status region empty, then adds the label', () => {
     const html = renderToStaticMarkup(<Spinner />)
     expect(html).to.include('<span role="status" class="sr-only"></span>')
     mount(<Spinner />)
     cy.get('[role="status"]').should('have.text', 'Loading')
   })
 
-  it('announces a custom label instead of "Loading"', () => {
+  it('renders a custom label in the status region instead of "Loading"', () => {
     mount(<Spinner label="Fetching runs" />)
     cy.get('[role="status"]')
       .should('have.length', 1)
