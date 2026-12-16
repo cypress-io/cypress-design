@@ -6,6 +6,7 @@ one. Vue is deprecated, so a tile missing only its Vue file stays React only.
 Remove a line when its file lands.
 
 - `RunResults/RunStatus` — React only.
+- `Spinner/Label` — React only.
 - `StatusIcon/Animated` — React only.
 - `Tooltip/Delay` — React only.
 - `Tooltip/HideArrow` — React only.
