@@ -20,4 +20,47 @@ describe('Spinner', () => {
     cy.get('svg').should('be.visible')
     cy.percySnapshot()
   })
+
+  it('announces a status named "Loading" by default', () => {
+    mount(<Spinner />)
+    cy.get('[role="status"]')
+      .should('have.length', 1)
+      .and('have.text', 'Loading')
+      .and('have.class', 'sr-only')
+    cy.get('svg').should('have.attr', 'aria-hidden', 'true')
+  })
+
+  it('announces a custom label instead of "Loading"', () => {
+    mount(<Spinner label="Fetching runs" />)
+    cy.get('[role="status"]')
+      .should('have.length', 1)
+      .and('have.text', 'Fetching runs')
+    cy.contains('Loading').should('not.exist')
+  })
+
+  it('renders only the aria-hidden SVG when label is null', () => {
+    mount(
+      <div data-cy="wrapper">
+        <Spinner label={null} />
+      </div>,
+    )
+    cy.get('[role="status"]').should('not.exist')
+    cy.get('[data-cy="wrapper"]')
+      .children()
+      .should('have.length', 1)
+      .first()
+      .should('match', 'svg[aria-hidden="true"]')
+  })
+
+  it('keeps the SVG at 48×48 with the label', () => {
+    mount(
+      <div data-cy="wrapper" className="inline-flex">
+        <Spinner />
+      </div>,
+    )
+    cy.get('svg').invoke('outerWidth').should('eq', 48)
+    cy.get('svg').invoke('outerHeight').should('eq', 48)
+    cy.get('[data-cy="wrapper"]').invoke('outerWidth').should('eq', 48)
+    cy.get('[data-cy="wrapper"]').invoke('outerHeight').should('eq', 48)
+  })
 })
