@@ -499,7 +499,7 @@ Label text or element on the right side
 
 <p><b>type</b> <code class="bg-gray-50 py-[2px] px-[4px] rounded">ReactNode</code></p>
 
-Interactive content after the input, inside the field border but outside its label: buttons keep their own clicks and Tab stops, and clicking empty field space still focuses the input.
+Interactive content after the input, inside the field border but outside its label: buttons keep their own clicks and Tab stops, and clicking empty field space still focuses the input. Pass `null` rather than `undefined` when there is nothing to show, and move focus back to the input when a suffix button removes itself.
 
 ```jsx
 import * as React from 'react'
@@ -509,8 +509,10 @@ import Textbox from '@cypress-design/react-textbox'
 
 export default () => {
   const [query, setQuery] = React.useState('login')
+  const inputRef = React.useRef(null)
   return (
     <Textbox
+      ref={inputRef}
       aria-label="Search specs"
       value={query}
       onChange={(event) => setQuery(event.target.value)}
@@ -521,7 +523,10 @@ export default () => {
             size="24"
             square
             aria-label="Clear search"
-            onClick={() => setQuery('')}
+            onClick={() => {
+              setQuery('')
+              inputRef.current?.focus()
+            }}
           >
             <IconActionDeleteMedium />
           </Button>

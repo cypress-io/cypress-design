@@ -62,8 +62,20 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
     const hasSuffixContent =
       suffix !== null && suffix !== false && suffix !== ''
 
+    const hadSuffix = React.useRef(hasSuffix)
+    const warnedSuffixToggle = React.useRef(false)
+    React.useEffect(() => {
+      if (hadSuffix.current !== hasSuffix && !warnedSuffixToggle.current) {
+        warnedSuffixToggle.current = true
+        console.warn(
+          'Textbox: `suffix` changed between undefined and a value, so the input was remounted and lost focus. Pass `null` when there is nothing to show (for example `suffix={query ? <Button /> : null}`).',
+        )
+      }
+      hadSuffix.current = hasSuffix
+    }, [hasSuffix])
+
     // Build variant class key: theme-variant-default
-    // Disabled state is handled by CSS has-[input:disabled]: pseudo-class
+    // Disabled state is handled by CSS has-[input:disabled]: selectors
     const variantKey =
       `${theme}-${variant}-default` as keyof typeof TextboxConstants.CssVariantClasses
 
@@ -103,7 +115,7 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
     )
 
     // Get icon color classes
-    // Disabled state is handled by CSS has-[input:disabled]: pseudo-class
+    // Disabled state is handled by CSS has-[input:disabled]: selectors
     const iconColorKey =
       `${theme}-${variant}-default` as keyof typeof TextboxConstants.CssIconColorClasses
     const iconColorClasses = TextboxConstants.CssIconColorClasses[iconColorKey]
@@ -229,7 +241,12 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
         <div className={inputContainerClasses}>
           <label className="contents">{fieldContent}</label>
           {hasSuffixContent && (
-            <div className="flex shrink-0 items-center gap-2">{suffix}</div>
+            <div
+              data-textbox-suffix=""
+              className="flex shrink-0 items-center gap-2"
+            >
+              {suffix}
+            </div>
           )}
         </div>
         {labelRight && renderLabel('right', labelRight)}

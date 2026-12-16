@@ -37,13 +37,15 @@ Interactive content inside a `<label>` would join the input's accessible name, a
 
 The layout switches on whether `suffix` is passed (`!== undefined`), not on whether it has content: switching between the `<label>` and `<div>` trees would remount the input and drop its focus. An empty suffix (`null`, `false`, `''`) renders no slot, so it adds no gap.
 
-The `has-[…]` state selectors name `input` (`has-[input:disabled]`, `has-[input:placeholder-shown]`) so a disabled button or an input inside the suffix doesn't restyle the field.
+The state selectors only match the textbox's own input: `has-[input:disabled:not([data-textbox-suffix]_input)]` (and the same for `:placeholder-shown`). The suffix slot carries `data-textbox-suffix`, so a disabled button, checkbox, or empty input inside it doesn't restyle the field. Keep that attribute on the slot if you restructure it.
+
+If `suffix` does change between `undefined` and a value, the component logs one `console.warn` per instance pointing the caller at `null`.
 
 The suffix itself sits in the input container after `iconRight`, so the container's padding and the wrapper's height are the same with and without it. The no-suffix tree is unchanged, so existing selectors and markup snapshots keep working.
 
 ## State handling is CSS-only
 
-State is driven by CSS pseudo-classes on the wrapper, not by a JS state prop or a discrete state key in constants. The variant class lookup is always `${theme}-${variant}-default`; the class string for that key includes modifiers like `hover:`, `focus-within:`, `has-[input:disabled]:`, and `has-[input:placeholder-shown]:` that the browser applies automatically.
+State is driven by CSS pseudo-classes on the wrapper, not by a JS state prop or a discrete state key in constants. The variant class lookup is always `${theme}-${variant}-default`; the class string for that key includes modifiers like `hover:`, `focus-within:`, `has-[input:disabled:not([data-textbox-suffix]_input)]:`, and the matching `:placeholder-shown` selector that the browser applies automatically.
 
 Consequences:
 

@@ -457,6 +457,7 @@ describe('Suffix', () => {
         />
       )
     }
+    // cypress/support/component.ts fails the test if this logs a warning.
     let original: HTMLInputElement
     mount(<SearchField />)
     cy.get('input').then(($input) => {
@@ -473,6 +474,74 @@ describe('Suffix', () => {
     })
   })
 
+  // cypress/support/component.ts spies on console.warn and fails any test
+  // that warns, so this reads that spy and clears it.
+  it('warns once when suffix switches between undefined and a value', () => {
+    const warnings = () =>
+      cy
+        .window()
+        .its('console.warn') as unknown as Cypress.Chainable<sinon.SinonSpy>
+    function Toggling() {
+      const [show, setShow] = React.useState<boolean | undefined>(undefined)
+      return (
+        <>
+          <Textbox
+            aria-label="Search specs"
+            suffix={show && <span>3 matches</span>}
+          />
+          <button type="button" onClick={() => setShow((value) => !value)}>
+            Toggle
+          </button>
+        </>
+      )
+    }
+    mount(<Toggling />)
+    warnings().should('not.have.been.called')
+    cy.contains('button', 'Toggle').click()
+    warnings()
+      .should('have.been.calledOnce')
+      .and('have.been.calledWithMatch', /Pass `null`/)
+    cy.contains('button', 'Toggle').click()
+    cy.contains('button', 'Toggle').click()
+    warnings().should('have.been.calledOnce')
+    warnings().then((warn) => warn.resetHistory())
+  })
+
+  it('can return focus to the input from a clear button that removes itself', () => {
+    function ClearableField() {
+      const [query, setQuery] = React.useState('login')
+      const inputRef = React.useRef<HTMLInputElement>(null)
+      return (
+        <Textbox
+          ref={inputRef}
+          aria-label="Search specs"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          suffix={
+            query ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('')
+                  inputRef.current?.focus()
+                }}
+              >
+                Clear
+              </button>
+            ) : null
+          }
+        />
+      )
+    }
+    mount(<ClearableField />)
+    cy.get('input').focus()
+    cy.press(Cypress.Keyboard.Keys.TAB)
+    cy.contains('button', 'Clear').should('have.focus')
+    cy.realPress('Enter')
+    cy.contains('button', 'Clear').should('not.exist')
+    cy.get('input').should('have.value', '').and('have.focus')
+  })
+
   it('links the labels to the input when id is passed as undefined', () => {
     mountWithSuffix({ id: undefined, labelLeft: 'Specs' })
     cy.get('input')
@@ -485,7 +554,7 @@ describe('Suffix', () => {
     cy.get('input').should('have.focus')
   })
 
-  it('does not style the field as disabled for a disabled suffix button', () => {
+  it('does not restyle the field for disabled or empty suffix controls', () => {
     mount(
       <div className="flex w-96 flex-col gap-4 p-4">
         <div data-cy="plain">
@@ -497,6 +566,18 @@ describe('Suffix', () => {
             iconLeft={IconShapeLightningBolt}
             disabled
             suffix={<button type="button">Clear</button>}
+          />
+        </div>
+        <div data-cy="suffix-inputs">
+          <Textbox
+            aria-label="With inputs in the suffix"
+            iconLeft={IconShapeLightningBolt}
+            suffix={
+              <>
+                <input type="checkbox" aria-label="Exact match" disabled />
+                <input aria-label="Filter" placeholder="Filter" />
+              </>
+            }
           />
         </div>
         <div data-cy="disabled-button">
@@ -525,6 +606,7 @@ describe('Suffix', () => {
       })
     look('[data-cy=plain]').then((plain) => {
       look('[data-cy=disabled-button]').should('deep.equal', plain)
+      look('[data-cy=suffix-inputs]').should('deep.equal', plain)
       look('[data-cy=disabled-input]').then((disabled) => {
         expect(disabled.cursor).to.equal('not-allowed')
         expect(disabled.background).not.to.equal(plain.background)
