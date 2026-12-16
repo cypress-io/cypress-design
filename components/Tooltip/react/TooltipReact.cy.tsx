@@ -396,6 +396,40 @@ describe('Tooltip', { viewportHeight: 800, viewportWidth: 800 }, () => {
       cy.get('dialog[open]').should('exist')
     })
 
+    it('keeps the modal open on a click in the part of a tooltip outside it', () => {
+      const onClose = cy.stub().as('closed')
+      const onClick = cy.stub().as('clicked')
+      mount(
+        <Modal show title="Tooltip in a modal" onClose={onClose}>
+          <Tooltip
+            className="inline-block"
+            placement="bottom"
+            interactive
+            open
+            popper={
+              <button className="h-40" onClick={onClick}>
+                Overflowing action
+              </button>
+            }
+          >
+            <button>Overflow trigger</button>
+          </Tooltip>
+        </Modal>,
+      )
+      waitForTooltipsToPosition()
+      cy.contains('button', 'Overflowing action').then(($button) => {
+        const dialog = Cypress.$('dialog').get(0).getBoundingClientRect()
+        expect($button.get(0).getBoundingClientRect().bottom).to.be.greaterThan(
+          dialog.bottom,
+        )
+      })
+      cy.contains('button', 'Overflowing action').realClick({
+        position: 'bottom',
+      })
+      cy.get('@clicked').should('have.been.calledOnce')
+      cy.get('@closed').should('not.have.been.called')
+    })
+
     it('keeps one tooltip of a group open at a time', () => {
       mount(
         <ModalStory>

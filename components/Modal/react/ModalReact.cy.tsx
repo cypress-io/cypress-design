@@ -441,6 +441,21 @@ describe('Modal', () => {
     })
   })
 
+  it('does not close on a click on content drawn outside the dialog', () => {
+    const onClose = cy.stub().as('closed')
+    mount(
+      <Modal show title="Overflowing content" onClose={onClose}>
+        <button className="fixed bottom-4 left-4">Outside the box</button>
+      </Modal>,
+    )
+    cy.contains('button', 'Outside the box').realClick()
+    cy.get('@closed').should('not.have.been.called')
+    cy.get('dialog').realClick({ x: 5, y: 5, position: 'topLeft' })
+    cy.get('@closed').should('not.have.been.called')
+    cy.get('body').realClick({ x: 400, y: 5 })
+    cy.get('@closed').should('have.been.calledOnce')
+  })
+
   it('returns focus to an SVG trigger', () => {
     const SvgTrigger = () => {
       const [show, setShow] = React.useState(false)

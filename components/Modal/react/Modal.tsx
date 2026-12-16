@@ -167,8 +167,9 @@ const Modal: React.FC<ModalProps> = ({
     React.MouseEventHandler<HTMLDialogElement>
   >(
     (event) => {
-      if (!closeOnBackdropClick || !isFromDialog(event, dialogRef.current))
-        return
+      // The backdrop hit-tests as the dialog itself. Anything else is content,
+      // even outside the dialog's box: a tooltip or menu in it that overflows.
+      if (!closeOnBackdropClick || event.target !== dialogRef.current) return
       const rect = dialogRef.current?.getBoundingClientRect()
       if (!rect) return
       const isInDialog =
