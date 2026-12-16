@@ -114,6 +114,49 @@ export type ButtonSizes = keyof typeof CssSizeClassesTable
 
 export type ButtonVariants = keyof typeof CssVariantClassesTable
 
+/**
+ * Variants drawn on a dark surface. A loading button picks the dark Spinner for them.
+ */
+export const DarkModeVariants: readonly ButtonVariants[] = [
+  'outline-dark',
+  'outline-red-dark-mode',
+  'outline-jade-dark-mode',
+  'outline-indigo-dark-mode',
+  'outline-purple-dark-mode',
+  'red-dark-mode',
+  'purple-dark-mode',
+  'indigo-dark-mode',
+  'disabled-dark-mode',
+]
+
+/**
+ * Classes for the loading state.
+ * With a leading icon, the icon keeps its box but turns invisible, and the
+ * Spinner fills that box. Without one, the content keeps its box with
+ * transparent text (so it stays the accessible name), and the Spinner is
+ * centered over the button.
+ */
+export const CssLoadingClasses = {
+  icon: 'invisible relative inline-flex',
+  iconSpinner:
+    'visible absolute left-0 top-0 flex h-full aspect-square [&>svg]:h-full [&>svg]:w-full',
+  label: 'contents text-transparent',
+  root: 'relative',
+  labelSpinner:
+    'visible absolute inset-0 flex items-center justify-center pointer-events-none',
+} as const
+
+/**
+ * Size of the centered Spinner when a loading button has no leading icon
+ */
+export const CssLoadingSpinnerSizeClassesTable = {
+  '20': 'flex h-3 w-3 [&>svg]:h-full [&>svg]:w-full',
+  '24': 'flex h-4 w-4 [&>svg]:h-full [&>svg]:w-full',
+  '32': 'flex h-4 w-4 [&>svg]:h-full [&>svg]:w-full',
+  '40': 'flex h-4 w-4 [&>svg]:h-full [&>svg]:w-full',
+  '48': 'flex h-4 w-4 [&>svg]:h-full [&>svg]:w-full',
+} as const satisfies Record<ButtonSizes, string>
+
 export interface ButtonProps {
   /**
    * Visual variant to display the button;

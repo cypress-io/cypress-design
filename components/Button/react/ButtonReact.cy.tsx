@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { mount } from 'cypress/react'
+import { IconActionPower } from '@cypress-design/react-icon'
 import Button from './Button'
 import ButtonStory from './Button.rootstory'
 import assertions from '../assertions'
@@ -183,6 +184,262 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
     )
     cy.get('a').then(($el) => {
       expect(ref.current).to.equal($el[0])
+    })
+  })
+
+  describe('loading', () => {
+    function LoadingToggle({
+      children,
+      variant,
+    }: {
+      children: React.ReactNode
+      variant?: React.ComponentProps<typeof Button>['variant']
+    }) {
+      const [loading, setLoading] = React.useState(false)
+      return (
+        <div className="flex items-center gap-4 p-4">
+          <button data-cy="toggle" onClick={() => setLoading(!loading)}>
+            Toggle
+          </button>
+          <Button
+            data-cy="ds-button"
+            loading={loading}
+            variant={variant}
+            onClick={cy.stub().as('onClick')}
+          >
+            {children}
+          </Button>
+        </div>
+      )
+    }
+
+    function assertLoadingKeepsWidth() {
+      cy.findByTestId('ds-button')
+        .invoke('outerWidth')
+        .then((width) => {
+          cy.findByTestId('toggle').click()
+          cy.findByTestId('ds-button').invoke('outerWidth').should('eq', width)
+          cy.findByTestId('ds-button').invoke('outerHeight').should('eq', 40)
+        })
+    }
+
+    it('disables the button and sets aria-busy', () => {
+      mount(
+        <LoadingToggle>
+          <IconActionPower className="mr-2" />
+          Save
+        </LoadingToggle>,
+      )
+      cy.findByTestId('ds-button')
+        .should('not.be.disabled')
+        .and('not.have.attr', 'aria-busy')
+      cy.findByTestId('toggle').click()
+      cy.findByTestId('ds-button')
+        .should('be.disabled')
+        .and('have.attr', 'aria-busy', 'true')
+        .and('have.class', 'bg-gray-100')
+      cy.findByTestId('ds-button').click({ force: true })
+      cy.get('@onClick').should('not.have.been.called')
+    })
+
+    it('replaces the leading icon with a spinner and keeps the width', () => {
+      mount(
+        <LoadingToggle>
+          <IconActionPower className="mr-2" />
+          Save
+        </LoadingToggle>,
+      )
+      assertLoadingKeepsWidth()
+      cy.findByTestId('ds-button').within(() => {
+        cy.contains('Save').should('be.visible')
+        cy.get('svg').should('have.length', 2)
+        cy.get('svg').first().should('not.be.visible')
+        cy.get('svg').last().should('be.visible')
+      })
+      cy.findByTestId('ds-button').then(($button) => {
+        const [icon, spinner] = $button.find('svg').toArray()
+        const iconBox = icon.getBoundingClientRect()
+        const spinnerBox = spinner.getBoundingClientRect()
+        expect(spinnerBox.left).to.equal(iconBox.left)
+        expect(spinnerBox.top).to.equal(iconBox.top)
+        expect(spinnerBox.width).to.equal(iconBox.width)
+        expect(spinnerBox.height).to.equal(iconBox.height)
+      })
+      cy.findByRole('button', { name: 'Save' }).should('exist')
+    })
+
+    it('centers a spinner over a button without an icon and keeps the width', () => {
+      mount(<LoadingToggle>Save changes</LoadingToggle>)
+      assertLoadingKeepsWidth()
+      cy.findByTestId('ds-button').within(() => {
+        cy.get('svg').should('be.visible')
+      })
+      cy.findByRole('button', { name: 'Save changes' })
+        .should('have.attr', 'aria-busy', 'true')
+        .then(($button) => {
+          const buttonBox = $button[0].getBoundingClientRect()
+          const spinnerBox = $button.find('svg')[0].getBoundingClientRect()
+          expect(spinnerBox.width).to.equal(16)
+          expect(
+            spinnerBox.left + spinnerBox.width / 2 - buttonBox.left,
+          ).to.be.closeTo(buttonBox.width / 2, 1)
+        })
+    })
+
+    it('uses the dark spinner on dark-mode variants', () => {
+      mount(
+        <div className="bg-gray-1000">
+          <LoadingToggle variant="indigo-dark-mode">
+            <IconActionPower className="mr-2" />
+            Save
+          </LoadingToggle>
+        </div>,
+      )
+      cy.findByTestId('toggle').click()
+      cy.findByTestId('ds-button')
+        .find('svg circle')
+        .should('have.class', 'stroke-gray-500')
+    })
+
+    it('renders loading variants', () => {
+      mount(
+        <div className="flex flex-col gap-4 p-4">
+          {(['20', '24', '32', '40', '48'] as const).map((size) => (
+            <div key={size} className="flex items-center gap-4">
+              <Button size={size} loading>
+                <IconActionPower className="mr-2" />
+                Save
+              </Button>
+              <Button size={size} variant="outline-light" loading>
+                Save
+              </Button>
+              <div className="bg-gray-1000 p-2">
+                <Button size={size} variant="outline-dark" loading>
+                  <IconActionPower className="mr-2" />
+                  Save
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>,
+      )
+      cy.get('[aria-busy="true"]').should('have.length', 15)
+      cy.percySnapshot()
+    })
+  })
+
+  describe('asChild', () => {
+    const RouterLink = React.forwardRef<
+      HTMLAnchorElement,
+      React.AnchorHTMLAttributes<HTMLAnchorElement> & {
+        to: string
+        navigate: (to: string) => void
+      }
+    >(function RouterLink({ to, navigate, onClick, ...rest }, ref) {
+      return (
+        <a
+          {...rest}
+          ref={ref}
+          href={to}
+          onClick={(event) => {
+            onClick?.(event)
+            event.preventDefault()
+            navigate(to)
+          }}
+        />
+      )
+    })
+
+    it('gives a router link the button classes, focus and click handling', () => {
+      const ref = React.createRef<HTMLButtonElement | HTMLAnchorElement>()
+      mount(
+        <div className="p-4">
+          <button data-cy="before">Before</button>
+          <Button
+            asChild
+            ref={ref}
+            variant="outline-indigo"
+            size="32"
+            className="ml-2"
+            data-cy="ds-link"
+            onClick={cy.stub().as('buttonOnClick')}
+          >
+            <RouterLink
+              to="/runs"
+              className="font-normal"
+              navigate={cy.stub().as('navigate')}
+            >
+              Runs
+            </RouterLink>
+          </Button>
+        </div>,
+      )
+
+      cy.get('button').should('have.length', 1)
+      cy.findByTestId('ds-link')
+        .should('match', 'a')
+        .and('have.attr', 'href', '/runs')
+        .and('have.class', 'border-indigo-500')
+        .and('have.class', 'min-h-[32px]')
+        .and('have.class', 'ml-2')
+        .and('have.class', 'font-normal')
+        .then(($link) => {
+          expect(ref.current).to.equal($link[0])
+          expect($link).not.to.have.attr('type')
+          expect($link).not.to.have.attr('aria-disabled')
+        })
+
+      cy.findByTestId('before').focus()
+      cy.realPress('Tab')
+      cy.findByTestId('ds-link').should('have.focus')
+      cy.realPress('Enter')
+      cy.get('@navigate').should('have.been.calledOnceWith', '/runs')
+      cy.get('@buttonOnClick').should('have.been.calledOnce')
+
+      cy.findByTestId('ds-link').click()
+      cy.get('@navigate').should('have.been.calledTwice')
+      cy.get('@buttonOnClick').should('have.been.calledTwice')
+    })
+
+    it('keeps the child ref', () => {
+      const childRef = React.createRef<HTMLAnchorElement>()
+      const buttonRef = React.createRef<HTMLButtonElement | HTMLAnchorElement>()
+      mount(
+        <Button asChild ref={buttonRef}>
+          <a ref={childRef} href="#">
+            Link
+          </a>
+        </Button>,
+      )
+      cy.get('a').then(($el) => {
+        expect(childRef.current).to.equal($el[0])
+        expect(buttonRef.current).to.equal($el[0])
+      })
+    })
+
+    it('marks a loading or disabled child as busy and disabled', () => {
+      mount(
+        <div className="flex gap-4 p-4">
+          <Button asChild loading data-cy="loading">
+            <a href="#">
+              <IconActionPower className="mr-2" />
+              Loading
+            </a>
+          </Button>
+          <Button asChild disabled data-cy="disabled">
+            <a href="#">Disabled</a>
+          </Button>
+        </div>,
+      )
+      cy.findByTestId('loading')
+        .should('have.attr', 'aria-busy', 'true')
+        .and('have.attr', 'aria-disabled', 'true')
+        .and('not.have.attr', 'disabled')
+      cy.findByTestId('loading').find('svg').should('have.length', 2)
+      cy.findByTestId('disabled')
+        .should('have.attr', 'aria-disabled', 'true')
+        .and('have.class', 'bg-gray-100')
+        .and('not.have.attr', 'aria-busy')
     })
   })
 

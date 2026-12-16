@@ -1688,6 +1688,7 @@ __metadata:
   resolution: "@cypress-design/react-button@workspace:components/Button/react"
   dependencies:
     "@cypress-design/constants-button": "npm:*"
+    "@cypress-design/react-spinner": "workspace:^1.1.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
   peerDependencies:
@@ -1855,7 +1856,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@cypress-design/react-spinner@npm:*, @cypress-design/react-spinner@workspace:components/Spinner/react":
+"@cypress-design/react-spinner@npm:*, @cypress-design/react-spinner@workspace:^1.1.1, @cypress-design/react-spinner@workspace:components/Spinner/react":
   version: 0.0.0-use.local
   resolution: "@cypress-design/react-spinner@workspace:components/Spinner/react"
   dependencies:
