@@ -11,7 +11,7 @@ For usage, see [instructions.md](https://design.cypress.io/agents/components/Too
 
 ```text
 components/Tooltip/
-  react/Tooltip.tsx        Floating UI React hooks; portals into document.body while open
+  react/Tooltip.tsx        Floating UI React hooks; portals into its container while open
   react/TooltipGroup.tsx   FloatingDelayGroup plus a context that marks group members;
                            exposed as Tooltip.Group
   vue/                     deprecated; don't change it
@@ -25,6 +25,14 @@ There is no `constants/` package: the arrow drawing and color classes live in `T
 Hover, focus, role and dismissal come from Floating UI's `useHover`, `useFocus`, `useRole` and `useDismiss`. `delay`, merged with the group's delay as described under Tooltip.Group, goes to `useHover`, so focus ignores it. `interactive` adds `safePolygon()`, which keeps the tooltip open while the pointer crosses the gap between trigger and tooltip.
 
 `disabled` only switches off those interactions and stops rendering the popper, so an effect also resets the open state. Without it, a tooltip disabled while open would reappear when enabled again.
+
+## Portal target
+
+The open tooltip renders through `createPortal` into `portalContainer`, else the closest `<dialog>` around the trigger, else `document.body`. A modal opened with `showModal()` sits in the top layer and makes the rest of the page inert, so a tooltip in `document.body` would render under it and couldn't be hovered or focused.
+
+- The trigger's ref callback looks up the dialog when it mounts. Until then nothing renders, so a tooltip forced open with `open` doesn't mount in `document.body` first and move.
+- It matches any `<dialog>`, open or not. A modal calls `showModal()` in its own effect, after its children's refs and effects run, so the dialog isn't open yet when the tooltip looks. While the dialog is closed its content, trigger included, is hidden anyway.
+- Outside `document.body` the tooltip uses Floating UI's `fixed` strategy, so it can overflow the dialog's edges instead of being clipped by the dialog's `overflow: auto`. In `document.body` it keeps `absolute`.
 
 ## Tooltip.Group
 

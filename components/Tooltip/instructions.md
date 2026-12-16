@@ -24,6 +24,7 @@ Install and import: [React](https://design.cypress.io/agents/components/Tooltip/
 | `hideArrow`       | `boolean`                                                                 | `false`           | **React only.** Hides the arrow that points at the trigger. `offsetOptions` still sets the gap, so lower it to sit the tooltip closer                                     |
 | `popper`          | `ReactNode`                                                               | —                 | **React only.** Tooltip content (Vue uses the `popper` slot)                                                                                                              |
 | `popperClassName` | `string`                                                                  | —                 | **React only.** Class for the floating tooltip container                                                                                                                  |
+| `portalContainer` | `Element \| null`                                                         | —                 | **React only.** Element to render the open tooltip into. By default, the closest `<dialog>` around the trigger, or `document.body` outside one                            |
 
 `className` / `class` and any other attributes land on the trigger wrapper, a plain block `<div>` around the trigger. Add `inline-block` (as the ReadMe examples do) when the wrapper should hug an inline trigger.
 
@@ -63,4 +64,4 @@ _None_ — the tooltip manages its own show/hide via hover and focus (or the `op
 - React opens on keyboard focus of the wrapper or any element inside it: the focused element must match `:focus-visible`, so clicking a button doesn't open it. Vue listens for `focus` / `blur` on the wrapper `<div>` itself; those events don't bubble, so focus inside the wrapper doesn't open it.
 - Escape closes the tooltip unless `open` is `true` (Vue: only while focus is inside the wrapper).
 - React sets `aria-describedby` on the wrapper pointing at the `role="tooltip"` element while open. Vue renders `role="tooltip"` but sets no `aria-describedby`; add it yourself if the trigger needs to announce the content.
-- Content is prefixed with visually hidden "Tooltip: " text. React mounts the content in `document.body` only while open; Vue keeps it in the DOM under `#portal-target`, hidden with `visibility: hidden` when closed.
+- Content is prefixed with visually hidden "Tooltip: " text. React mounts the content only while open, in the closest `<dialog>` around the trigger or else `document.body`, so a tooltip in a modal opened with `showModal()` shows above it and can be hovered and focused; Vue keeps it in the DOM under `#portal-target`, hidden with `visibility: hidden` when closed.
