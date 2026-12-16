@@ -9,6 +9,8 @@ function uid() {
   )
 }
 
+const ANNOUNCE_DELAY_MS = 100
+
 interface SpinnerProps {
   variant?: keyof typeof COLORS
   /**
@@ -26,10 +28,14 @@ export const Spinner: React.FC<SpinnerProps> = ({
 }) => {
   const id = uid()
   // Screen readers announce changes to a live region, not the text it is
-  // created with, so the status mounts empty and gets its text afterwards.
-  const [mounted, setMounted] = React.useState(false)
+  // created with, so the status mounts empty and gets its text later. An
+  // effect alone isn't late enough: after a click, React runs it before the
+  // browser paints, and the region and text reach the accessibility tree
+  // together. 100ms matches React Aria's live announcer.
+  const [announced, setAnnounced] = React.useState(false)
   React.useEffect(() => {
-    setMounted(true)
+    const timeout = setTimeout(() => setAnnounced(true), ANNOUNCE_DELAY_MS)
+    return () => clearTimeout(timeout)
   }, [])
 
   const colors = COLORS[variant]
@@ -78,7 +84,7 @@ export const Spinner: React.FC<SpinnerProps> = ({
           consumers lay out; sr-only is absolutely positioned and takes no space. */}
       {label ? (
         <span role="status" className="sr-only">
-          {mounted ? label : null}
+          {announced ? label : null}
         </span>
       ) : null}
     </>

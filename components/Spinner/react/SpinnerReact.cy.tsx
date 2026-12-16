@@ -2,7 +2,6 @@
 
 import * as React from 'react'
 import { mount } from 'cypress/react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { Spinner } from './Spinner'
 
 describe('Spinner', () => {
@@ -31,11 +30,32 @@ describe('Spinner', () => {
     cy.get('svg').should('have.attr', 'aria-hidden', 'true')
   })
 
-  it('mounts the status region empty, then adds the label', () => {
-    const html = renderToStaticMarkup(<Spinner />)
-    expect(html).to.include('<span role="status" class="sr-only"></span>')
+  it('mounts the status region empty, then adds the label after 100ms', () => {
+    cy.clock()
     mount(<Spinner />)
+    cy.get('[role="status"]').should('have.text', '')
+    cy.tick(99)
+    cy.get('[role="status"]').should('have.text', '')
+    cy.tick(1)
     cy.get('[role="status"]').should('have.text', 'Loading')
+  })
+
+  it('clears the pending label when unmounted before it is added', () => {
+    function Toggle() {
+      const [shown, setShown] = React.useState(true)
+      return (
+        <>
+          <button onClick={() => setShown(false)}>Hide</button>
+          {shown ? <Spinner /> : null}
+        </>
+      )
+    }
+    cy.clock()
+    mount(<Toggle />)
+    cy.window().then((win) => cy.spy(win, 'clearTimeout').as('clearTimeout'))
+    cy.contains('button', 'Hide').click()
+    cy.get('[role="status"]').should('not.exist')
+    cy.get('@clearTimeout').should('have.been.calledOnce')
   })
 
   it('renders a custom label in the status region instead of "Loading"', () => {

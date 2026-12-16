@@ -16,7 +16,7 @@ The spinner renders at a fixed 48×48px. There is no `size` prop.
 
 ## Accessibility
 
-The SVG is `aria-hidden`. In React, the spinner also renders `label` as visually hidden text in a `role="status"` element next to the SVG, so screen readers announce it once without changing the layout. The status mounts empty and gets its text just after, because screen readers announce changes to a live region, not its starting text. Don't add your own hidden "Loading" text around it.
+The SVG is `aria-hidden`. In React, the spinner also renders `label` as visually hidden text in a `role="status"` element next to the SVG, so screen readers announce it once without changing the layout. The status mounts empty and gets its text 100ms later, because screen readers announce changes to a live region, not its starting text. Don't add your own hidden "Loading" text around it.
 
 Name what's loading when the page has more than one spinner or the default is vague: `label="Loading runs"`. Pass `label={null}` when the spinner sits inside a control that already announces its own state, such as a button with `aria-busy` and an accessible name. Otherwise "Loading" becomes part of that control's name and text, and the state is announced twice.
 
