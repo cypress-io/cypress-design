@@ -11,7 +11,7 @@ export default function Loading() {
 
   return (
     // `loading` disables the button, sets aria-busy and keeps its width.
-    // The spinner replaces a leading icon, or covers the label when there's none.
+    // A spinning loading icon replaces a leading icon, or covers the label when there's none.
     <div className="flex flex-wrap gap-4">
       <Button loading={loading} onClick={start}>
         <IconActionQuestionMarkCircle className="mr-2" fillColor="indigo-400" />

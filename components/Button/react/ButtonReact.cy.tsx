@@ -242,7 +242,7 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       cy.get('@onClick').should('not.have.been.called')
     })
 
-    it('replaces the leading icon with a spinner and keeps the width', () => {
+    it('replaces the leading icon with a loading indicator and keeps the width', () => {
       mount(
         <LoadingToggle>
           <IconActionPower className="mr-2" />
@@ -259,7 +259,8 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       cy.findByTestId('ds-button').then(($button) => {
         const [icon, spinner] = $button.find('svg').toArray()
         const iconBox = icon.getBoundingClientRect()
-        const spinnerBox = spinner.getBoundingClientRect()
+        // The indicator rotates, so measure its wrapper, not the SVG
+        const spinnerBox = spinner.parentElement!.getBoundingClientRect()
         expect(spinnerBox.left).to.equal(iconBox.left)
         expect(spinnerBox.top).to.equal(iconBox.top)
         expect(spinnerBox.width).to.equal(iconBox.width)
@@ -268,7 +269,7 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       cy.findByRole('button', { name: 'Save' }).should('exist')
     })
 
-    it('centers a spinner over a button without an icon and keeps the width', () => {
+    it('centers a loading indicator over a button without an icon and keeps the width', () => {
       mount(<LoadingToggle>Save changes</LoadingToggle>)
       assertLoadingKeepsWidth()
       cy.findByTestId('ds-button').within(() => {
@@ -278,15 +279,17 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
         .should('have.attr', 'aria-busy', 'true')
         .then(($button) => {
           const buttonBox = $button[0].getBoundingClientRect()
-          const spinnerBox = $button.find('svg')[0].getBoundingClientRect()
-          expect(spinnerBox.width).to.equal(16)
+          const indicator = $button.find('svg')[0]
+          // Rotation moves the box's edges but not its center
+          const spinnerBox = indicator.getBoundingClientRect()
+          expect(getComputedStyle(indicator).width).to.equal('16px')
           expect(
             spinnerBox.left + spinnerBox.width / 2 - buttonBox.left,
           ).to.be.closeTo(buttonBox.width / 2, 1)
         })
     })
 
-    it('uses the dark spinner on dark-mode variants', () => {
+    it('spins an indicator that follows the text color of the variant', () => {
       mount(
         <div className="bg-gray-1000">
           <LoadingToggle variant="indigo-dark-mode">
@@ -296,9 +299,18 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
         </div>,
       )
       cy.findByTestId('toggle').click()
-      cy.findByTestId('ds-button')
-        .find('svg circle')
-        .should('have.class', 'stroke-gray-500')
+      cy.findByTestId('ds-button').then(($button) => {
+        const color = getComputedStyle($button[0]).color
+        const indicator = $button.find('svg').last()
+        expect(indicator).to.have.class('animate-spin')
+        expect(indicator).to.have.attr('aria-hidden', 'true')
+        expect(getComputedStyle(indicator.find('circle')[0]).stroke).to.equal(
+          color,
+        )
+        expect(getComputedStyle(indicator.find('path')[0]).stroke).to.equal(
+          color,
+        )
+      })
     })
 
     it('renders loading variants', () => {

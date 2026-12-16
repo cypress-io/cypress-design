@@ -1,18 +1,17 @@
 import clsx from 'clsx'
 import * as React from 'react'
-import Spinner from '@cypress-design/react-spinner'
+import { IconLoading } from '@cypress-design/react-icon'
 import {
   ButtonProps,
   ButtonSizes,
   DefaultSize,
   DefaultVariant,
   CssLoadingClasses,
-  CssLoadingSpinnerSizeClassesTable,
+  CssLoadingIndicatorSizeClassesTable,
   CssSizeClassesTable,
   CssVariantClassesTable,
   CssStaticClasses,
   CssSizeClassesTableSquare,
-  DarkModeVariants,
 } from '@cypress-design/constants-button'
 
 interface ButtonPropsJsx extends ButtonProps {
@@ -20,7 +19,7 @@ interface ButtonPropsJsx extends ButtonProps {
   className?: string
   children?: React.ReactNode
   /**
-   * Shows a Spinner in place of the leading icon, disables the button and
+   * Shows a spinning loading icon in place of the leading icon, disables the button and
    * sets `aria-busy`. The button keeps its width.
    */
   loading?: boolean
@@ -43,11 +42,9 @@ function isLeadingIcon(node: React.ReactNode): node is React.ReactElement {
 function LoadingContent({
   children,
   size,
-  spinnerVariant,
 }: {
   children: React.ReactNode
   size: ButtonSizes
-  spinnerVariant: 'light' | 'dark'
 }) {
   const [first, ...others] = React.Children.toArray(children)
   if (isLeadingIcon(first)) {
@@ -55,8 +52,14 @@ function LoadingContent({
       <>
         <span className={CssLoadingClasses.icon}>
           {first}
-          <span className={CssLoadingClasses.iconSpinner}>
-            <Spinner variant={spinnerVariant} />
+          <span className={CssLoadingClasses.iconIndicatorWrapper}>
+            <IconLoading
+              aria-hidden="true"
+              className={clsx(
+                CssLoadingClasses.indicator,
+                CssLoadingClasses.iconIndicator,
+              )}
+            />
           </span>
         </span>
         {others}
@@ -66,10 +69,14 @@ function LoadingContent({
   return (
     <>
       <span className={CssLoadingClasses.label}>{children}</span>
-      <span className={CssLoadingClasses.labelSpinner}>
-        <span className={CssLoadingSpinnerSizeClassesTable[size]}>
-          <Spinner variant={spinnerVariant} />
-        </span>
+      <span className={CssLoadingClasses.labelIndicatorWrapper}>
+        <IconLoading
+          aria-hidden="true"
+          className={clsx(
+            CssLoadingClasses.indicator,
+            CssLoadingIndicatorSizeClassesTable[size],
+          )}
+        />
       </span>
     </>
   )
@@ -165,12 +172,7 @@ export const Button = React.forwardRef<
   )
 
   const finalContent = loading ? (
-    <LoadingContent
-      size={size}
-      spinnerVariant={DarkModeVariants.includes(variant) ? 'dark' : 'light'}
-    >
-      {content}
-    </LoadingContent>
+    <LoadingContent size={size}>{content}</LoadingContent>
   ) : (
     content
   )

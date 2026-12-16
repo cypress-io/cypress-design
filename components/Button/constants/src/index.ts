@@ -115,46 +115,35 @@ export type ButtonSizes = keyof typeof CssSizeClassesTable
 export type ButtonVariants = keyof typeof CssVariantClassesTable
 
 /**
- * Variants drawn on a dark surface. A loading button picks the dark Spinner for them.
- */
-export const DarkModeVariants: readonly ButtonVariants[] = [
-  'outline-dark',
-  'outline-red-dark-mode',
-  'outline-jade-dark-mode',
-  'outline-indigo-dark-mode',
-  'outline-purple-dark-mode',
-  'red-dark-mode',
-  'purple-dark-mode',
-  'indigo-dark-mode',
-  'disabled-dark-mode',
-]
-
-/**
  * Classes for the loading state.
  * With a leading icon, the icon keeps its box but turns invisible, and the
- * Spinner fills that box. Without one, the content keeps its box with
- * transparent text (so it stays the accessible name), and the Spinner is
- * centered over the button.
+ * loading indicator fills that box. Without one, the content keeps its box
+ * with transparent text (so it stays the accessible name), and the indicator
+ * is centered over the button. The indicator's track and arc both follow the
+ * variant's text color, so it reads on light and dark variants alike.
  */
 export const CssLoadingClasses = {
   icon: 'invisible relative inline-flex',
-  iconSpinner:
-    'visible absolute left-0 top-0 flex h-full aspect-square [&>svg]:h-full [&>svg]:w-full',
+  iconIndicatorWrapper:
+    'visible absolute left-0 top-0 flex h-full aspect-square',
+  iconIndicator: 'h-full w-full',
   label: 'contents text-transparent',
   root: 'relative',
-  labelSpinner:
+  labelIndicatorWrapper:
     'visible absolute inset-0 flex items-center justify-center pointer-events-none',
+  indicator:
+    'animate-spin [&_.icon-light]:stroke-current [&_.icon-light]:opacity-25',
 } as const
 
 /**
- * Size of the centered Spinner when a loading button has no leading icon
+ * Size of the centered loading indicator when a button has no leading icon
  */
-export const CssLoadingSpinnerSizeClassesTable = {
-  '20': 'flex h-3 w-3 [&>svg]:h-full [&>svg]:w-full',
-  '24': 'flex h-4 w-4 [&>svg]:h-full [&>svg]:w-full',
-  '32': 'flex h-4 w-4 [&>svg]:h-full [&>svg]:w-full',
-  '40': 'flex h-4 w-4 [&>svg]:h-full [&>svg]:w-full',
-  '48': 'flex h-4 w-4 [&>svg]:h-full [&>svg]:w-full',
+export const CssLoadingIndicatorSizeClassesTable = {
+  '20': 'h-3 w-3',
+  '24': 'h-4 w-4',
+  '32': 'h-4 w-4',
+  '40': 'h-4 w-4',
+  '48': 'h-4 w-4',
 } as const satisfies Record<ButtonSizes, string>
 
 export interface ButtonProps {

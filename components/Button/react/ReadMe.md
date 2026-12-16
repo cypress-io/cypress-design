@@ -51,7 +51,7 @@ export default () => (
 
 ## Loading
 
-`loading` disables the button, sets `aria-busy`, and shows a Spinner in place of the leading icon. The button keeps its width, so the layout doesn't move. Without a leading icon, the Spinner is centered over the label.
+`loading` disables the button, sets `aria-busy`, and shows a spinning loading icon in place of the leading icon, in the button's text color. The button keeps its width, so the layout doesn't move. Without a leading icon, the loading icon is centered over the label.
 
 ```jsx live
 import { IconActionPower } from '@cypress-design/react-icon'
