@@ -495,6 +495,43 @@ Whether to show a divider between iconLeft and input
 
 Label text or element on the right side
 
+### suffix
+
+<p><b>type</b> <code class="bg-gray-50 py-[2px] px-[4px] rounded">ReactNode</code></p>
+
+Interactive content after the input, inside the field border but outside its label: buttons keep their own clicks and Tab stops, and clicking empty field space still focuses the input.
+
+```jsx
+import * as React from 'react'
+import Button from '@cypress-design/react-button'
+import { IconActionDeleteMedium } from '@cypress-design/react-icon'
+import Textbox from '@cypress-design/react-textbox'
+
+export default () => {
+  const [query, setQuery] = React.useState('login')
+  return (
+    <Textbox
+      aria-label="Search specs"
+      value={query}
+      onChange={(event) => setQuery(event.target.value)}
+      suffix={
+        query ? (
+          <Button
+            variant="outline-light"
+            size="24"
+            square
+            aria-label="Clear search"
+            onClick={() => setQuery('')}
+          >
+            <IconActionDeleteMedium />
+          </Button>
+        ) : null
+      }
+    />
+  )
+}
+```
+
 ## Ref Forwarding
 
 The Textbox component supports ref forwarding, allowing you to access the underlying input element directly:

@@ -7,6 +7,7 @@ Remove a line when its file lands.
 
 - `RunResults/RunStatus` — React only.
 - `StatusIcon/Animated` — React only.
+- `Textbox/Suffix` — React only.
 - `Tooltip/Delay` — React only.
 - `Tooltip/HideArrow` — React only.
 - `Tooltip/Group` — React only.

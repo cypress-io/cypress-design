@@ -28,6 +28,15 @@ components/Textbox/
 
 The outermost element is a `<label>`, not a `<div>`. This gives click-to-focus behavior on the entire control — including the labels, icons, and divider — without any JavaScript. It also makes the input's implicit label, so `labelLeft` / `labelRight` text feeds the input's accessible name. Do not replace the wrapper with a `<div>` without reimplementing both.
 
+### With `suffix` (React)
+
+Interactive content inside a `<label>` would join the input's accessible name, and a click on it would be the label's to handle. So when `suffix` is set the wrapper becomes a `<div>` with the same classes, and the two jobs are reimplemented:
+
+- **Name** — the icons and input sit in a `<label className="contents">` inside the input container, so the box model matches the no-suffix tree. `labelLeft` / `labelRight` render as `<label htmlFor>` elements pointing at the input's `id` (the caller's `id`, or `useId()`).
+- **Click-to-focus** — the wrapper's `onMouseDown` focuses the input unless the press started on a label or an interactive element inside the field. It calls `preventDefault()` so the input doesn't blur and refocus.
+
+The suffix itself sits in the input container after `iconRight`, so the container's padding and the wrapper's height are the same with and without it. The no-suffix tree is unchanged, so existing selectors and markup snapshots keep working.
+
 ## State handling is CSS-only
 
 State is driven by CSS pseudo-classes on the wrapper, not by a JS state prop or a discrete state key in constants. The variant class lookup is always `${theme}-${variant}-default`; the class string for that key includes modifiers like `hover:`, `focus-within:`, `has-[:disabled]:`, and `has-[:placeholder-shown]:` that the browser applies automatically.
@@ -88,6 +97,19 @@ Simplified render tree (React; Vue mirrors this):
   </div>
   {labelRight && <span>…</span>}
 </label>
+```
+
+With `suffix` (React only):
+
+```text
+<div>  (wrapper; same classes, onMouseDown focuses the input)
+  {labelLeft && <label htmlFor>…</label>}
+  <div>  (inputContainer)
+    <label class="contents">  icons, divider, <input id> </label>
+    <div>{suffix}</div>
+  </div>
+  {labelRight && <label htmlFor>…</label>}
+</div>
 ```
 
 The `<label>` and input container are the only structural elements that always render. Labels, icons, and the divider are strictly opt-in.
