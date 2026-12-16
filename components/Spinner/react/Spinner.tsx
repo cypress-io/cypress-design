@@ -25,6 +25,12 @@ export const Spinner: React.FC<SpinnerProps> = ({
   label = 'Loading',
 }) => {
   const id = uid()
+  // Screen readers announce changes to a live region, not the text it is
+  // created with, so the status mounts empty and gets its text afterwards.
+  const [mounted, setMounted] = React.useState(false)
+  React.useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const colors = COLORS[variant]
   return (
@@ -72,7 +78,7 @@ export const Spinner: React.FC<SpinnerProps> = ({
           consumers lay out; sr-only is absolutely positioned and takes no space. */}
       {label ? (
         <span role="status" className="sr-only">
-          {label}
+          {mounted ? label : null}
         </span>
       ) : null}
     </>

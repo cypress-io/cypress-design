@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { mount } from 'cypress/react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { Spinner } from './Spinner'
 
 describe('Spinner', () => {
@@ -28,6 +29,13 @@ describe('Spinner', () => {
       .and('have.text', 'Loading')
       .and('have.class', 'sr-only')
     cy.get('svg').should('have.attr', 'aria-hidden', 'true')
+  })
+
+  it('mounts the status empty, then adds the label so it is announced', () => {
+    const html = renderToStaticMarkup(<Spinner />)
+    expect(html).to.include('<span role="status" class="sr-only"></span>')
+    mount(<Spinner />)
+    cy.get('[role="status"]').should('have.text', 'Loading')
   })
 
   it('announces a custom label instead of "Loading"', () => {
