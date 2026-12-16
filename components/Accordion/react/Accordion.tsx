@@ -45,6 +45,11 @@ interface AccordionProps {
    */
   fullWidthContent?: boolean
   /**
+   * Renders the body only after the accordion first opens, then keeps it
+   * mounted when it closes again. Use it for bodies that are expensive to render.
+   */
+  lazy?: boolean
+  /**
    * Provides access to the onClick event of the summary element.
    * Allows for custom handling or cancellation of the default behavior.
    */
@@ -80,6 +85,7 @@ const Accordion: React.FC<
   titleClassName,
   descriptionClassName,
   fullWidthContent,
+  lazy = false,
   open,
   onClickSummary,
   onToggle = () => {},
@@ -87,6 +93,10 @@ const Accordion: React.FC<
   ...rest
 }) => {
   const [isOpen, setIsOpen] = useState(open)
+  const [hasOpened, setHasOpened] = useState(Boolean(open))
+  if (isOpen && !hasOpened) {
+    setHasOpened(true)
+  }
   const details = React.useRef<HTMLDetailsElement>(null)
   const summary = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLDivElement>(null)
@@ -199,7 +209,7 @@ const Accordion: React.FC<
         </span>
       </summary>
       <div ref={content} className={CssClasses.contentWrapper}>
-        {fullWidthContent ? (
+        {lazy && !hasOpened ? null : fullWidthContent ? (
           <>{children}</>
         ) : (
           <div className={CssClasses.content}>{children}</div>
