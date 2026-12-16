@@ -26,17 +26,22 @@ export const Spinner: React.FC<SpinnerProps> = ({
   variant = 'light',
   label = 'Loading',
 }) => {
-  const id = uid()
+  const [id] = React.useState(uid)
   // Screen readers announce changes to a live region, not the text it is
-  // created with, so the status mounts empty and gets its text later. An
-  // effect alone isn't late enough: after a click, React runs it before the
-  // browser paints, and the region and text reach the accessibility tree
-  // together. 100ms matches React Aria's live announcer.
+  // created with, so each time a label appears the status mounts empty and
+  // gets its text later. An effect alone isn't late enough: after a click,
+  // React runs it before the browser paints, and the region and text reach
+  // the accessibility tree together. 100ms matches React Aria's live announcer.
+  const hasLabel = Boolean(label)
   const [announced, setAnnounced] = React.useState(false)
   React.useEffect(() => {
+    if (!hasLabel) {
+      setAnnounced(false)
+      return
+    }
     const timeout = setTimeout(() => setAnnounced(true), ANNOUNCE_DELAY_MS)
     return () => clearTimeout(timeout)
-  }, [])
+  }, [hasLabel])
 
   const colors = COLORS[variant]
   return (
@@ -82,7 +87,7 @@ export const Spinner: React.FC<SpinnerProps> = ({
       </svg>
       {/* A sibling rather than a wrapper keeps the SVG as the element that
           consumers lay out; sr-only is absolutely positioned and takes no space. */}
-      {label ? (
+      {hasLabel ? (
         <span role="status" className="sr-only">
           {announced ? label : null}
         </span>

@@ -58,6 +58,38 @@ describe('Spinner', () => {
     cy.get('@clearTimeout').should('have.been.calledOnce')
   })
 
+  it('mounts the status region empty again when a label appears later', () => {
+    function Toggle() {
+      const [busy, setBusy] = React.useState(false)
+      return (
+        <>
+          <button onClick={() => setBusy(true)}>Start</button>
+          <Spinner label={busy ? 'Loading runs' : null} />
+        </>
+      )
+    }
+    cy.clock()
+    mount(<Toggle />)
+    cy.tick(100)
+    cy.contains('button', 'Start').click()
+    cy.get('[role="status"]').should('have.text', '')
+    cy.tick(100)
+    cy.get('[role="status"]').should('have.text', 'Loading runs')
+  })
+
+  it('keeps the same mask id when the label is added', () => {
+    cy.clock()
+    mount(<Spinner />)
+    cy.get('mask')
+      .invoke('attr', 'id')
+      .then((id) => {
+        cy.tick(100)
+        cy.get('[role="status"]').should('have.text', 'Loading')
+        cy.get('mask').should('have.attr', 'id', id)
+        cy.get('circle').should('have.attr', 'mask', `url(#${id})`)
+      })
+  })
+
   it('renders a custom label in the status region instead of "Loading"', () => {
     mount(<Spinner label="Fetching runs" />)
     cy.get('[role="status"]')
