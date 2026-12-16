@@ -17,6 +17,32 @@ description: 'Button API — variants, sizes, and states: props, events, and slo
 | `type`     | `"button" \| "reset" \| "submit"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `"button"`      | Native button type. Ignored when `href` is set                                                                                                                                                                                                |
 | `square`   | `boolean`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `false`         | Equal width/height for icon-only buttons                                                                                                                                                                                                      |
 
+### React only
+
+| Prop      | Type      | Default | Description                                                                                                                                                                                                                                                                                                  |
+| --------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `loading` | `boolean` | `false` | Shows a Spinner, disables the button like `disabled` does, and sets `aria-busy="true"`. The button keeps its width. When the first child is an element (a leading icon), the Spinner takes its place. Otherwise the Spinner is centered and the label's text turns transparent but stays the accessible name |
+| `asChild` | `boolean` | `false` | Renders the single child element instead of a `<button>` or `<a>`, and gives it the button's classes, props, and `ref`. Use it for router links, such as React Router's `Link`. The child's `className` is merged, and handlers both define (like `onClick`) both run, the child's first                     |
+
+With `asChild`, `disabled` and `loading` behave as they do with `href`: the child gets `aria-disabled="true"` (and `aria-busy`) but still navigates. `type` isn't passed to the child.
+
+```tsx
+<Button loading={saving} onClick={save}>
+  <IconActionPower className="mr-2" />
+  Save
+</Button>
+```
+
+```tsx
+import { Link } from 'react-router-dom'
+
+export const RunsLink = () => (
+  <Button asChild variant="outline-indigo">
+    <Link to="/runs">Runs</Link>
+  </Button>
+)
+```
+
 In React, `className` is merged with the component classes, and other native attributes are passed through to the rendered element. `ref` points to the rendered `<button>` or `<a>`, so Button works as the trigger for libraries that need a ref'd element, such as react-aria's `Pressable`.
 
 ## Events

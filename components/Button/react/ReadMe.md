@@ -49,6 +49,40 @@ export default () => (
 )
 ```
 
+## Loading
+
+`loading` disables the button, sets `aria-busy`, and shows a Spinner in place of the leading icon. The button keeps its width, so the layout doesn't move. Without a leading icon, the Spinner is centered over the label.
+
+```jsx live
+import { IconActionPower } from '@cypress-design/react-icon'
+import Button from '@cypress-design/react-button'
+export default () => (
+  <div className="flex items-center gap-4">
+    <Button loading>
+      <IconActionPower className="mr-2" />
+      Save
+    </Button>
+    <Button variant="outline-indigo" loading>
+      Save
+    </Button>
+  </div>
+)
+```
+
+## Router links
+
+`href` renders a plain `<a>`. For a router link, pass `asChild` and the link as the only child: Button gives it its classes, props, and `ref`, and keeps the link's own `className` and handlers.
+
+```jsx
+import { Link } from 'react-router-dom'
+import Button from '@cypress-design/react-button'
+export default () => (
+  <Button asChild variant="outline-indigo">
+    <Link to="/runs">Runs</Link>
+  </Button>
+)
+```
+
 ## Possible variants
 
 Variants and their available sizes plus styles when `disabled` is set to `true` (represented as 🚫).
