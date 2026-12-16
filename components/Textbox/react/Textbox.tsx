@@ -6,6 +6,12 @@ import type { TextboxProps as TextboxPropsBase } from '@cypress-design/constants
 interface TextboxPropsJsx extends TextboxPropsBase {
   labelLeft?: string | React.ReactNode
   labelRight?: string | React.ReactNode
+  /**
+   * Interactive content (buttons, counts) rendered after the input, inside
+   * the field border but outside the `<label>`, so it keeps its own clicks and
+   * focus order and stays out of the input's accessible name.
+   */
+  suffix?: React.ReactNode
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void
 }
 
@@ -26,6 +32,7 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
       divider = false,
       iconRight: IconRight,
       labelRight,
+      suffix,
       disabled = false,
       placeholder,
       value,
@@ -37,6 +44,20 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
     },
     ref,
   ) => {
+    const inputRef = React.useRef<HTMLInputElement | null>(null)
+    const setInputRef = React.useCallback(
+      (node: HTMLInputElement | null) => {
+        inputRef.current = node
+        if (typeof ref === 'function') ref(node)
+        else if (ref) ref.current = node
+      },
+      [ref],
+    )
+    const generatedId = React.useId()
+    const inputId = rest.id ?? generatedId
+    const hasSuffix =
+      suffix !== undefined && suffix !== null && suffix !== false
+
     // Build variant class key: theme-variant-default
     // Disabled state is handled by CSS has-[:disabled]: pseudo-class
     const variantKey =
@@ -127,70 +148,86 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
           ? true
           : undefined
 
+    const renderLabel = (side: 'left' | 'right', content: React.ReactNode) => {
+      const Tag = hasSuffix ? 'label' : 'span'
+      return (
+        <Tag
+          {...(hasSuffix ? { htmlFor: inputId } : {})}
+          className={clsx(
+            TextboxConstants.CssLabelBaseClasses,
+            TextboxConstants.CssLabelSizeClasses[size],
+            TextboxConstants.CssLabelThemeClasses[theme],
+            TextboxConstants.CssLabelBorderClasses[side][theme],
+            TextboxConstants.CssLabelRoundedClasses[side][
+              rounded ? 'rounded' : 'notRounded'
+            ],
+          )}
+        >
+          {content}
+        </Tag>
+      )
+    }
+
+    const fieldContent = (
+      <>
+        {renderIcon(IconLeft)}
+        {divider && IconLeft && <div className={dividerClasses} />}
+        <input
+          ref={setInputRef}
+          type={type}
+          className={inputClasses}
+          {...(value !== undefined
+            ? { value }
+            : defaultValue !== undefined
+              ? { defaultValue }
+              : {})}
+          disabled={disabled}
+          placeholder={placeholder}
+          aria-invalid={ariaInvalidValue}
+          {...(hasSuffix ? { id: inputId } : {})}
+          {...rest}
+        />
+        {renderIcon(IconRight)}
+      </>
+    )
+
+    if (!hasSuffix) {
+      // The wrapper is a <label> so any click on the control focuses the input
+      // without JS and the label text feeds the input's accessible name.
+      return (
+        <label className={wrapperClasses}>
+          {labelLeft && renderLabel('left', labelLeft)}
+          <div className={inputContainerClasses}>{fieldContent}</div>
+          {labelRight && renderLabel('right', labelRight)}
+        </label>
+      )
+    }
+
+    // Interactive content inside a <label> would join the input's accessible
+    // name and share its click target, so with a suffix the wrapper is a <div>:
+    // the labels point at the input with `htmlFor`, and clicks on the field's
+    // empty space are forwarded to the input here.
+    const focusInputFromField = (event: React.MouseEvent<HTMLDivElement>) => {
+      const input = inputRef.current
+      if (!input || input.disabled || event.button !== 0) return
+      const interactive = (event.target as Element).closest(
+        'label, button, a[href], input, select, textarea, [tabindex], [contenteditable="true"]',
+      )
+      if (interactive && event.currentTarget.contains(interactive)) return
+      // Keep focus from leaving the input when it already has it.
+      event.preventDefault()
+      input.focus()
+    }
+
     return (
-      <label className={wrapperClasses}>
-        {/* Label Left */}
-        {labelLeft && (
-          <span
-            className={clsx(
-              TextboxConstants.CssLabelBaseClasses,
-              TextboxConstants.CssLabelSizeClasses[size],
-              TextboxConstants.CssLabelThemeClasses[theme],
-              TextboxConstants.CssLabelBorderClasses.left[theme],
-              TextboxConstants.CssLabelRoundedClasses.left[
-                rounded ? 'rounded' : 'notRounded'
-              ],
-            )}
-          >
-            {labelLeft}
-          </span>
-        )}
-
-        {/* Input Container - contains icons and input */}
+      <div className={wrapperClasses} onMouseDown={focusInputFromField}>
+        {labelLeft && renderLabel('left', labelLeft)}
         <div className={inputContainerClasses}>
-          {/* Icon Left */}
-          {renderIcon(IconLeft)}
-
-          {/* Divider */}
-          {divider && IconLeft && <div className={dividerClasses} />}
-
-          {/* Input */}
-          <input
-            ref={ref}
-            type={type}
-            className={inputClasses}
-            {...(value !== undefined
-              ? { value }
-              : defaultValue !== undefined
-                ? { defaultValue }
-                : {})}
-            disabled={disabled}
-            placeholder={placeholder}
-            aria-invalid={ariaInvalidValue}
-            {...rest}
-          />
-
-          {/* Icon Right */}
-          {renderIcon(IconRight)}
+          <label className="contents">{fieldContent}</label>
+          <div className="flex shrink-0 items-center gap-2">{suffix}</div>
         </div>
-
-        {/* Label Right */}
-        {labelRight && (
-          <span
-            className={clsx(
-              TextboxConstants.CssLabelBaseClasses,
-              TextboxConstants.CssLabelSizeClasses[size],
-              TextboxConstants.CssLabelThemeClasses[theme],
-              TextboxConstants.CssLabelBorderClasses.right[theme],
-              TextboxConstants.CssLabelRoundedClasses.right[
-                rounded ? 'rounded' : 'notRounded'
-              ],
-            )}
-          >
-            {labelRight}
-          </span>
-        )}
-      </label>
+        {labelRight && renderLabel('right', labelRight)}
+      </div>
     )
   },
 )

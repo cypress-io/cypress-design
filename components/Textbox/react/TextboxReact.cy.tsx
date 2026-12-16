@@ -339,3 +339,158 @@ describe('Keyboard Event Handlers', () => {
     cy.get('input[placeholder="Second"]').should('have.focus')
   })
 })
+
+describe('Suffix', () => {
+  function mountWithSuffix(
+    props: Partial<React.ComponentProps<typeof Textbox>> = {},
+  ) {
+    const onClear = cy.stub().as('onClear')
+    mount(
+      <div className="flex w-96 flex-col gap-4 p-4">
+        <div data-cy="field">
+          <Textbox
+            aria-label="Search specs"
+            defaultValue="login"
+            suffix={
+              <>
+                <span data-cy="count">3 matches</span>
+                <button type="button" onClick={onClear}>
+                  Clear
+                </button>
+              </>
+            }
+            {...props}
+          />
+        </div>
+        <button type="button">After</button>
+      </div>,
+    )
+  }
+
+  it('puts the suffix in the Tab order after the input', () => {
+    mountWithSuffix()
+    cy.get('input').focus()
+    cy.press(Cypress.Keyboard.Keys.TAB)
+    cy.contains('button', 'Clear').should('have.focus')
+    cy.press(Cypress.Keyboard.Keys.TAB)
+    cy.contains('button', 'After').should('have.focus')
+  })
+
+  it('clicks a suffix button without focusing the input', () => {
+    mountWithSuffix()
+    cy.contains('button', 'Clear').click()
+    cy.get('@onClear').should('have.been.calledOnce')
+    cy.get('input').should('not.have.focus')
+  })
+
+  it('keeps the suffix out of the label and the input name', () => {
+    mountWithSuffix({ labelLeft: 'Specs' })
+    cy.contains('button', 'Clear').closest('label').should('not.exist')
+    cy.get('input')
+      .invoke('prop', 'labels')
+      .then((labels: NodeListOf<HTMLLabelElement>) => {
+        const text = Array.from(labels)
+          .map((label) => label.textContent)
+          .join(' ')
+        expect(text).to.contain('Specs')
+        expect(text).not.to.contain('Clear')
+        expect(text).not.to.contain('matches')
+      })
+  })
+
+  it('focuses the input when the field background is clicked', () => {
+    mountWithSuffix()
+    cy.get('[data-cy=field] > div').click('right')
+    cy.get('input').should('have.focus')
+  })
+
+  it('focuses the input when non-interactive suffix content is clicked', () => {
+    mountWithSuffix()
+    cy.get('[data-cy=count]').click()
+    cy.get('input').should('have.focus')
+  })
+
+  it('focuses the input when a side label is clicked', () => {
+    mountWithSuffix({ labelLeft: 'Specs', labelRight: 'Right' })
+    cy.contains('label', 'Specs').click()
+    cy.get('input').should('have.focus')
+    cy.contains('button', 'After').focus()
+    cy.contains('label', 'Right').click()
+    cy.get('input').should('have.focus')
+  })
+
+  it('keeps a caller id on the input', () => {
+    mountWithSuffix({ id: 'spec-search', labelLeft: 'Specs' })
+    cy.get('input').should('have.id', 'spec-search')
+    cy.contains('label', 'Specs').should('have.attr', 'for', 'spec-search')
+  })
+
+  it('forwards the ref to the input', () => {
+    const ref = React.createRef<HTMLInputElement>()
+    mountWithSuffix({ ref })
+    cy.then(() => {
+      expect(ref.current).to.be.instanceOf(HTMLInputElement)
+    })
+  })
+
+  it('does not focus a disabled input from the field background', () => {
+    mountWithSuffix({ disabled: true })
+    cy.get('[data-cy=field] > div').click('right')
+    cy.get('input').should('not.have.focus')
+  })
+
+  it('keeps the field height, padding, and invalid styling', () => {
+    mount(
+      <div className="flex w-96 flex-col gap-4 p-4">
+        {(['32', '40', '48'] as const).map((size) => (
+          <React.Fragment key={size}>
+            <div data-cy={`plain-${size}`}>
+              <Textbox size={size} variant="invalid" aria-label="Plain" />
+            </div>
+            <div data-cy={`suffix-${size}`}>
+              <Textbox
+                size={size}
+                variant="invalid"
+                aria-label="With suffix"
+                suffix={<button type="button">Clear</button>}
+              />
+            </div>
+          </React.Fragment>
+        ))}
+      </div>,
+    )
+
+    const fieldStyles = (selector: string) =>
+      cy.get(`${selector} > *`).then(($field) => {
+        const field = $field[0]
+        const container = field
+          .querySelector('input')!
+          .closest('label > div, div > div') as HTMLElement
+        const style = getComputedStyle(field)
+        const containerStyle = getComputedStyle(container)
+        return {
+          height: field.getBoundingClientRect().height,
+          borderTopColor: style.borderTopColor,
+          borderRightColor: style.borderRightColor,
+          borderBottomColor: style.borderBottomColor,
+          borderLeftColor: style.borderLeftColor,
+          backgroundColor: style.backgroundColor,
+          paddingLeft: containerStyle.paddingLeft,
+          paddingRight: containerStyle.paddingRight,
+        }
+      })
+
+    ;(['32', '40', '48'] as const).forEach((size) => {
+      fieldStyles(`[data-cy=plain-${size}]`).then((plain) => {
+        expect(plain.height).to.equal(Number(size))
+        fieldStyles(`[data-cy=suffix-${size}]`).should('deep.equal', plain)
+      })
+    })
+
+    cy.get('[data-cy=suffix-40] input').should(
+      'have.attr',
+      'aria-invalid',
+      'true',
+    )
+  })
+})
