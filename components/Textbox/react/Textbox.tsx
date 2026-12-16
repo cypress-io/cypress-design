@@ -68,7 +68,7 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
       if (hadSuffix.current !== hasSuffix && !warnedSuffixToggle.current) {
         warnedSuffixToggle.current = true
         console.warn(
-          'Textbox: `suffix` changed between undefined and a value, so the input was remounted and lost focus. Pass `null` when there is nothing to show (for example `suffix={query ? <Button /> : null}`).',
+          'Textbox: `suffix` changed between undefined and a value, so the input was remounted: it lost focus and, if uncontrolled, the text typed into it. Pass `null` when there is nothing to show (for example `suffix={query ? <Button /> : null}`).',
         )
       }
       hadSuffix.current = hasSuffix
@@ -226,6 +226,9 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
     const focusInputFromField = (event: React.MouseEvent<HTMLDivElement>) => {
       const input = inputRef.current
       if (!input || input.disabled || event.button !== 0) return
+      // React bubbles events from portals (a suffix menu or popover) through
+      // this wrapper; leave presses outside the field's DOM to their owner.
+      if (!event.currentTarget.contains(event.target as Node)) return
       const interactive = (event.target as Element).closest(
         'label, button, a[href], input, select, textarea, [tabindex], [contenteditable="true"]',
       )

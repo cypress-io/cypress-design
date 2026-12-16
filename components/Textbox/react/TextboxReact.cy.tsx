@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import * as React from 'react'
+import * as ReactDOM from 'react-dom'
 import { mount } from 'cypress/react'
 import Textbox from './Textbox'
 import {
@@ -417,6 +418,41 @@ describe('Suffix', () => {
     cy.contains('button', 'After').focus()
     cy.contains('label', 'Right').click()
     cy.get('input').should('have.focus')
+  })
+
+  it('leaves presses in a portaled suffix menu to the menu', () => {
+    const onPick = cy.stub().as('onPick')
+    mount(
+      <div className="p-4">
+        <Textbox
+          aria-label="Search specs"
+          suffix={ReactDOM.createPortal(
+            <div role="menu" data-cy="menu">
+              <div role="menuitem" tabIndex={-1} onClick={onPick}>
+                Pick
+              </div>
+              <div data-cy="menu-text">Recent searches</div>
+            </div>,
+            document.body,
+          )}
+        />
+      </div>,
+    )
+    cy.get('[data-cy=menu-text]').then(($text) => {
+      const event = new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+      })
+      $text[0].dispatchEvent(event)
+      expect(event.defaultPrevented, 'mousedown default prevented').to.equal(
+        false,
+      )
+    })
+    cy.get('input').should('not.have.focus')
+    cy.contains('[role=menuitem]', 'Pick').click()
+    cy.get('@onPick').should('have.been.calledOnce')
+    cy.get('input').should('not.have.focus')
   })
 
   it('keeps a caller id on the input', () => {
