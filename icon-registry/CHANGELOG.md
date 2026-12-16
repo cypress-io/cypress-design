@@ -1,5 +1,11 @@
 # @cypress-design/icon-registry
 
+## 3.9.0
+
+### Minor Changes
+
+- [#859](https://github.com/cypress-io/cypress-design/pull/859) [`0c9d0b8`](https://github.com/cypress-io/cypress-design/commit/0c9d0b88d36def738461334a817e44a0d9993a91) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Mounting or unmounting an animated status icon no longer restyles the whole page. The icon markup no longer carries its own `<style>`: its CSS is in the new `iconAnimationCss` export. If you render the raw registry markup yourself, call `ensureIconAnimationStyles()` once per document or shadow root so the icons keep animating, or pass `{ inlineAnimationStyles: true }` to `compileIcon` for a standalone SVG file or an `<img>` data URL.
+
 ## 3.8.1
 
 ### Patch Changes

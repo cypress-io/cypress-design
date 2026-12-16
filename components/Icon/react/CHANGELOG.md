@@ -1,5 +1,18 @@
 # @cypress-design/react-icon
 
+## 3.9.0
+
+### Minor Changes
+
+- [#859](https://github.com/cypress-io/cypress-design/pull/859) [`0c9d0b8`](https://github.com/cypress-io/cypress-design/commit/0c9d0b88d36def738461334a817e44a0d9993a91) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Mounting or unmounting an animated icon, such as `status-running-outline`, no longer restyles the whole page. The icons share one stylesheet per document or shadow root, added the first time an animated icon renders. They still animate without `@cypress-design/css`, and still stop under `prefers-reduced-motion`.
+
+  With server rendering, the icons start moving once React hydrates the page. To animate them from the first paint, add the newly exported `iconAnimationCss` to your page's styles.
+
+### Patch Changes
+
+- Updated dependencies [[`0c9d0b8`](https://github.com/cypress-io/cypress-design/commit/0c9d0b88d36def738461334a817e44a0d9993a91)]:
+  - @cypress-design/icon-registry@3.9.0
+
 ## 3.8.1
 
 ### Patch Changes

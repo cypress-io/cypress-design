@@ -1638,7 +1638,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@cypress-design/icon-registry@npm:*, @cypress-design/icon-registry@workspace:^3.3.2, @cypress-design/icon-registry@workspace:^3.8.1, @cypress-design/icon-registry@workspace:icon-registry":
+"@cypress-design/icon-registry@npm:*, @cypress-design/icon-registry@workspace:^3.3.2, @cypress-design/icon-registry@workspace:^3.8.1, @cypress-design/icon-registry@workspace:^3.9.0, @cypress-design/icon-registry@workspace:icon-registry":
   version: 0.0.0-use.local
   resolution: "@cypress-design/icon-registry@workspace:icon-registry"
   dependencies:
@@ -1734,11 +1734,11 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@cypress-design/react-icon@npm:*, @cypress-design/react-icon@workspace:^3.8.0, @cypress-design/react-icon@workspace:^3.8.1, @cypress-design/react-icon@workspace:components/Icon/react":
+"@cypress-design/react-icon@npm:*, @cypress-design/react-icon@workspace:^3.8.0, @cypress-design/react-icon@workspace:^3.8.1, @cypress-design/react-icon@workspace:^3.9.0, @cypress-design/react-icon@workspace:components/Icon/react":
   version: 0.0.0-use.local
   resolution: "@cypress-design/react-icon@workspace:components/Icon/react"
   dependencies:
-    "@cypress-design/icon-registry": "workspace:^3.8.1"
+    "@cypress-design/icon-registry": "workspace:^3.9.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     "@types/lodash": "npm:^4.17.4"
     clsx: "npm:*"
@@ -1780,7 +1780,7 @@ __metadata:
   resolution: "@cypress-design/react-modal@workspace:components/Modal/react"
   dependencies:
     "@cypress-design/constants-modal": "npm:*"
-    "@cypress-design/react-icon": "workspace:^3.8.1"
+    "@cypress-design/react-icon": "workspace:^3.9.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     tailwind-merge: "npm:^2.0.0"
   peerDependencies:
@@ -1874,8 +1874,8 @@ __metadata:
   resolution: "@cypress-design/react-statusicon@workspace:components/StatusIcon/react"
   dependencies:
     "@cypress-design/constants-statusicon": "npm:*"
-    "@cypress-design/icon-registry": "workspace:^3.8.1"
-    "@cypress-design/react-icon": "workspace:^3.8.1"
+    "@cypress-design/icon-registry": "workspace:^3.9.0"
+    "@cypress-design/react-icon": "workspace:^3.9.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
   peerDependencies:
@@ -1979,7 +1979,7 @@ __metadata:
     "@cypress-design/constants-accordion": "npm:*"
     "@cypress-design/details-animation": "workspace:^1.0.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
   languageName: unknown
   linkType: soft
 
@@ -1990,7 +1990,7 @@ __metadata:
     "@cypress-design/constants-alert": "npm:*"
     "@cypress-design/details-animation": "workspace:^1.0.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
   languageName: unknown
   linkType: soft
 
@@ -2010,7 +2010,7 @@ __metadata:
   dependencies:
     "@cypress-design/constants-checkbox": "npm:*"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
   languageName: unknown
   linkType: soft
 
@@ -2020,7 +2020,7 @@ __metadata:
   dependencies:
     "@cypress-design/constants-docmenu": "npm:*"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
   languageName: unknown
   linkType: soft
 
@@ -2035,11 +2035,11 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@cypress-design/vue-icon@npm:*, @cypress-design/vue-icon@workspace:^3.6.1, @cypress-design/vue-icon@workspace:components/Icon/vue":
+"@cypress-design/vue-icon@npm:*, @cypress-design/vue-icon@workspace:^3.6.2, @cypress-design/vue-icon@workspace:components/Icon/vue":
   version: 0.0.0-use.local
   resolution: "@cypress-design/vue-icon@workspace:components/Icon/vue"
   dependencies:
-    "@cypress-design/icon-registry": "workspace:^3.8.1"
+    "@cypress-design/icon-registry": "workspace:^3.9.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     "@types/lodash": "npm:^4.17.4"
     dedent: "npm:^1.5.3"
@@ -2051,7 +2051,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@cypress-design/vue-logo@workspace:components/Logo/vue"
   dependencies:
-    "@cypress-design/icon-registry": "workspace:^3.8.1"
+    "@cypress-design/icon-registry": "workspace:^3.9.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
   languageName: unknown
   linkType: soft
@@ -2071,7 +2071,7 @@ __metadata:
   resolution: "@cypress-design/vue-modal@workspace:components/Modal/vue"
   dependencies:
     "@cypress-design/constants-modal": "npm:*"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
     tailwind-merge: "npm:^2.0.0"
   languageName: unknown
   linkType: soft
@@ -2092,7 +2092,7 @@ __metadata:
   dependencies:
     "@cypress-design/constants-runresults": "npm:*"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
     "@cypress-design/vue-statusicon": "workspace:^1.0.4"
     "@cypress-design/vue-tooltip": "workspace:^2.1.3"
     tailwind-merge: "npm:^2.0.0"
@@ -2108,7 +2108,7 @@ __metadata:
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     "@cypress-design/vue-button": "workspace:^1.13.2"
     "@cypress-design/vue-checkbox": "workspace:^1.2.2"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
     "@cypress-design/vue-tabs": "workspace:^1.2.6"
     "@cypress-design/vue-tag": "workspace:^1.1.2"
     "@cypress-design/vue-textbox": "workspace:^1.0.3"
@@ -2129,9 +2129,9 @@ __metadata:
   resolution: "@cypress-design/vue-statusicon@workspace:components/StatusIcon/vue"
   dependencies:
     "@cypress-design/constants-statusicon": "npm:*"
-    "@cypress-design/icon-registry": "workspace:^3.8.1"
+    "@cypress-design/icon-registry": "workspace:^3.9.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
     clsx: "npm:*"
   languageName: unknown
   linkType: soft
@@ -2159,10 +2159,10 @@ __metadata:
   resolution: "@cypress-design/vue-testresult@workspace:components/TestResult/vue"
   dependencies:
     "@cypress-design/constants-testresult": "npm:*"
-    "@cypress-design/icon-registry": "workspace:^3.8.1"
+    "@cypress-design/icon-registry": "workspace:^3.9.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     "@cypress-design/vue-button": "npm:*"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
     "@cypress-design/vue-statusicon": "workspace:^1.0.4"
   languageName: unknown
   linkType: soft

@@ -1,5 +1,14 @@
 # @cypress-design/vue-icon
 
+## 3.6.2
+
+### Patch Changes
+
+- [#859](https://github.com/cypress-io/cypress-design/pull/859) [`0c9d0b8`](https://github.com/cypress-io/cypress-design/commit/0c9d0b88d36def738461334a817e44a0d9993a91) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Keeps the running and failing status icons animating with `@cypress-design/icon-registry` 3.9 and later. That registry release moves the animation CSS out of each icon's markup, and `Icon` and the per-icon components now add it to the page as one shared stylesheet.
+
+- Updated dependencies [[`0c9d0b8`](https://github.com/cypress-io/cypress-design/commit/0c9d0b88d36def738461334a817e44a0d9993a91)]:
+  - @cypress-design/icon-registry@3.9.0
+
 ## 3.6.1
 
 ### Patch Changes
