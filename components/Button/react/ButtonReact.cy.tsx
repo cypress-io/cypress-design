@@ -313,6 +313,58 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       })
     })
 
+    it('keeps a lone element child as the label', () => {
+      mount(
+        <Button loading>
+          <span>Save</span>
+        </Button>,
+      )
+      cy.findByRole('button', { name: 'Save' })
+        .should('have.class', 'relative')
+        .find('span')
+        .first()
+        .should('have.class', 'text-transparent')
+    })
+
+    it('replaces the icon of a square icon-only button', () => {
+      mount(
+        <Button square loading aria-label="Power">
+          <IconActionPower />
+        </Button>,
+      )
+      cy.findByRole('button', { name: 'Power' }).within(() => {
+        cy.get('svg').should('have.length', 2)
+        cy.get('svg').first().should('not.be.visible')
+        cy.get('svg').last().should('be.visible')
+      })
+    })
+
+    it('keeps a position the consumer set', () => {
+      mount(
+        <div className="relative h-24 w-96">
+          <Button loading className="absolute right-2 top-2">
+            Save
+          </Button>
+        </div>,
+      )
+      cy.get('button')
+        .should('have.css', 'position', 'absolute')
+        .find('svg')
+        .should('be.visible')
+    })
+
+    it('blocks a loading link from navigating or calling onClick', () => {
+      mount(
+        <Button href="#navigated" loading onClick={cy.stub().as('linkOnClick')}>
+          <IconActionPower className="mr-2" />
+          Export
+        </Button>,
+      )
+      cy.get('a').should('have.attr', 'aria-busy', 'true').click()
+      cy.get('@linkOnClick').should('not.have.been.called')
+      cy.location('hash').should('not.eq', '#navigated')
+    })
+
     it('renders loading variants', () => {
       mount(
         <div className="flex flex-col gap-4 p-4">
@@ -353,10 +405,14 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
           {...rest}
           ref={ref}
           href={to}
+          // Mirrors React Router's Link: its onClick prop runs first, and
+          // a prevented click skips navigation
           onClick={(event) => {
             onClick?.(event)
-            event.preventDefault()
-            navigate(to)
+            if (!event.defaultPrevented) {
+              event.preventDefault()
+              navigate(to)
+            }
           }}
         />
       )
@@ -452,6 +508,47 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
         .should('have.attr', 'aria-disabled', 'true')
         .and('have.class', 'bg-gray-100')
         .and('not.have.attr', 'aria-busy')
+    })
+    it('blocks a loading or disabled router link and its handlers', () => {
+      mount(
+        <div className="flex gap-4 p-4">
+          {(['loading', 'disabled'] as const).map((state) => (
+            <Button
+              key={state}
+              asChild
+              loading={state === 'loading'}
+              disabled={state === 'disabled'}
+              data-cy={state}
+              onClick={cy.stub().as(`${state}ButtonOnClick`)}
+            >
+              <RouterLink
+                to="/runs"
+                navigate={cy.stub().as(`${state}Navigate`)}
+              >
+                {state}
+              </RouterLink>
+            </Button>
+          ))}
+          <Button
+            asChild
+            loading
+            data-cy="native"
+            onClick={cy.stub().as('nativeOnClick')}
+          >
+            <button type="submit">Submit</button>
+          </Button>
+        </div>,
+      )
+      for (const state of ['loading', 'disabled']) {
+        cy.findByTestId(state).click()
+        cy.findByTestId(state).focus()
+        cy.realPress('Enter')
+        cy.get(`@${state}Navigate`).should('not.have.been.called')
+        cy.get(`@${state}ButtonOnClick`).should('not.have.been.called')
+      }
+      cy.findByTestId('native').should('be.disabled')
+      cy.findByTestId('native').click({ force: true })
+      cy.get('@nativeOnClick').should('not.have.been.called')
     })
   })
 

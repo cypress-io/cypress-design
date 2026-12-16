@@ -35,23 +35,40 @@ type ReactButtonProps = ButtonPropsJsx &
     ? React.HTMLProps<HTMLAnchorElement>
     : Omit<React.HTMLProps<HTMLButtonElement>, 'size'>)
 
-function isLeadingIcon(node: React.ReactNode): node is React.ReactElement {
-  return React.isValidElement(node) && node.type !== React.Fragment
+// A first child counts as a leading icon only when a label follows it, or
+// the button is square (icon-only). A lone element such as
+// `<FormattedMessage />` is the label and must stay the accessible name.
+function getLeadingIcon(children: React.ReactNode, square: boolean) {
+  const [first, ...others] = React.Children.toArray(children)
+  const isIcon =
+    React.isValidElement(first) &&
+    first.type !== React.Fragment &&
+    (others.length > 0 || square)
+  return isIcon ? { icon: first, others } : null
+}
+
+const POSITION_CLASS = /(^|\s)(relative|absolute|fixed|sticky)(\s|$)/
+
+function preventClick(event: React.MouseEvent) {
+  event.preventDefault()
 }
 
 function LoadingContent({
   children,
   size,
+  square,
 }: {
   children: React.ReactNode
   size: ButtonSizes
+  square: boolean
 }) {
-  const [first, ...others] = React.Children.toArray(children)
-  if (isLeadingIcon(first)) {
+  const leading = getLeadingIcon(children, square)
+  if (leading) {
+    const { icon, others } = leading
     return (
       <>
         <span className={CssLoadingClasses.icon}>
-          {first}
+          {icon}
           <span className={CssLoadingClasses.iconIndicatorWrapper}>
             <IconLoading
               aria-hidden="true"
@@ -159,20 +176,27 @@ export const Button = React.forwardRef<
       ? (children as React.ReactElement<Record<string, unknown>>)
       : null
   const content = child ? (child.props.children as React.ReactNode) : children
-  const labelOnlyLoading =
-    loading && !isLeadingIcon(React.Children.toArray(content)[0])
+  const childClassName = child?.props.className as string | undefined
+  // The centered indicator needs a positioned root. Don't override a
+  // position the consumer set, which already positions it.
+  const needsPositionedRoot =
+    loading &&
+    !getLeadingIcon(content, square) &&
+    !POSITION_CLASS.test(clsx(className, childClassName))
 
   const classes = clsx(
     CssStaticClasses,
     CssVariantClassesTable[finalVariant],
     CssSizeClassesTable[size],
     CssSizeClassesTableSquare[size][square ? 'square' : 'wide'],
-    labelOnlyLoading && CssLoadingClasses.root,
+    needsPositionedRoot && CssLoadingClasses.root,
     className,
   )
 
   const finalContent = loading ? (
-    <LoadingContent size={size}>{content}</LoadingContent>
+    <LoadingContent size={size} square={square}>
+      {content}
+    </LoadingContent>
   ) : (
     content
   )
@@ -194,17 +218,25 @@ export const Button = React.forwardRef<
         'Button with `asChild` needs exactly one React element as its child',
       )
     }
-    const childProps = child.props
+    // A child has no `disabled` of its own (a link) or ignores it (a router
+    // Link), so block activation here. Router links skip navigation when
+    // their onClick prop calls preventDefault.
     return React.cloneElement(
       child,
       {
         ...mergeChildProps(
           { ...rest, ...(href === undefined ? {} : { href }) },
-          childProps,
+          child.props,
         ),
         ...busyProps,
-        ...(finalDisabled ? { 'aria-disabled': true } : {}),
-        className: clsx(classes, childProps.className as string | undefined),
+        ...(finalDisabled
+          ? {
+              'aria-disabled': true,
+              onClick: preventClick,
+              ...(child.type === 'button' ? { disabled: true } : {}),
+            }
+          : {}),
+        className: clsx(classes, childClassName),
         ref: mergedRef,
       },
       finalContent,
@@ -223,6 +255,7 @@ export const Button = React.forwardRef<
       className={classes}
       disabled={finalDisabled}
       {...(finalDisabled && href ? { 'aria-disabled': true } : {})}
+      {...(loading && href ? { onClick: preventClick } : {})}
       {...busyProps}
     >
       {finalContent}
