@@ -62,13 +62,21 @@ export default async function getIcons() {
     icons.map(async (icon) => {
       const iconName = icon.replace(/.svg$/, '')
       const [kebabCaseName, size] = iconName.split('_x')
-      const svgContent = optimize(
-        await fs.readFile(path.join(cwd, icon), 'utf8'),
-        {
-          path: path.join(cwd, icon),
-          ...config,
-        },
-      ).data
+      const source = await fs.readFile(path.join(cwd, icon), 'utf8')
+
+      // A <style> in an icon's markup restyles the whole page each time the
+      // icon mounts or unmounts. Animation CSS lives in src/animationStyles.ts.
+      // Check the source: SVGO would quietly inline simple rules.
+      if (/<style[\s>]/.test(source)) {
+        throw new Error(
+          `${icon} contains a <style> element. Move its CSS to icon-registry/src/animationStyles.ts.`,
+        )
+      }
+
+      const svgContent = optimize(source, {
+        path: path.join(cwd, icon),
+        ...config,
+      }).data
 
       const iconMetaWithSize = {
         interfaceName: `Icon${pascalCase(kebabCaseName)}Props`,

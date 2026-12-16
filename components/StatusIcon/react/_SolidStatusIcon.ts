@@ -15,6 +15,7 @@ export const SolidStatusIcon: React.FC<
       className: rest.className,
       size,
       variantName: 'solid',
+      ref: (rest as { ref?: React.Ref<SVGSVGElement> }).ref,
     }),
   })
 }

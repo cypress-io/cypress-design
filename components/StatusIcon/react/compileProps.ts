@@ -3,6 +3,7 @@ import type {
   VariantStatusIconProps,
 } from '@cypress-design/constants-statusicon'
 import { statuses as StatusForColor } from '@cypress-design/constants-statusicon'
+import type * as React from 'react'
 import { compileReactIconProperties } from '@cypress-design/react-icon'
 import { getComponentAttributes } from '@cypress-design/icon-registry'
 
@@ -12,10 +13,16 @@ export const compileProps = ({
   className,
   size,
   variantName,
+  ref,
 }: VariantStatusIconProps & {
   statuses: Record<string, IconSet>
   className: string | undefined
   variantName: string
+  /**
+   * The caller's ref, a plain prop in React 19, merged with the ref that
+   * registers the animation CSS
+   */
+  ref?: React.Ref<SVGSVGElement>
 }) => {
   const statusInfo = status ? statuses[status] : statuses.placeholder
 
@@ -37,5 +44,6 @@ export const compileProps = ({
     compiledClasses: [...compiledClasses, classes],
     size,
     name: `status_${status}_${size}_${variantName}`,
+    ref,
   })
 }

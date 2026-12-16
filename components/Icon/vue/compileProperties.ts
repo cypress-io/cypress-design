@@ -1,5 +1,9 @@
 import type { OpenIconProps } from '@cypress-design/icon-registry'
-import { ICON_COLOR_PROP_NAMES } from '@cypress-design/icon-registry'
+import {
+  ICON_COLOR_PROP_NAMES,
+  ensureIconAnimationStyles,
+  hasIconAnimation,
+} from '@cypress-design/icon-registry'
 import {
   ComputedRef,
   Ref,
@@ -63,6 +67,12 @@ export const useShouldRenderDefs = (
   return { shouldRenderDefs }
 }
 
+// A function ref runs before the browser paints the icon, and gives the root
+// the icon actually renders in. It doesn't run on the server.
+const registerAnimationStyles = (el: unknown) => {
+  if (el) ensureIconAnimationStyles(el as Element)
+}
+
 export const compileVueIconProperties = (
   opts: Ref<
     OpenIconProps &
@@ -116,6 +126,7 @@ export const compileVueIconProperties = (
         : body,
       class: undefined as string | undefined,
       ...filteredAttributes, // add all standard attributes back to the svg tag
+      ref: hasIconAnimation(body) ? registerAnimationStyles : undefined,
     }
 
     if (compiledClasses.length) {

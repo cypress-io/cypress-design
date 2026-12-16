@@ -23,6 +23,7 @@
   },
   "files": [
     "dist",
+    "src/animationStyles.ts",
     "src/compileIcon.ts",
     "src/index.ts"
   ],
