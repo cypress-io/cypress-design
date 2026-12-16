@@ -165,6 +165,7 @@ describe('Accordion', () => {
       )
 
       cy.get('details summary').realClick()
+      cy.get('details').should('not.have.attr', 'open')
       cy.get('[data-cy=lazy-body]').should('not.exist')
     })
 
