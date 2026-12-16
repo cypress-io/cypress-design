@@ -290,7 +290,7 @@ export default defineConfig([
     // The ignores are known WindiCSS debt (see .agents/architecture.md).
     // Remove entries as they're migrated; don't add new ones.
     ignores: [
-      'icon-registry/src/icons.ts',
+      'icon-registry/src/iconProps.ts',
       'components/Icon/react/index.ts',
       'components/Icon/vue/index.ts',
       'components/Menu/react/Menu.tsx',
@@ -305,7 +305,9 @@ export default defineConfig([
     'docs/.astro/**/*',
     '**/iconsData/**/*',
     '**/_TreeShakableIcons.ts',
-    'icon-registry/src/icons.ts',
+    'components/Icon/react/icons/**/*',
+    'icon-registry/src/iconProps.ts',
+    'icon-registry/src/iconsData.ts',
     'icon-registry/src/iconsList.ts',
   ]),
 ])

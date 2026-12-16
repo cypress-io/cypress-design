@@ -18,6 +18,14 @@
       "import": "./dist/index.es.mjs",
       "require": "./dist/index.umd.js",
       "types": "./dist/index.d.ts"
+    },
+    "./Icon": {
+      "types": "./dist/Icon.d.ts",
+      "import": "./dist/Icon.mjs"
+    },
+    "./icons/*": {
+      "types": "./dist/icons/*.d.ts",
+      "import": "./dist/icons/*.mjs"
     }
   },
   "scripts": {
@@ -36,7 +44,7 @@
   "devDependencies": {
     "@cypress-design/rollup-plugin-tailwind-keep": "*",
     "@types/lodash": "^4.17.4",
-    "dedent": "^1.5.3",
+    "globby": "^14.0.1",
     "lodash": "^4.17.21"
   },
   "license": "MIT"

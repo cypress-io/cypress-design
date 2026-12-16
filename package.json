@@ -126,5 +126,8 @@
   "gitHooks": {
     "pre-commit": "lint-staged"
   },
-  "packageManager": "yarn@4.9.1"
+  "packageManager": "yarn@4.9.1",
+  "devDependencies": {
+    "webpack": "^5.113.0"
+  }
 }
