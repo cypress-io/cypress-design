@@ -34,11 +34,15 @@ export const Spinner: React.FC<SpinnerProps> = ({
   // the accessibility tree together. 100ms matches React Aria's live announcer.
   const hasLabel = Boolean(label)
   const [announced, setAnnounced] = React.useState(false)
+  // Reset during render, not in an effect, so a label that disappears and
+  // returns can never mount its status with the old text still in it.
+  const [prevHasLabel, setPrevHasLabel] = React.useState(hasLabel)
+  if (hasLabel !== prevHasLabel) {
+    setPrevHasLabel(hasLabel)
+    setAnnounced(false)
+  }
   React.useEffect(() => {
-    if (!hasLabel) {
-      setAnnounced(false)
-      return
-    }
+    if (!hasLabel) return
     const timeout = setTimeout(() => setAnnounced(true), ANNOUNCE_DELAY_MS)
     return () => clearTimeout(timeout)
   }, [hasLabel])

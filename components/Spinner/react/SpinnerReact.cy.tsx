@@ -77,6 +77,29 @@ describe('Spinner', () => {
     cy.get('[role="status"]').should('have.text', 'Loading runs')
   })
 
+  it('mounts the status region empty when a removed label returns', () => {
+    function Toggle() {
+      const [label, setLabel] = React.useState<string | null>('Loading runs')
+      return (
+        <>
+          <button onClick={() => setLabel(null)}>Clear</button>
+          <button onClick={() => setLabel('Loading runs')}>Restore</button>
+          <Spinner label={label} />
+        </>
+      )
+    }
+    cy.clock()
+    mount(<Toggle />)
+    cy.tick(100)
+    cy.get('[role="status"]').should('have.text', 'Loading runs')
+    cy.contains('button', 'Clear').click()
+    cy.get('[role="status"]').should('not.exist')
+    cy.contains('button', 'Restore').click()
+    cy.get('[role="status"]').should('have.text', '')
+    cy.tick(100)
+    cy.get('[role="status"]').should('have.text', 'Loading runs')
+  })
+
   it('keeps the same mask id when the label is added', () => {
     cy.clock()
     mount(<Spinner />)
