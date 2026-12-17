@@ -1,5 +1,13 @@
 # @cypress-design/react-tooltip
 
+## 2.5.0
+
+### Minor Changes
+
+- [#862](https://github.com/cypress-io/cypress-design/pull/862) [`996c497`](https://github.com/cypress-io/cypress-design/commit/996c497f6b88d82184af613fe3eddbafeb31c5c8) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Tooltip: render inside the closest `<dialog>` around the trigger instead of `document.body`, so a tooltip in a modal opened with `showModal()`, such as `@cypress-design/react-modal`, shows above the modal and can be hovered, clicked and focused. Tooltips outside a dialog still render in `document.body`.
+
+  Adds a `portalContainer` prop to render the tooltip into another element.
+
 ## 2.4.0
 
 ### Minor Changes
