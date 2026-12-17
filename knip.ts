@@ -31,6 +31,9 @@ const config: KnipConfig = {
     // `@floating-ui/dom`. Unlike `ignore`, `ignoreIssues` doesn't raise an
     // unused-pattern hint where `dist/` hasn't been built, as in CI.
     'components/Tooltip/vue/dist/**': ['unlisted'],
+    // Only the generated icon modules in `components/Icon/react/icons/` call
+    // it, and they're git-ignored, so knip never reads them.
+    'components/Icon/react/useIconProps.ts': ['exports'],
   },
   compilers: {
     // `;` keeps a statement left open at the end of one block from running

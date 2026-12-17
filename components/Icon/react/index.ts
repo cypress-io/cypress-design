@@ -7,7 +7,7 @@ export {
 export { default } from './Icon'
 export { Icon } from './Icon'
 export { compileReactIconProperties } from './compileProperties'
-export * from './_TreeShakableIcons'
+export * from './icons/index'
 export * from './animated/index'
 
 export type IconId = keyof typeof iconsMetadata

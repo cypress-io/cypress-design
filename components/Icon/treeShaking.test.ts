@@ -1,9 +1,17 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { existsSync } from 'fs'
-import { resolve } from 'path'
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'fs'
+import { tmpdir } from 'os'
+import { join, resolve } from 'path'
 import { rollup } from 'rollup'
 import nodeResolve from '@rollup/plugin-node-resolve'
 import { build } from 'esbuild'
+import webpack from 'webpack'
 
 /**
  * Bundles a consumer that imports a single icon from the built packages and
@@ -59,6 +67,37 @@ async function bundleWithEsbuild(code: string) {
   return result.outputFiles[0].text
 }
 
+// How the Cypress runner bundles the reporter: webpack drops modules it can
+// prove unused, but with no minifier nothing inside a kept module is removed.
+// Only one module per icon keeps unused icons out of this bundle.
+async function bundleWithUnminifiedWebpack(code: string) {
+  const dir = mkdtempSync(join(tmpdir(), 'icon-tree-shaking-'))
+  try {
+    writeFileSync(join(dir, 'entry.mjs'), code)
+    const stats = await new Promise<webpack.Stats | undefined>((res, rej) =>
+      webpack(
+        {
+          mode: 'none',
+          entry: join(dir, 'entry.mjs'),
+          output: { path: dir, filename: 'out.js' },
+          externals: EXTERNALS,
+          optimization: {
+            usedExports: true,
+            sideEffects: true,
+            minimize: false,
+          },
+          resolve: { modules: [join(ROOT, 'node_modules')] },
+        },
+        (err, result) => (err ? rej(err) : res(result)),
+      ),
+    )
+    if (stats?.hasErrors()) throw new Error(stats.toString('errors-only'))
+    return readFileSync(join(dir, 'out.js'), 'utf8')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
 const bundlers = {
   rollup: bundleWithRollup,
   esbuild: bundleWithEsbuild,
@@ -98,3 +137,41 @@ describe.each(['vue', 'react'])(
     })
   },
 )
+
+describe('@cypress-design/react-icon with unminified webpack', () => {
+  const pkg = '@cypress-design/react-icon'
+
+  it('only includes the imported icons', async () => {
+    const output = await bundleWithUnminifiedWebpack(
+      `import { IconActionPlaySmall, IconStatusRunningOutline } from '${pkg}'\nconsole.log(IconActionPlaySmall, IconStatusRunningOutline)`,
+    )
+
+    expect(output).toContain(USED_ICON)
+    expect(output).not.toContain(UNUSED_ICON)
+    expect(output).not.toContain('iconsMetadata')
+    expect(output).not.toContain('iconSet')
+    expect(output).not.toContain('compileIcon')
+    expect(output.length).toBeLessThan(MAX_BYTES)
+  })
+
+  it('supports importing one icon by path', async () => {
+    const output = await bundleWithUnminifiedWebpack(
+      `import { IconActionPlaySmall } from '${pkg}/icons/IconActionPlaySmall'\nconsole.log(IconActionPlaySmall)`,
+    )
+
+    expect(output).toContain(USED_ICON)
+    expect(output).not.toContain(UNUSED_ICON)
+    expect(output.length).toBeLessThan(MAX_BYTES)
+  })
+
+  it('includes every icon only when the generic Icon is used', async () => {
+    const output = await bundleWithUnminifiedWebpack(
+      `import { Icon } from '${pkg}'\nconsole.log(Icon)`,
+    )
+
+    expect(output).toContain('iconsMetadata')
+    expect(output).toContain(UNUSED_ICON)
+    // The registry's data, not a second copy in named icon components
+    expect(output).not.toContain('IconActionAddCircleLarge')
+  })
+})

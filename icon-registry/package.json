@@ -25,6 +25,7 @@
     "dist",
     "src/animationStyles.ts",
     "src/compileIcon.ts",
+    "src/componentAttributes.ts",
     "src/index.ts"
   ],
   "sideEffects": false,
