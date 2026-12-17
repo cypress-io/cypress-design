@@ -4,4 +4,5 @@
 export default [
   { name: 'Default', title: 'Default' },
   { name: 'Dark', title: 'Dark variant' },
+  { name: 'Label', title: 'Custom label' },
 ]
