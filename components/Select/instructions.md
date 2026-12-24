@@ -1,13 +1,13 @@
 ---
 name: components/Select/instructions
-description: 'Select API — single-select dropdown with a swappable Button trigger, optional header and footer, and pluggable row types: when to use it, content guidelines, props, item shapes, events, slots, states, and accessibility. Fetch when using, reviewing, or referencing Select in a Vue or React project.'
+description: 'Select API — single-select dropdown with a swappable Button trigger, optional header and footer, and pluggable row types: when to use it, content guidelines, props, item shapes, events, states, and accessibility. Fetch when using, reviewing, or referencing Select in a React project.'
 ---
 
 # Select — usage
 
 ## What it is
 
-A single-select dropdown. The default trigger is a [Button](https://design.cypress.io/agents/components/Button/instructions.md) showing the selected label (or `placeholder`) and a chevron; the `trigger` prop / slot replaces it. The popover shows a list of rows of several types, with an optional header (title, tabs, search) and footer.
+A single-select dropdown. The default trigger is a [Button](https://design.cypress.io/agents/components/Button/instructions.md) showing the selected label (or `placeholder`) and a chevron; the `trigger` prop replaces it. The popover shows a list of rows of several types, with an optional header (title, tabs, search) and footer.
 
 ## When to use
 
@@ -38,25 +38,24 @@ Reach for it when:
 
 ## Exports
 
-Both packages export `Select` (also the default export), `SelectOptionList`, and `SelectOptionItem`. The two sub-components render the panel and a single row without a trigger, for inline showcases or a custom popover shell.
+The package exports `Select` (also the default export), `SelectOptionList`, and `SelectOptionItem`. The two sub-components render the panel and a single row without a trigger, for inline showcases or a custom popover shell.
 
-`SelectOptionList` holds no state and does no filtering (it has no `searchFilters` prop). The caller filters `items`, owns the search text (`searchValue`, default `''`, updated from React `onSearchValueChange` / Vue `update:searchValue`), handles selection (React `onSelect` is required; Vue emits `select`), and passes `value`, `focusedIndex`, and `headerActiveTab`.
+`SelectOptionList` holds no state and does no filtering (it has no `searchFilters` prop). The caller filters `items`, owns the search text (`searchValue`, default `''`, updated from `onSearchValueChange`), handles selection (`onSelect` is required), and passes `value`, `focusedIndex`, and `headerActiveTab`.
 
-Both re-export the item and enum types (`SelectItem`, `SelectItemDefault`, …, `SelectTheme`, `SelectSize`, `SelectAlignment`, `SelectHeaderTab`). React only: also `SelectProps`, `SelectTriggerContext`, `SelectOptionListProps`, and `SelectOptionItemProps`. The Vue package exports no props types. Install commands are in each framework's `ReadMe.md`.
+It re-exports the item and enum types (`SelectItem`, `SelectItemDefault`, …, `SelectTheme`, `SelectSize`, `SelectAlignment`, `SelectHeaderTab`), plus `SelectProps`, `SelectTriggerContext`, `SelectOptionListProps`, and `SelectOptionItemProps`. Install commands are in the React package's `ReadMe.md`.
 
 ## Props
 
-Only `items` is required. Vue takes the same props in kebab-case, binds the value with `v-model` and the open state with `v-model:open`.
+Only `items` is required.
 
 ### Selection & data
 
 - **`items`** — `SelectItem[]`, **required**. See [Items](#items).
-- **`value`** — `string`. Controlled selected value, matched against each item's `value`. In Vue it takes precedence over `modelValue`; most Vue callers use `v-model` instead.
-- **`defaultValue`** — `string`. React only. Initial value for an uncontrolled Select.
-- **`modelValue`** — `string`. Vue only, bound with `v-model`.
+- **`value`** — `string`. Controlled selected value, matched against each item's `value`.
+- **`defaultValue`** — `string`. Initial value for an uncontrolled Select.
 - **`placeholder`** — `string`. Trigger text when nothing is selected.
 
-Once `value` (or Vue `modelValue`) has been defined, the Select stays controlled for the rest of its life: setting it back to `undefined` shows the placeholder instead of reverting to internal state. Vue has no `defaultValue`; to seed a value, bind `v-model` to a local ref (`const v = ref('alpha')`, `v-model="v"`).
+Once `value` has been defined, the Select stays controlled for the rest of its life: setting it back to `undefined` shows the placeholder instead of reverting to internal state.
 
 ### Appearance
 
@@ -81,7 +80,7 @@ The popover always opens below the trigger with no viewport collision handling. 
 ### Open state
 
 - **`defaultOpen`** — `boolean`, default `false`. Initial open state when uncontrolled.
-- **`open`** — `boolean`. Controlled open state. Pair with `onOpenChange` (React) or `v-model:open` (Vue).
+- **`open`** — `boolean`. Controlled open state. Pair with `onOpenChange`.
 
 ### Header
 
@@ -99,15 +98,15 @@ Rendered above the items when any header prop is set. It has a title row (back b
 
 ### Footer
 
-Rendered below the items when any footer prop (or the Vue `#footer` slot) is set.
+Rendered below the items when any footer prop is set.
 
 - **`footerLabel`** — `string`. Left-aligned label with an info icon.
 - **`footerAction`** — `{ label, onClick }`. Right-aligned Button.
-- **`footer`** — `ReactNode`. React only; Vue uses the `#footer` slot. Replaces `footerLabel` and `footerAction`.
+- **`footer`** — `ReactNode`. Replaces `footerLabel` and `footerAction`.
 
 ### Trigger
 
-- **`trigger`** — React only: `ReactNode | ((ctx: SelectTriggerContext) => ReactNode)`. Vue uses the `#trigger` slot. Replaces the default Button; see [Custom trigger accessibility](#custom-trigger-accessibility).
+- **`trigger`** — `ReactNode | ((ctx: SelectTriggerContext) => ReactNode)`. Replaces the default Button; see [Custom trigger accessibility](#custom-trigger-accessibility).
 - **`triggerAriaLabel`** — `string`. Accessible name for the default trigger. Replaces the default name (the selected label, else the placeholder, else "Open dropdown"). Set it to the field's name when the Select is a form field.
 - **`triggerClassName`** — `string`. Extra classes on the default trigger Button.
 
@@ -116,12 +115,12 @@ Rendered below the items when any footer prop (or the Vue `#footer` slot) is set
 ### Ids and classes
 
 - **`id`** — `string`. Prefix for the internal ids: popover `<id>-popover`, listbox `<id>-popover-listbox`, rows `<id>-opt-<index>`. A unique prefix is generated when omitted. It is not placed on the trigger, so a `<label for>` can't target it.
-- **`className`** — React only. Classes on the outer wrapper `<div>`. In Vue, `class` and other attributes fall through to the same wrapper.
-- **`popoverClassName`** (React) / **`popoverClass`** (Vue) — classes on the popover panel.
+- **`className`** — Classes on the outer wrapper `<div>`.
+- **`popoverClassName`** — classes on the popover panel.
 
 ## Items
 
-`items` is a `SelectItem[]`; the `type` field picks the row. `Icon` fields take an icon component (`IconActionAddSmall`) or a rendered element; `Node` is anything the framework can render (a React node, a Vue VNode).
+`items` is a `SelectItem[]`; the `type` field picks the row. `Icon` fields take an icon component (`IconActionAddSmall`) or a rendered element; `Node` is a React node.
 
 <!-- prettier-ignore -->
 ```ts
@@ -139,7 +138,7 @@ Behavior the shapes don't spell out:
 
 - **`default`** (`type` omitted or `'default'`) — selectable. `iconLeft` / `iconRight` take state-aware coloring; `slotRight` is unstyled trailing content; `tag` is a string rendered as a small gray Tag.
 - **`headline`** / **`divider`** — structural, never selectable or keyboard-reachable.
-- **`checkbox`** — selectable, with a decorative checkbox mirroring the selection. Clicking the already-selected row clears the selection: the value is emitted as `undefined` through `onChange` / `update:modelValue`. The popover stays open after a checkbox row is picked.
+- **`checkbox`** — selectable, with a decorative checkbox mirroring the selection. Clicking the already-selected row clears the selection: the value is emitted as `undefined` through `onChange`. The popover stays open after a checkbox row is picked.
 - **`user`** — selectable two-line row (`label` + `secondary`). The avatar is whatever icon you pass as `iconLeft` (24px); there is no built-in Avatar.
 - **`button`** — an action, not a value. Reachable with the arrow keys; Enter, Space, or a click calls `onClick` and leaves the popover open (close it yourself via the controlled `open` prop if needed). Its Button size follows the panel (`'24'` at `size='32'`, `'32'` at `size='40'`); `variant` defaults to `white` on light and `outline-dark` on dark.
 - **`custom`** — `render({ selected })` fills the row; Select keeps the row chrome. With a `value` it's selectable, without one it's a non-interactive row. Give it a `label` if the default trigger should show text when it's selected.
@@ -148,21 +147,15 @@ Behavior the shapes don't spell out:
 
 ## Events
 
-| Vue                 | React               | Payload                              | When                                                                               |
-| ------------------- | ------------------- | ------------------------------------ | ---------------------------------------------------------------------------------- |
-| `update:modelValue` | —                   | `string \| undefined`                | Selection changed. `undefined` when a checkbox row is toggled off                  |
-| `change`            | `onChange`          | `(value: string \| undefined, item)` | Selection changed, with the item that caused it                                    |
-| `update:open`       | `onOpenChange`      | `boolean`                            | Popover opened or closed, controlled or not. Controlled callers must update `open` |
-| `header-tab-change` | `onHeaderTabChange` | `id: string`                         | A header tab was chosen                                                            |
-
-## Slots (Vue only)
-
-- **`#trigger="{ open, selected, toggle, close }"`** — replaces the default Button. See [Custom trigger accessibility](#custom-trigger-accessibility).
-- **`#footer`** — footer content; replaces `footerLabel` / `footerAction`.
+| Prop                | Payload                              | When                                                                                            |
+| ------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `onChange`          | `(value: string \| undefined, item)` | Selection changed, with the item that caused it. `undefined` when a checkbox row is toggled off |
+| `onOpenChange`      | `boolean`                            | Popover opened or closed, controlled or not. Controlled callers must update `open`              |
+| `onHeaderTabChange` | `id: string`                         | A header tab was chosen                                                                         |
 
 ## Custom trigger accessibility
 
-The React `trigger` render function and the Vue `#trigger` slot receive only `{ open, selected, toggle, close }`. Wire `toggle` (or `close`) to your element yourself.
+The `trigger` render function receives only `{ open, selected, toggle, close }`. Wire `toggle` (or `close`) to your element yourself.
 
 Select adds **no** attributes to a custom trigger — no role, accessible name, `aria-haspopup`, `aria-expanded`, or `aria-controls`. Add them yourself: use a real `<button>`, give it a name, set `aria-haspopup="listbox"`, bind `aria-expanded` to `open`, and point `aria-controls` at `<id>-popover-listbox` (pass `id` so you know it). The wrapper's keyboard handling (open, arrows, Enter/Space, Escape, Tab) still applies to keys pressed inside it.
 

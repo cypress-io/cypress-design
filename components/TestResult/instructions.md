@@ -1,13 +1,13 @@
 ---
 name: components/TestResult/instructions
-description: 'TestResult API — single test result row with status, title, and actions: props, events, and slots. Fetch when using, reviewing, or referencing TestResult in a Vue or React project.'
+description: 'TestResult API — single test result row with status, title, and actions: props, events, and slots. Fetch when using, reviewing, or referencing TestResult in a React project.'
 ---
 
 # TestResult — Props, Events & Slots
 
 ## Props
 
-All props come from the `TestResultData` interface in `@cypress-design/constants-testresult`. Also install that package alongside the framework package ([React](https://design.cypress.io/agents/components/TestResult/react/ReadMe.md), [Vue](https://design.cypress.io/agents/components/TestResult/vue/ReadMe.md)); the framework packages' types depend on it.
+The data props come from the `TestResultData` interface in `@cypress-design/constants-testresult`. Also install that package alongside the [React package](https://design.cypress.io/agents/components/TestResult/react/ReadMe.md); the React package's types depend on it.
 
 | Prop       | Type                                                                                                                                                                             | Default  | Description                                             |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------- |
@@ -17,7 +17,7 @@ All props come from the `TestResultData` interface in `@cypress-design/constants
 | `modified` | `boolean`                                                                                                                                                                        | `false`  | Shows a "modified" icon                                 |
 | `flaky`    | `boolean`                                                                                                                                                                        | `false`  | Shows a flaky icon                                      |
 
-React only:
+The component also takes:
 
 | Prop        | Type              | Default | Description                                                                                 |
 | ----------- | ----------------- | ------- | ------------------------------------------------------------------------------------------- |
@@ -25,31 +25,10 @@ React only:
 | `children`  | `React.ReactNode` | —       | Per-row actions (e.g. a Test Replay button), rendered at the end of the row                 |
 | `className` | `string`          | —       | Extra classes for the container                                                             |
 
-React also passes any other `div` attributes (e.g. `onClick`) through to the container.
+Any other `div` attributes (e.g. `onClick`) are passed through to the container.
 
 ## Events
 
-| Event   | Payload      | Description                     |
-| ------- | ------------ | ------------------------------- |
-| `click` | `MouseEvent` | Emitted when the row is clicked |
-
-### click
-
-```vue
-<TestResult
-  @click="(event: MouseEvent) => {
-    // your code here
-  }"
-/>
-```
-
-In React, pass `onClick` instead.
-
-## Slots
-
-Vue only. In React, pass actions as `children` and groups as the `groups` prop.
-
-| Slot      | Description                                              |
-| --------- | -------------------------------------------------------- |
-| `actions` | Per-row action buttons (e.g. Test Replay button)         |
-| `groups`  | Content rendered inside the groups section below the row |
+| Prop      | Payload      | Description                    |
+| --------- | ------------ | ------------------------------ |
+| `onClick` | `MouseEvent` | Called when the row is clicked |

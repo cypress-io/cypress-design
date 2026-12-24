@@ -10,8 +10,8 @@ import {
 
 // `name` is the demo's path under docs/src/demos/, minus the extension:
 //   'Button'             → demos/Button.vue            (single-demo pages)
-//   'Select/vue/Default' → demos/Select/vue/Default.vue (tiles)
-//   'Select/AllStates'   → demos/Select/AllStates.vue  (all-states gallery)
+//   'Button/vue/Default' → demos/Button/vue/Default.vue (tiles)
+//   'Button/AllStates'   → demos/Button/AllStates.vue  (all-states gallery)
 defineProps<{ name: string }>()
 
 // Lazy-load each demo so a single broken demo package doesn't block other

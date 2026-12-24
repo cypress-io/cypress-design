@@ -1,6 +1,6 @@
 ---
 name: components/ProgressBar/instructions
-description: 'ProgressBar API — a fully rounded horizontal bar showing one value or several stacked segments against a max: props, sizes, colors, the animated active state, theming, and accessibility. Fetch when using, reviewing, or referencing ProgressBar in a Vue or React project.'
+description: 'ProgressBar API — a fully rounded horizontal bar showing one value or several stacked segments against a max: props, sizes, colors, the animated active state, theming, and accessibility. Fetch when using, reviewing, or referencing ProgressBar in a React project.'
 ---
 
 # ProgressBar — usage
@@ -26,7 +26,7 @@ Use [SpecResults](https://design.cypress.io/agents/components/SpecResults/instru
 
 ## Props
 
-All props are optional. Vue takes the same names in kebab-case (`fill-class-name`, `value-text`).
+All props are optional.
 
 - **`value`** — `number`, default `0`. How much is filled, from `0` to `max`. Ignored when `segments` is non-empty.
 - **`max`** — `number`, default `100`. The total. A `max` of `0` or less falls back to `100`.
@@ -43,10 +43,9 @@ All props are optional. Vue takes the same names in kebab-case (`fill-class-name
 - **`fillClassName`** — `string`. Extra classes for the fill, merged last with `tailwind-merge`, so a `bg-*` class here replaces the preset color. Single-value bars only; give each segment its own `className` instead.
 - **`valueText`** — `string`. Overrides what screen readers announce for the value (sets `aria-valuetext`).
 
-Other attributes (`aria-label`, `aria-labelledby`, `id`, `data-*`, event handlers) go to the root `<div>`. In React, `ref` does too.
+Other attributes (`aria-label`, `aria-labelledby`, `id`, `data-*`, event handlers) go to the root `<div>`. `ref` does too.
 
-- **React** — `className` is merged onto the track with `tailwind-merge`, so a `bg-*` class recolors the track. The `ProgressBarProps`, `ProgressBarSegment`, `ProgressBarColor`, `ProgressBarSize`, and `ProgressBarTheme` types are exported.
-- **Vue** — `class` is merged the same way, in any form Vue accepts (string, object, or array). The same types are exported.
+`className` is merged onto the track with `tailwind-merge`, so a `bg-*` class recolors the track. The `ProgressBarProps`, `ProgressBarSegment`, `ProgressBarColor`, `ProgressBarSize`, and `ProgressBarTheme` types are exported.
 
 ## Colors
 

@@ -1,6 +1,6 @@
 // Demo ladder for the Alert page, simplest → most complex. The order here
-// is the order on the page. Each `name` maps to vue/<name>.vue and
-// react/<name>.tsx; a missing React file renders a placeholder tile.
+// is the order on the page. Each `name` maps to react/<name>.tsx
+// (Alert is React-only).
 export default [
   { name: 'Default', title: 'Default' },
   { name: 'Variants', title: 'Variants' },
