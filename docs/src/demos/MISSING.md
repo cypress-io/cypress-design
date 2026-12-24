@@ -7,6 +7,7 @@ Remove a line when its file lands.
 
 - `Accordion/LazyBody` — React only.
 - `RunResults/RunStatus` — React only.
+- `Spinner/Label` — React only.
 - `StatusIcon/Animated` — React only.
 - `Tooltip/Delay` — React only.
 - `Tooltip/HideArrow` — React only.
