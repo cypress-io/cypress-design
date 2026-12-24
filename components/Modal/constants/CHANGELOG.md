@@ -1,5 +1,11 @@
 # @cypress-design/constants-modal
 
+## 1.2.0
+
+### Minor Changes
+
+- [#858](https://github.com/cypress-io/cypress-design/pull/858) [`136a922`](https://github.com/cypress-io/cypress-design/commit/136a922156d7f6e79ce45eff4cdb468f321829b7) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Adds `createFocusReturn`, which records the element focused when a modal opens and returns focus to it on close. `disableBodyScroll` and `freeBodyScroll` now count locks on `<body>`, so the page stays locked until every open modal frees it, even when the modals come from different copies of this version or later, and a free with no lock held does nothing. Copies built before this release keep their own state and still unlock the page when their modal closes.
+
 ## 1.1.0
 
 ### Minor Changes

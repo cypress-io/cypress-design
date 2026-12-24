@@ -15,6 +15,7 @@ export const OutlineStatusIcon: React.FC<
       className: rest.className,
       size,
       variantName: 'outline',
+      ref: (rest as { ref?: React.Ref<SVGSVGElement> }).ref,
     }),
   })
 }

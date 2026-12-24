@@ -1457,6 +1457,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@cypress-design/constants-table@npm:*, @cypress-design/constants-table@workspace:components/Table/constants":
+  version: 0.0.0-use.local
+  resolution: "@cypress-design/constants-table@workspace:components/Table/constants"
+  languageName: unknown
+  linkType: soft
+
 "@cypress-design/constants-tabs@npm:*, @cypress-design/constants-tabs@workspace:^1.2.4, @cypress-design/constants-tabs@workspace:components/Tabs/constants":
   version: 0.0.0-use.local
   resolution: "@cypress-design/constants-tabs@workspace:components/Tabs/constants"
@@ -1485,7 +1491,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@cypress-design/css@npm:*, @cypress-design/css@npm:2.0.0, @cypress-design/css@workspace:css":
+"@cypress-design/css@npm:*, @cypress-design/css@npm:2.1.1, @cypress-design/css@workspace:css":
   version: 0.0.0-use.local
   resolution: "@cypress-design/css@workspace:css"
   dependencies:
@@ -1589,6 +1595,7 @@ __metadata:
     vue: "npm:3.4.27"
     vue-eslint-parser: "npm:^9.4.3"
     vue-tsc: "npm:2.0.19"
+    webpack: "npm:^5.113.0"
   languageName: unknown
   linkType: soft
 
@@ -1631,7 +1638,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@cypress-design/icon-registry@npm:*, @cypress-design/icon-registry@workspace:^3.3.2, @cypress-design/icon-registry@workspace:^3.4.0, @cypress-design/icon-registry@workspace:^3.6.0, @cypress-design/icon-registry@workspace:icon-registry":
+"@cypress-design/icon-registry@npm:*, @cypress-design/icon-registry@workspace:^3.10.0, @cypress-design/icon-registry@workspace:^3.3.2, @cypress-design/icon-registry@workspace:^3.8.1, @cypress-design/icon-registry@workspace:^3.9.0, @cypress-design/icon-registry@workspace:icon-registry":
   version: 0.0.0-use.local
   resolution: "@cypress-design/icon-registry@workspace:icon-registry"
   dependencies:
@@ -1654,9 +1661,11 @@ __metadata:
   dependencies:
     "@cypress-design/constants-accordion": "npm:*"
     "@cypress-design/details-animation": "workspace:^1.0.0"
-    "@cypress-design/react-icon": "workspace:^3.4.0"
+    "@cypress-design/react-icon": "workspace:^3.10.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1666,30 +1675,36 @@ __metadata:
   dependencies:
     "@cypress-design/constants-alert": "npm:*"
     "@cypress-design/details-animation": "workspace:^1.0.1"
-    "@cypress-design/react-icon": "workspace:^3.4.0"
+    "@cypress-design/react-icon": "workspace:^3.8.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
-"@cypress-design/react-button@npm:*, @cypress-design/react-button@workspace:^1.15.1, @cypress-design/react-button@workspace:components/Button/react":
+"@cypress-design/react-button@npm:*, @cypress-design/react-button@workspace:^1.16.1, @cypress-design/react-button@workspace:components/Button/react":
   version: 0.0.0-use.local
   resolution: "@cypress-design/react-button@workspace:components/Button/react"
   dependencies:
     "@cypress-design/constants-button": "npm:*"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
-"@cypress-design/react-checkbox@npm:*, @cypress-design/react-checkbox@workspace:^2.0.1, @cypress-design/react-checkbox@workspace:components/Checkbox/react":
+"@cypress-design/react-checkbox@npm:*, @cypress-design/react-checkbox@workspace:^2.1.1, @cypress-design/react-checkbox@workspace:components/Checkbox/react":
   version: 0.0.0-use.local
   resolution: "@cypress-design/react-checkbox@workspace:components/Checkbox/react"
   dependencies:
     "@cypress-design/constants-checkbox": "npm:*"
-    "@cypress-design/react-icon": "workspace:^3.3.2"
+    "@cypress-design/react-icon": "workspace:^3.8.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1698,9 +1713,11 @@ __metadata:
   resolution: "@cypress-design/react-docmenu@workspace:components/DocMenu/react"
   dependencies:
     "@cypress-design/constants-docmenu": "npm:*"
-    "@cypress-design/react-icon": "workspace:^3.4.0"
+    "@cypress-design/react-icon": "workspace:^3.8.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1710,21 +1727,25 @@ __metadata:
   dependencies:
     "@cypress-design/favicon": "workspace:^1.0.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   bin:
     cypress-favicon: ./bin/cypress-favicon.mjs
   languageName: unknown
   linkType: soft
 
-"@cypress-design/react-icon@npm:*, @cypress-design/react-icon@workspace:^3.3.2, @cypress-design/react-icon@workspace:^3.4.0, @cypress-design/react-icon@workspace:components/Icon/react":
+"@cypress-design/react-icon@npm:*, @cypress-design/react-icon@workspace:^3.10.0, @cypress-design/react-icon@workspace:^3.8.0, @cypress-design/react-icon@workspace:^3.8.1, @cypress-design/react-icon@workspace:^3.9.0, @cypress-design/react-icon@workspace:components/Icon/react":
   version: 0.0.0-use.local
   resolution: "@cypress-design/react-icon@workspace:components/Icon/react"
   dependencies:
-    "@cypress-design/icon-registry": "workspace:^3.6.0"
+    "@cypress-design/icon-registry": "workspace:^3.10.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     "@types/lodash": "npm:^4.17.4"
     clsx: "npm:*"
-    dedent: "npm:^1.5.3"
+    globby: "npm:^14.0.1"
     lodash: "npm:^4.17.21"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1732,9 +1753,11 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@cypress-design/react-logo@workspace:components/Logo/react"
   dependencies:
-    "@cypress-design/icon-registry": "workspace:^3.3.2"
+    "@cypress-design/icon-registry": "workspace:^3.8.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1743,10 +1766,12 @@ __metadata:
   resolution: "@cypress-design/react-menu@workspace:components/Menu/react"
   dependencies:
     "@cypress-design/constants-menu": "npm:*"
-    "@cypress-design/icon-registry": "workspace:^3.4.0"
+    "@cypress-design/icon-registry": "workspace:^3.8.1"
     "@cypress-design/react-icon": "npm:*"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1755,9 +1780,12 @@ __metadata:
   resolution: "@cypress-design/react-modal@workspace:components/Modal/react"
   dependencies:
     "@cypress-design/constants-modal": "npm:*"
-    "@cypress-design/react-icon": "workspace:^3.4.0"
+    "@cypress-design/react-icon": "workspace:^3.10.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     tailwind-merge: "npm:^2.0.0"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1768,6 +1796,8 @@ __metadata:
     "@cypress-design/constants-progressbar": "npm:*"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     tailwind-merge: "npm:^2.0.0"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1776,12 +1806,15 @@ __metadata:
   resolution: "@cypress-design/react-runresults@workspace:components/RunResults/react"
   dependencies:
     "@cypress-design/constants-runresults": "npm:*"
-    "@cypress-design/react-icon": "workspace:^3.3.2"
-    "@cypress-design/react-statusicon": "workspace:^1.1.1"
-    "@cypress-design/react-tooltip": "workspace:^2.2.2"
+    "@cypress-design/react-icon": "workspace:^3.8.1"
+    "@cypress-design/react-statusicon": "workspace:^1.2.1"
+    "@cypress-design/react-tooltip": "workspace:^2.3.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
     tailwind-merge: "npm:^2.0.0"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1792,14 +1825,16 @@ __metadata:
     "@cypress-design/constants-button": "npm:*"
     "@cypress-design/constants-select": "npm:*"
     "@cypress-design/icon-registry": "npm:*"
-    "@cypress-design/react-button": "workspace:^1.15.1"
-    "@cypress-design/react-checkbox": "workspace:^2.0.1"
-    "@cypress-design/react-icon": "workspace:^3.3.2"
-    "@cypress-design/react-tabs": "workspace:^1.3.2"
-    "@cypress-design/react-tag": "workspace:^1.2.1"
-    "@cypress-design/react-textbox": "workspace:^1.1.1"
+    "@cypress-design/react-button": "workspace:^1.16.1"
+    "@cypress-design/react-checkbox": "workspace:^2.1.1"
+    "@cypress-design/react-icon": "workspace:^3.8.1"
+    "@cypress-design/react-tabs": "workspace:^1.4.1"
+    "@cypress-design/react-tag": "workspace:^1.3.1"
+    "@cypress-design/react-textbox": "workspace:^1.2.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1808,12 +1843,15 @@ __metadata:
   resolution: "@cypress-design/react-spec-results@workspace:components/SpecResults/react"
   dependencies:
     "@cypress-design/constants-spec-results": "npm:*"
-    "@cypress-design/react-button": "workspace:^1.15.1"
-    "@cypress-design/react-icon": "workspace:^3.3.2"
-    "@cypress-design/react-statusicon": "workspace:^1.1.1"
-    "@cypress-design/react-tooltip": "workspace:^2.2.2"
+    "@cypress-design/react-button": "workspace:^1.16.1"
+    "@cypress-design/react-icon": "workspace:^3.8.1"
+    "@cypress-design/react-statusicon": "workspace:^1.2.1"
+    "@cypress-design/react-tooltip": "workspace:^2.3.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1826,38 +1864,60 @@ __metadata:
     postcss: "npm:^8.4.38"
     rollup-plugin-postcss: "npm:^4.0.2"
     sass: "npm:^1.77.4"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
-"@cypress-design/react-statusicon@workspace:^1.1.1, @cypress-design/react-statusicon@workspace:components/StatusIcon/react":
+"@cypress-design/react-statusicon@workspace:^1.2.1, @cypress-design/react-statusicon@workspace:components/StatusIcon/react":
   version: 0.0.0-use.local
   resolution: "@cypress-design/react-statusicon@workspace:components/StatusIcon/react"
   dependencies:
     "@cypress-design/constants-statusicon": "npm:*"
-    "@cypress-design/icon-registry": "workspace:^3.4.0"
-    "@cypress-design/react-icon": "workspace:^3.4.0"
+    "@cypress-design/icon-registry": "workspace:^3.9.0"
+    "@cypress-design/react-icon": "workspace:^3.9.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
-"@cypress-design/react-tabs@npm:*, @cypress-design/react-tabs@workspace:^1.3.2, @cypress-design/react-tabs@workspace:components/Tabs/react":
+"@cypress-design/react-table@workspace:components/Table/react":
+  version: 0.0.0-use.local
+  resolution: "@cypress-design/react-table@workspace:components/Table/react"
+  dependencies:
+    "@cypress-design/constants-table": "npm:*"
+    "@cypress-design/react-icon": "workspace:^3.8.0"
+    "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
+    clsx: "npm:*"
+    tailwind-merge: "npm:^2.0.0"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+  languageName: unknown
+  linkType: soft
+
+"@cypress-design/react-tabs@npm:*, @cypress-design/react-tabs@workspace:^1.4.1, @cypress-design/react-tabs@workspace:components/Tabs/react":
   version: 0.0.0-use.local
   resolution: "@cypress-design/react-tabs@workspace:components/Tabs/react"
   dependencies:
     "@cypress-design/constants-tabs": "workspace:^1.2.4"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
-"@cypress-design/react-tag@workspace:^1.2.1, @cypress-design/react-tag@workspace:components/Tag/react":
+"@cypress-design/react-tag@workspace:^1.3.1, @cypress-design/react-tag@workspace:components/Tag/react":
   version: 0.0.0-use.local
   resolution: "@cypress-design/react-tag@workspace:components/Tag/react"
   dependencies:
     "@cypress-design/constants-tag": "npm:*"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1867,30 +1927,37 @@ __metadata:
   dependencies:
     "@cypress-design/constants-testresult": "npm:*"
     "@cypress-design/react-button": "npm:*"
-    "@cypress-design/react-icon": "workspace:^3.4.0"
-    "@cypress-design/react-statusicon": "workspace:^1.1.1"
+    "@cypress-design/react-icon": "workspace:^3.8.1"
+    "@cypress-design/react-statusicon": "workspace:^1.2.1"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
-"@cypress-design/react-textbox@workspace:^1.1.1, @cypress-design/react-textbox@workspace:components/Textbox/react":
+"@cypress-design/react-textbox@workspace:^1.2.1, @cypress-design/react-textbox@workspace:components/Textbox/react":
   version: 0.0.0-use.local
   resolution: "@cypress-design/react-textbox@workspace:components/Textbox/react"
   dependencies:
     "@cypress-design/constants-textbox": "workspace:^1.0.2"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
-"@cypress-design/react-tooltip@npm:*, @cypress-design/react-tooltip@workspace:^2.2.2, @cypress-design/react-tooltip@workspace:components/Tooltip/react":
+"@cypress-design/react-tooltip@npm:*, @cypress-design/react-tooltip@workspace:^2.3.1, @cypress-design/react-tooltip@workspace:components/Tooltip/react":
   version: 0.0.0-use.local
   resolution: "@cypress-design/react-tooltip@workspace:components/Tooltip/react"
   dependencies:
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     "@floating-ui/react": "npm:^0.26.17"
     clsx: "npm:*"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -1898,7 +1965,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@cypress-design/rollup-plugin-tailwind-keep@workspace:packages/rollup-plugin-tailwind-keep"
   dependencies:
-    "@cypress-design/css": "npm:2.0.0"
+    "@cypress-design/css": "npm:2.1.1"
     tailwindcss: "npm:3.4.3"
   peerDependencies:
     vite: ^5.2.0
@@ -1912,7 +1979,7 @@ __metadata:
     "@cypress-design/constants-accordion": "npm:*"
     "@cypress-design/details-animation": "workspace:^1.0.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
   languageName: unknown
   linkType: soft
 
@@ -1932,7 +1999,7 @@ __metadata:
   dependencies:
     "@cypress-design/constants-checkbox": "npm:*"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
   languageName: unknown
   linkType: soft
 
@@ -1947,11 +2014,11 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@cypress-design/vue-icon@npm:*, @cypress-design/vue-icon@workspace:^3.6.1, @cypress-design/vue-icon@workspace:components/Icon/vue":
+"@cypress-design/vue-icon@npm:*, @cypress-design/vue-icon@workspace:^3.6.2, @cypress-design/vue-icon@workspace:components/Icon/vue":
   version: 0.0.0-use.local
   resolution: "@cypress-design/vue-icon@workspace:components/Icon/vue"
   dependencies:
-    "@cypress-design/icon-registry": "workspace:^3.6.0"
+    "@cypress-design/icon-registry": "workspace:^3.9.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     "@types/lodash": "npm:^4.17.4"
     dedent: "npm:^1.5.3"
@@ -1964,7 +2031,7 @@ __metadata:
   resolution: "@cypress-design/vue-modal@workspace:components/Modal/vue"
   dependencies:
     "@cypress-design/constants-modal": "npm:*"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
     tailwind-merge: "npm:^2.0.0"
   languageName: unknown
   linkType: soft
@@ -1983,9 +2050,9 @@ __metadata:
   resolution: "@cypress-design/vue-statusicon@workspace:components/StatusIcon/vue"
   dependencies:
     "@cypress-design/constants-statusicon": "npm:*"
-    "@cypress-design/icon-registry": "workspace:^3.3.2"
+    "@cypress-design/icon-registry": "workspace:^3.10.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
     clsx: "npm:*"
   languageName: unknown
   linkType: soft
@@ -3449,6 +3516,16 @@ __metadata:
   version: 1.2.1
   resolution: "@jridgewell/set-array@npm:1.2.1"
   checksum: 10c0/2a5aa7b4b5c3464c895c802d8ae3f3d2b92fcbe84ad12f8d0bfbb1f5ad006717e7577ee1fd2eac00c088abe486c7adb27976f45d2941ff6b0b92b2c3302c60f4
+  languageName: node
+  linkType: hard
+
+"@jridgewell/source-map@npm:^0.3.3":
+  version: 0.3.11
+  resolution: "@jridgewell/source-map@npm:0.3.11"
+  dependencies:
+    "@jridgewell/gen-mapping": "npm:^0.3.5"
+    "@jridgewell/trace-mapping": "npm:^0.3.25"
+  checksum: 10c0/50a4fdafe0b8f655cb2877e59fe81320272eaa4ccdbe6b9b87f10614b2220399ae3e05c16137a59db1f189523b42c7f88bd097ee991dbd7bc0e01113c583e844
   languageName: node
   linkType: hard
 
@@ -5263,6 +5340,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/estree@npm:^1.0.8":
+  version: 1.0.11
+  resolution: "@types/estree@npm:1.0.11"
+  checksum: 10c0/1a3f48546509f10e6359eeabaf35e8f033aa0e170e1812348a6e819e8e3d0697b5121efba7fc4b4061ba1da98b74792ce225d52d0f22ed276eea5fdb2c6c71e3
+  languageName: node
+  linkType: hard
+
 "@types/hast@npm:^3.0.0, @types/hast@npm:^3.0.4":
   version: 3.0.4
   resolution: "@types/hast@npm:3.0.4"
@@ -6441,6 +6525,171 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@webassemblyjs/ast@npm:1.14.1, @webassemblyjs/ast@npm:^1.14.1":
+  version: 1.14.1
+  resolution: "@webassemblyjs/ast@npm:1.14.1"
+  dependencies:
+    "@webassemblyjs/helper-numbers": "npm:1.13.2"
+    "@webassemblyjs/helper-wasm-bytecode": "npm:1.13.2"
+  checksum: 10c0/67a59be8ed50ddd33fbb2e09daa5193ac215bf7f40a9371be9a0d9797a114d0d1196316d2f3943efdb923a3d809175e1563a3cb80c814fb8edccd1e77494972b
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/floating-point-hex-parser@npm:1.13.2":
+  version: 1.13.2
+  resolution: "@webassemblyjs/floating-point-hex-parser@npm:1.13.2"
+  checksum: 10c0/0e88bdb8b50507d9938be64df0867f00396b55eba9df7d3546eb5dc0ca64d62e06f8d881ec4a6153f2127d0f4c11d102b6e7d17aec2f26bb5ff95a5e60652412
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/helper-api-error@npm:1.13.2":
+  version: 1.13.2
+  resolution: "@webassemblyjs/helper-api-error@npm:1.13.2"
+  checksum: 10c0/31be497f996ed30aae4c08cac3cce50c8dcd5b29660383c0155fce1753804fc55d47fcba74e10141c7dd2899033164e117b3bcfcda23a6b043e4ded4f1003dfb
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/helper-buffer@npm:1.14.1":
+  version: 1.14.1
+  resolution: "@webassemblyjs/helper-buffer@npm:1.14.1"
+  checksum: 10c0/0d54105dc373c0fe6287f1091e41e3a02e36cdc05e8cf8533cdc16c59ff05a646355415893449d3768cda588af451c274f13263300a251dc11a575bc4c9bd210
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/helper-numbers@npm:1.13.2":
+  version: 1.13.2
+  resolution: "@webassemblyjs/helper-numbers@npm:1.13.2"
+  dependencies:
+    "@webassemblyjs/floating-point-hex-parser": "npm:1.13.2"
+    "@webassemblyjs/helper-api-error": "npm:1.13.2"
+    "@xtuc/long": "npm:4.2.2"
+  checksum: 10c0/9c46852f31b234a8fb5a5a9d3f027bc542392a0d4de32f1a9c0075d5e8684aa073cb5929b56df565500b3f9cc0a2ab983b650314295b9bf208d1a1651bfc825a
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/helper-wasm-bytecode@npm:1.13.2":
+  version: 1.13.2
+  resolution: "@webassemblyjs/helper-wasm-bytecode@npm:1.13.2"
+  checksum: 10c0/c4355d14f369b30cf3cbdd3acfafc7d0488e086be6d578e3c9780bd1b512932352246be96e034e2a7fcfba4f540ec813352f312bfcbbfe5bcfbf694f82ccc682
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/helper-wasm-section@npm:1.14.1":
+  version: 1.14.1
+  resolution: "@webassemblyjs/helper-wasm-section@npm:1.14.1"
+  dependencies:
+    "@webassemblyjs/ast": "npm:1.14.1"
+    "@webassemblyjs/helper-buffer": "npm:1.14.1"
+    "@webassemblyjs/helper-wasm-bytecode": "npm:1.13.2"
+    "@webassemblyjs/wasm-gen": "npm:1.14.1"
+  checksum: 10c0/1f9b33731c3c6dbac3a9c483269562fa00d1b6a4e7133217f40e83e975e636fd0f8736e53abd9a47b06b66082ecc976c7384391ab0a68e12d509ea4e4b948d64
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/ieee754@npm:1.13.2":
+  version: 1.13.2
+  resolution: "@webassemblyjs/ieee754@npm:1.13.2"
+  dependencies:
+    "@xtuc/ieee754": "npm:^1.2.0"
+  checksum: 10c0/2e732ca78c6fbae3c9b112f4915d85caecdab285c0b337954b180460290ccd0fb00d2b1dc4bb69df3504abead5191e0d28d0d17dfd6c9d2f30acac8c4961c8a7
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/leb128@npm:1.13.2":
+  version: 1.13.2
+  resolution: "@webassemblyjs/leb128@npm:1.13.2"
+  dependencies:
+    "@xtuc/long": "npm:4.2.2"
+  checksum: 10c0/dad5ef9e383c8ab523ce432dfd80098384bf01c45f70eb179d594f85ce5db2f80fa8c9cba03adafd85684e6d6310f0d3969a882538975989919329ac4c984659
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/utf8@npm:1.13.2":
+  version: 1.13.2
+  resolution: "@webassemblyjs/utf8@npm:1.13.2"
+  checksum: 10c0/d3fac9130b0e3e5a1a7f2886124a278e9323827c87a2b971e6d0da22a2ba1278ac9f66a4f2e363ecd9fac8da42e6941b22df061a119e5c0335f81006de9ee799
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/wasm-edit@npm:^1.14.1":
+  version: 1.14.1
+  resolution: "@webassemblyjs/wasm-edit@npm:1.14.1"
+  dependencies:
+    "@webassemblyjs/ast": "npm:1.14.1"
+    "@webassemblyjs/helper-buffer": "npm:1.14.1"
+    "@webassemblyjs/helper-wasm-bytecode": "npm:1.13.2"
+    "@webassemblyjs/helper-wasm-section": "npm:1.14.1"
+    "@webassemblyjs/wasm-gen": "npm:1.14.1"
+    "@webassemblyjs/wasm-opt": "npm:1.14.1"
+    "@webassemblyjs/wasm-parser": "npm:1.14.1"
+    "@webassemblyjs/wast-printer": "npm:1.14.1"
+  checksum: 10c0/5ac4781086a2ca4b320bdbfd965a209655fe8a208ca38d89197148f8597e587c9a2c94fb6bd6f1a7dbd4527c49c6844fcdc2af981f8d793a97bf63a016aa86d2
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/wasm-gen@npm:1.14.1":
+  version: 1.14.1
+  resolution: "@webassemblyjs/wasm-gen@npm:1.14.1"
+  dependencies:
+    "@webassemblyjs/ast": "npm:1.14.1"
+    "@webassemblyjs/helper-wasm-bytecode": "npm:1.13.2"
+    "@webassemblyjs/ieee754": "npm:1.13.2"
+    "@webassemblyjs/leb128": "npm:1.13.2"
+    "@webassemblyjs/utf8": "npm:1.13.2"
+  checksum: 10c0/d678810d7f3f8fecb2e2bdadfb9afad2ec1d2bc79f59e4711ab49c81cec578371e22732d4966f59067abe5fba8e9c54923b57060a729d28d408e608beef67b10
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/wasm-opt@npm:1.14.1":
+  version: 1.14.1
+  resolution: "@webassemblyjs/wasm-opt@npm:1.14.1"
+  dependencies:
+    "@webassemblyjs/ast": "npm:1.14.1"
+    "@webassemblyjs/helper-buffer": "npm:1.14.1"
+    "@webassemblyjs/wasm-gen": "npm:1.14.1"
+    "@webassemblyjs/wasm-parser": "npm:1.14.1"
+  checksum: 10c0/515bfb15277ee99ba6b11d2232ddbf22aed32aad6d0956fe8a0a0a004a1b5a3a277a71d9a3a38365d0538ac40d1b7b7243b1a244ad6cd6dece1c1bb2eb5de7ee
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/wasm-parser@npm:1.14.1, @webassemblyjs/wasm-parser@npm:^1.14.1":
+  version: 1.14.1
+  resolution: "@webassemblyjs/wasm-parser@npm:1.14.1"
+  dependencies:
+    "@webassemblyjs/ast": "npm:1.14.1"
+    "@webassemblyjs/helper-api-error": "npm:1.13.2"
+    "@webassemblyjs/helper-wasm-bytecode": "npm:1.13.2"
+    "@webassemblyjs/ieee754": "npm:1.13.2"
+    "@webassemblyjs/leb128": "npm:1.13.2"
+    "@webassemblyjs/utf8": "npm:1.13.2"
+  checksum: 10c0/95427b9e5addbd0f647939bd28e3e06b8deefdbdadcf892385b5edc70091bf9b92fa5faac3fce8333554437c5d85835afef8c8a7d9d27ab6ba01ffab954db8c6
+  languageName: node
+  linkType: hard
+
+"@webassemblyjs/wast-printer@npm:1.14.1":
+  version: 1.14.1
+  resolution: "@webassemblyjs/wast-printer@npm:1.14.1"
+  dependencies:
+    "@webassemblyjs/ast": "npm:1.14.1"
+    "@xtuc/long": "npm:4.2.2"
+  checksum: 10c0/8d7768608996a052545251e896eac079c98e0401842af8dd4de78fba8d90bd505efb6c537e909cd6dae96e09db3fa2e765a6f26492553a675da56e2db51f9d24
+  languageName: node
+  linkType: hard
+
+"@xtuc/ieee754@npm:^1.2.0":
+  version: 1.2.0
+  resolution: "@xtuc/ieee754@npm:1.2.0"
+  checksum: 10c0/a8565d29d135039bd99ae4b2220d3e167d22cf53f867e491ed479b3f84f895742d0097f935b19aab90265a23d5d46711e4204f14c479ae3637fbf06c4666882f
+  languageName: node
+  linkType: hard
+
+"@xtuc/long@npm:4.2.2":
+  version: 4.2.2
+  resolution: "@xtuc/long@npm:4.2.2"
+  checksum: 10c0/8582cbc69c79ad2d31568c412129bf23d2b1210a1dfb60c82d5a1df93334da4ee51f3057051658569e2c196d8dc33bc05ae6b974a711d0d16e801e1d0647ccd1
+  languageName: node
+  linkType: hard
+
 "abbrev@npm:^4.0.0":
   version: 4.0.0
   resolution: "abbrev@npm:4.0.0"
@@ -6521,7 +6770,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ajv-formats@npm:~3.0.1":
+"ajv-formats@npm:^3.0.1, ajv-formats@npm:~3.0.1":
   version: 3.0.1
   resolution: "ajv-formats@npm:3.0.1"
   dependencies:
@@ -6532,6 +6781,17 @@ __metadata:
     ajv:
       optional: true
   checksum: 10c0/168d6bca1ea9f163b41c8147bae537e67bd963357a5488a1eaf3abe8baa8eec806d4e45f15b10767e6020679315c7e1e5e6803088dfb84efa2b4e9353b83dd0a
+  languageName: node
+  linkType: hard
+
+"ajv-keywords@npm:^5.1.0":
+  version: 5.1.0
+  resolution: "ajv-keywords@npm:5.1.0"
+  dependencies:
+    fast-deep-equal: "npm:^3.1.3"
+  peerDependencies:
+    ajv: ^8.8.2
+  checksum: 10c0/18bec51f0171b83123ba1d8883c126e60c6f420cef885250898bf77a8d3e65e3bfb9e8564f497e30bdbe762a83e0d144a36931328616a973ee669dc74d4a9590
   languageName: node
   linkType: hard
 
@@ -6547,7 +6807,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ajv@npm:^8.0.0":
+"ajv@npm:^8.0.0, ajv@npm:^8.20.0":
   version: 8.20.0
   resolution: "ajv@npm:8.20.0"
   dependencies:
@@ -7041,6 +7301,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"baseline-browser-mapping@npm:^2.11.37":
+  version: 2.11.44
+  resolution: "baseline-browser-mapping@npm:2.11.44"
+  bin:
+    baseline-browser-mapping: dist/cli.cjs
+  checksum: 10c0/7dbbcc320456277c27212645bad35913271d06346de6aa79ae245c900db992feb7935814d922c1ddb24dfca0756187a27ec15306b7fff58d625da1877e85937d
+  languageName: node
+  linkType: hard
+
 "bcrypt-pbkdf@npm:^1.0.0":
   version: 1.0.2
   resolution: "bcrypt-pbkdf@npm:1.0.2"
@@ -7217,10 +7486,32 @@ __metadata:
   languageName: node
   linkType: hard
 
+"browserslist@npm:^4.28.1":
+  version: 4.29.6
+  resolution: "browserslist@npm:4.29.6"
+  dependencies:
+    baseline-browser-mapping: "npm:^2.11.37"
+    caniuse-lite: "npm:^1.0.30001826"
+    electron-to-chromium: "npm:^1.5.486"
+    node-releases: "npm:^2.0.64"
+    update-browserslist-db: "npm:^1.4.0"
+  bin:
+    browserslist: cli.js
+  checksum: 10c0/ee0469b488aa66af1b97bb1042eadcca06f6c4823358a9eb3da8dd567b28aeccf3e5c8e58ebbf0cbada2af98df5f60b37d82ca555a1529216ba94aa8518133ec
+  languageName: node
+  linkType: hard
+
 "buffer-crc32@npm:~0.2.3":
   version: 0.2.13
   resolution: "buffer-crc32@npm:0.2.13"
   checksum: 10c0/cb0a8ddf5cf4f766466db63279e47761eb825693eeba6a5a95ee4ec8cb8f81ede70aa7f9d8aeec083e781d47154290eb5d4d26b3f7a465ec57fb9e7d59c47150
+  languageName: node
+  linkType: hard
+
+"buffer-from@npm:^1.0.0":
+  version: 1.1.2
+  resolution: "buffer-from@npm:1.1.2"
+  checksum: 10c0/124fff9d66d691a86d3b062eff4663fe437a9d9ee4b47b1b9e97f5a5d14f6d5399345db80f796827be7c95e70a8e765dd404b7c3ff3b3324f98e9b0c8826cc34
   languageName: node
   linkType: hard
 
@@ -7363,6 +7654,13 @@ __metadata:
   version: 1.0.30001791
   resolution: "caniuse-lite@npm:1.0.30001791"
   checksum: 10c0/53c8b5dad1c196a5e495405a7d2dc1db58aed9be02f60cf2a2e29d2c8d8cbb6c39beabf958d6aa191ab967ddcf49f22319452256b980bad1e271615acfe58940
+  languageName: node
+  linkType: hard
+
+"caniuse-lite@npm:^1.0.30001826":
+  version: 1.0.30001834
+  resolution: "caniuse-lite@npm:1.0.30001834"
+  checksum: 10c0/d31cec9464c46efc25b070143b1436cc842a6b80e2f6e5785177b911d007f42d847df07c2015e3019432c61ad6429e965a79a1c078740b7044df90bf76d52cbb
   languageName: node
   linkType: hard
 
@@ -7556,6 +7854,13 @@ __metadata:
   bin:
     chrome-remote-interface: bin/client.js
   checksum: 10c0/fcc32714a9d20b21a62417341116e79e7838800e8545ce968b360486ccfa88873f631702a5b549c70801ed6358c32213bcd8657d6fab8eceb8c55ac0c43ceaf7
+  languageName: node
+  linkType: hard
+
+"chrome-trace-event@npm:^1.0.2":
+  version: 1.0.4
+  resolution: "chrome-trace-event@npm:1.0.4"
+  checksum: 10c0/3058da7a5f4934b87cf6a90ef5fb68ebc5f7d06f143ed5a4650208e5d7acae47bc03ec844b29fbf5ba7e46e8daa6acecc878f7983a4f4bb7271593da91e61ff5
   languageName: node
   linkType: hard
 
@@ -7784,6 +8089,13 @@ __metadata:
   version: 10.0.1
   resolution: "commander@npm:10.0.1"
   checksum: 10c0/53f33d8927758a911094adadda4b2cbac111a5b377d8706700587650fd8f45b0bbe336de4b5c3fe47fd61f420a3d9bd452b6e0e6e5600a7e74d7bf0174f6efe3
+  languageName: node
+  linkType: hard
+
+"commander@npm:^2.20.0":
+  version: 2.20.3
+  resolution: "commander@npm:2.20.3"
+  checksum: 10c0/74c781a5248c2402a0a3e966a0a2bba3c054aad144f5c023364be83265e796b20565aa9feff624132ff629aa64e16999fa40a743c10c12f7c61e96a794b99288
   languageName: node
   linkType: hard
 
@@ -8723,6 +9035,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"electron-to-chromium@npm:^1.5.486":
+  version: 1.5.508
+  resolution: "electron-to-chromium@npm:1.5.508"
+  checksum: 10c0/a6b61b4d9945e2bdf7e3596b999432d15a69dbcaba8d67ff96106d070550edade927ddc56f6e71f083f8be368dc312a772b40b33edbd05f72949acc011ef958a
+  languageName: node
+  linkType: hard
+
 "emoji-regex@npm:^10.3.0":
   version: 10.3.0
   resolution: "emoji-regex@npm:10.3.0"
@@ -8770,6 +9089,16 @@ __metadata:
     graceful-fs: "npm:^4.2.4"
     tapable: "npm:^2.3.3"
   checksum: 10c0/fea1f02aa89793fecfd3ab0764be988fdf10dd5147ef65548726d918e68e3b9cf84224de37387356b54eee69363e4d59d9624dd7be9a23a0b1f568c46fa7a8a2
+  languageName: node
+  linkType: hard
+
+"enhanced-resolve@npm:^5.27.0":
+  version: 5.27.3
+  resolution: "enhanced-resolve@npm:5.27.3"
+  dependencies:
+    graceful-fs: "npm:^4.2.4"
+    tapable: "npm:^2.3.3"
+  checksum: 10c0/6eb5548c36ce22557ff30a1f59cd78cb8c72e98cc64f61fc93e360d772b004dbd84d73ae4b32da9583527be0dfe8385d01cedd55819891b616aa06108fdbcbea
   languageName: node
   linkType: hard
 
@@ -9908,6 +10237,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"events@npm:^3.2.0":
+  version: 3.3.0
+  resolution: "events@npm:3.3.0"
+  checksum: 10c0/d6b6f2adbccbcda74ddbab52ed07db727ef52e31a61ed26db9feb7dc62af7fc8e060defa65e5f8af9449b86b52cc1a1f6a79f2eafcf4e62add2b7a1fa4a432f6
+  languageName: node
+  linkType: hard
+
 "execa@npm:4.1.0":
   version: 4.1.0
   resolution: "execa@npm:4.1.0"
@@ -10815,6 +11151,13 @@ __metadata:
   version: 4.2.11
   resolution: "graceful-fs@npm:4.2.11"
   checksum: 10c0/386d011a553e02bc594ac2ca0bd6d9e4c22d7fa8cfbfc448a6d148c59ea881b092db9dbe3547ae4b88e55f1b01f7c4a2ecc53b310c042793e63aa44cf6c257f2
+  languageName: node
+  linkType: hard
+
+"graceful-fs@npm:^4.2.11":
+  version: 4.2.12
+  resolution: "graceful-fs@npm:4.2.12"
+  checksum: 10c0/a4e2ccd9fe7ed384ed0d466363028978c1b1537f0719db826dfa6a850abd8fc418596f14d9a9609f830ba8137df3da1acc1132a6afd635d8633fbe53530c3e6d
   languageName: node
   linkType: hard
 
@@ -11937,6 +12280,17 @@ __metadata:
   version: 29.6.3
   resolution: "jest-get-type@npm:29.6.3"
   checksum: 10c0/552e7a97a983d3c2d4e412a44eb7de0430ff773dd99f7500962c268d6dfbfa431d7d08f919c9d960530e5f7f78eb47f267ad9b318265e5092b3ff9ede0db7c2b
+  languageName: node
+  linkType: hard
+
+"jest-worker@npm:^27.4.5":
+  version: 27.5.1
+  resolution: "jest-worker@npm:27.5.1"
+  dependencies:
+    "@types/node": "npm:*"
+    merge-stream: "npm:^2.0.0"
+    supports-color: "npm:^8.0.0"
+  checksum: 10c0/8c4737ffd03887b3c6768e4cc3ca0269c0336c1e4b1b120943958ddb035ed2a0fc6acab6dc99631720a3720af4e708ff84fb45382ad1e83c27946adf3623969b
   languageName: node
   linkType: hard
 
@@ -13573,6 +13927,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"mime-db@npm:^1.54.0":
+  version: 1.54.0
+  resolution: "mime-db@npm:1.54.0"
+  checksum: 10c0/8d907917bc2a90fa2df842cdf5dfeaf509adc15fe0531e07bb2f6ab15992416479015828d6a74200041c492e42cce3ebf78e5ce714388a0a538ea9c53eece284
+  languageName: node
+  linkType: hard
+
 "mime-types@npm:^2.1.12, mime-types@npm:^2.1.34, mime-types@npm:~2.1.19":
   version: 2.1.35
   resolution: "mime-types@npm:2.1.35"
@@ -13679,6 +14040,52 @@ __metadata:
   version: 1.2.8
   resolution: "minimist@npm:1.2.8"
   checksum: 10c0/19d3fcdca050087b84c2029841a093691a91259a47def2f18222f41e7645a0b7c44ef4b40e88a1e58a40c84d2ef0ee6047c55594d298146d0eb3f6b737c20ce6
+  languageName: node
+  linkType: hard
+
+"minimizer-webpack-plugin@npm:^5.14.0":
+  version: 5.16.2
+  resolution: "minimizer-webpack-plugin@npm:5.16.2"
+  dependencies:
+    jest-worker: "npm:^27.4.5"
+    schema-utils: "npm:^4.8.5"
+    terser: "npm:^5.51.0"
+  peerDependencies:
+    webpack: ^5.1.0
+  peerDependenciesMeta:
+    "@minify-html/node":
+      optional: true
+    "@napi-rs/image":
+      optional: true
+    "@swc/core":
+      optional: true
+    "@swc/css":
+      optional: true
+    "@swc/html":
+      optional: true
+    clean-css:
+      optional: true
+    cssnano:
+      optional: true
+    csso:
+      optional: true
+    esbuild:
+      optional: true
+    html-minifier-terser:
+      optional: true
+    imagemin:
+      optional: true
+    lightningcss:
+      optional: true
+    postcss:
+      optional: true
+    sharp:
+      optional: true
+    svgo:
+      optional: true
+    uglify-js:
+      optional: true
+  checksum: 10c0/bfa90a55ab47a206a86a1f80c606c71d7f7a55b54b3ea2c303a2ea80089a3e828a9000b93ba02c3c1aa37940477d6a4e1df293899b31ac8adcf12bb16021044c
   languageName: node
   linkType: hard
 
@@ -13948,6 +14355,13 @@ __metadata:
   version: 2.0.38
   resolution: "node-releases@npm:2.0.38"
   checksum: 10c0/db9909234ed750c5b9d0075f83214cd16b76370b54eab50e3554f3ba939ba7ac39f3aca2ddf93471ae8553dbde2ea9354b0ae380c9cff1f8e53b55e414903413
+  languageName: node
+  linkType: hard
+
+"node-releases@npm:^2.0.64":
+  version: 2.0.69
+  resolution: "node-releases@npm:2.0.69"
+  checksum: 10c0/1350ab5d7dc1be4e7e62b3c279e532ca0e94c8c40381df6377e5c9a01a75b94f54f537774d03b763116f102f77c9c3a83839fb995ab9b1300e2ed8e4cf6e721a
   languageName: node
   linkType: hard
 
@@ -16734,6 +17148,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"schema-utils@npm:^4.8.2, schema-utils@npm:^4.8.5":
+  version: 4.8.7
+  resolution: "schema-utils@npm:4.8.7"
+  dependencies:
+    "@types/json-schema": "npm:^7.0.15"
+    ajv: "npm:^8.20.0"
+    ajv-formats: "npm:^3.0.1"
+    ajv-keywords: "npm:^5.1.0"
+  peerDependencies:
+    webpack: ^5.0.0
+  peerDependenciesMeta:
+    webpack:
+      optional: true
+  bin:
+    schema-utils: bin/schema-utils.js
+  checksum: 10c0/99cc0692636d4266ffa040fd0e3e5000744c8024322c81ed7738122b2b06c0373f776c26e69caaba0234e5dfb0b2439b8ab06c0201a28f759cce4956d461103c
+  languageName: node
+  linkType: hard
+
 "semver@npm:2 || 3 || 4 || 5, semver@npm:^5.5.0":
   version: 5.7.2
   resolution: "semver@npm:5.7.2"
@@ -17175,7 +17608,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"source-map@npm:^0.6.1, source-map@npm:~0.6.1":
+"source-map-support@npm:~0.5.20":
+  version: 0.5.21
+  resolution: "source-map-support@npm:0.5.21"
+  dependencies:
+    buffer-from: "npm:^1.0.0"
+    source-map: "npm:^0.6.0"
+  checksum: 10c0/9ee09942f415e0f721d6daad3917ec1516af746a8120bba7bb56278707a37f1eb8642bde456e98454b8a885023af81a16e646869975f06afc1a711fb90484e7d
+  languageName: node
+  linkType: hard
+
+"source-map@npm:^0.6.0, source-map@npm:^0.6.1, source-map@npm:~0.6.1":
   version: 0.6.1
   resolution: "source-map@npm:0.6.1"
   checksum: 10c0/ab55398007c5e5532957cb0beee2368529618ac0ab372d789806f5718123cc4367d57de3904b4e6a4170eb5a0b0f41373066d02ca0735a0c4d75c7d328d3e011
@@ -17567,7 +18010,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"supports-color@npm:8.1.1, supports-color@npm:^8.1.1, supports-color@npm:~8.1.1":
+"supports-color@npm:8.1.1, supports-color@npm:^8.0.0, supports-color@npm:^8.1.1, supports-color@npm:~8.1.1":
   version: 8.1.1
   resolution: "supports-color@npm:8.1.1"
   dependencies:
@@ -17754,6 +18197,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"tapable@npm:^2.3.4":
+  version: 2.3.6
+  resolution: "tapable@npm:2.3.6"
+  checksum: 10c0/68452c4d7aa5c43d7fca2e6ae6e34681f6a82aa6f3aaf1ce3d61d56aa1450ee3bd1c3d5d6abb515b498ab1bcb5edc7ef433d016373b55ea6f8f34dabab34064a
+  languageName: node
+  linkType: hard
+
 "tar@npm:^7.5.4":
   version: 7.5.13
   resolution: "tar@npm:7.5.13"
@@ -17771,6 +18221,20 @@ __metadata:
   version: 2.2.1
   resolution: "term-size@npm:2.2.1"
   checksum: 10c0/89f6bba1d05d425156c0910982f9344d9e4aebf12d64bfa1f460d93c24baa7bc4c4a21d355fbd7153c316433df0538f64d0ae6e336cc4a69fdda4f85d62bc79d
+  languageName: node
+  linkType: hard
+
+"terser@npm:^5.51.0":
+  version: 5.51.4
+  resolution: "terser@npm:5.51.4"
+  dependencies:
+    "@jridgewell/source-map": "npm:^0.3.3"
+    acorn: "npm:^8.15.0"
+    commander: "npm:^2.20.0"
+    source-map-support: "npm:~0.5.20"
+  bin:
+    terser: bin/terser
+  checksum: 10c0/eae8fe3d3c7f3f214df468141ce85f6e9be99d34ce21500e335bb48e432f323b15058be9142f04f030c749e6f3db159d6c05e060f88a164e057887716df47785
   languageName: node
   linkType: hard
 
@@ -18624,6 +19088,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"update-browserslist-db@npm:^1.4.0":
+  version: 1.4.0
+  resolution: "update-browserslist-db@npm:1.4.0"
+  dependencies:
+    escalade: "npm:^3.2.0"
+    picocolors: "npm:^1.1.1"
+  peerDependencies:
+    browserslist: ">= 4.21.0"
+  bin:
+    update-browserslist-db: cli.js
+  checksum: 10c0/9ae7bb9d6c830e338e9a5b8e7d197e909467b8906df0cfcfe573da10fc96e4d5756260c3597efb00f7b5f515de5a613051b77b0dc8688d80e4c1b5c6b7ad4595
+  languageName: node
+  linkType: hard
+
 "upper-case-first@npm:^1.1.0, upper-case-first@npm:^1.1.2":
   version: 1.1.2
   resolution: "upper-case-first@npm:1.1.2"
@@ -19177,6 +19655,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"watchpack@npm:^2.6.4":
+  version: 2.8.0
+  resolution: "watchpack@npm:2.8.0"
+  dependencies:
+    graceful-fs: "npm:^4.1.2"
+  checksum: 10c0/e97b2e8b646efd3526dacfd000556fc70fa1766ef2c9ebe2796cda94d67ad70bec6ac1cdfca210e6360d306cdcffe16fe9bd7fc725e1575d3f8672b3187d3ae8
+  languageName: node
+  linkType: hard
+
 "wcwidth@npm:^1.0.1":
   version: 1.0.1
   resolution: "wcwidth@npm:1.0.1"
@@ -19197,6 +19684,42 @@ __metadata:
   version: 3.0.1
   resolution: "webidl-conversions@npm:3.0.1"
   checksum: 10c0/5612d5f3e54760a797052eb4927f0ddc01383550f542ccd33d5238cfd65aeed392a45ad38364970d0a0f4fea32e1f4d231b3d8dac4a3bdd385e5cf802ae097db
+  languageName: node
+  linkType: hard
+
+"webpack-sources@npm:^3.7.1":
+  version: 3.8.0
+  resolution: "webpack-sources@npm:3.8.0"
+  checksum: 10c0/c4a9f70eef88f1602676d7d46b8f2483343cf3b380c5f388f44aed1c4a00889592475b7dee94ffb999fc5ff2ec40e825bef63fd04c3bba7039ad1b2e9b7e3b1c
+  languageName: node
+  linkType: hard
+
+"webpack@npm:^5.113.0":
+  version: 5.113.0
+  resolution: "webpack@npm:5.113.0"
+  dependencies:
+    "@types/estree": "npm:^1.0.8"
+    "@types/json-schema": "npm:^7.0.15"
+    "@webassemblyjs/ast": "npm:^1.14.1"
+    "@webassemblyjs/wasm-edit": "npm:^1.14.1"
+    "@webassemblyjs/wasm-parser": "npm:^1.14.1"
+    browserslist: "npm:^4.28.1"
+    chrome-trace-event: "npm:^1.0.2"
+    enhanced-resolve: "npm:^5.27.0"
+    events: "npm:^3.2.0"
+    graceful-fs: "npm:^4.2.11"
+    mime-db: "npm:^1.54.0"
+    minimizer-webpack-plugin: "npm:^5.14.0"
+    schema-utils: "npm:^4.8.2"
+    tapable: "npm:^2.3.4"
+    watchpack: "npm:^2.6.4"
+    webpack-sources: "npm:^3.7.1"
+  peerDependenciesMeta:
+    webpack-cli:
+      optional: true
+  bin:
+    webpack: bin/webpack.js
+  checksum: 10c0/dfd4ec1b3098b6718e95b58ac68c9aa344c9ff66de30b13fafd6e35fecb7e0b6ceb8ed183da8e0a79c73b15747d64548aa34f4dd1e71b3be80672bd4300c9b85
   languageName: node
   linkType: hard
 

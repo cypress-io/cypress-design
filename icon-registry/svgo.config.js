@@ -4,9 +4,7 @@ const moveDefsToEndPlugin = require('./svgo-plugins/moveDefsToEnd')
 
 module.exports = {
   plugins: [
-    {
-      name: 'preset-default',
-    },
+    'preset-default',
     {
       name: 'prefixIds',
       params: {

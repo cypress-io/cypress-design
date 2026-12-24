@@ -18,11 +18,15 @@ export default (fileGlobs: string[] = []) => {
   const currentPackagePath = resolvePkg('@cypress-design/css')
 
   if (currentPackagePath) {
+    // Other siblings (icon-registry, vue-*, tooling) render no React classes and
+    // only slow the scan. UMD and ESM bundles match, so one format is enough.
+    // An allowlist, not `!` patterns: Tailwind applies negations to every
+    // content glob, so they'd also block files the consumer passes in.
     fileGlobs.push(
       path.resolve(
         currentPackagePath,
-        '..', // remove css/ from path
-        '*/dist/*.@(js|css)', // look for all component files
+        '..', // the @cypress-design folder that holds the sibling packages
+        '@(react|constants)-*/dist/*.umd.js',
       ),
     )
   }

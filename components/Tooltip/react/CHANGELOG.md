@@ -1,5 +1,41 @@
 # @cypress-design/react-tooltip
 
+## 2.5.0
+
+### Minor Changes
+
+- [#862](https://github.com/cypress-io/cypress-design/pull/862) [`996c497`](https://github.com/cypress-io/cypress-design/commit/996c497f6b88d82184af613fe3eddbafeb31c5c8) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Tooltip: render inside the closest `<dialog>` around the trigger instead of `document.body`, so a tooltip in a modal opened with `showModal()`, such as `@cypress-design/react-modal`, shows above the modal and can be hovered, clicked and focused. Tooltips outside a dialog still render in `document.body`.
+
+  Adds a `portalContainer` prop to render the tooltip into another element.
+
+## 2.4.0
+
+### Minor Changes
+
+- [#841](https://github.com/cypress-io/cypress-design/pull/841) [`f7687de`](https://github.com/cypress-io/cypress-design/commit/f7687deb53eb2d86a6b367d53619584ce55feae1) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Tooltip: add `delay` (milliseconds before opening and closing on hover; a number sets both, or pass `{ open, close }`) and `hideArrow`. Keyboard focus still opens the tooltip immediately. Exports the `TooltipDelay` type.
+
+  A tooltip disabled while open no longer reappears when it is enabled again.
+
+- [#841](https://github.com/cypress-io/cypress-design/pull/841) [`f7687de`](https://github.com/cypress-io/cypress-design/commit/f7687deb53eb2d86a6b367d53619584ce55feae1) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Tooltip: add `Tooltip.Group`. Tooltips inside a group share an open state: only one is open at a time, and once one is open, the next opens without waiting for the open delay. The group takes `delay` (used by tooltips that don't set their own) and `timeoutMs` (how long it keeps skipping the open delay after the last tooltip closes).
+
+  Exports the `TooltipGroupProps` type. The group is a property of the default export rather than a named export, so CommonJS `require('@cypress-design/react-tooltip')` still returns the component.
+
+## 2.3.1
+
+### Patch Changes
+
+- [#849](https://github.com/cypress-io/cypress-design/pull/849) [`7c103fc`](https://github.com/cypress-io/cypress-design/commit/7c103fc9f9c522f9d7616149c4949b2647615c55) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Your bundler can now drop the parts of these packages that your app doesn't use. Each package declares `"sideEffects": false`, so webpack, Rollup, Vite, and esbuild can skip a whole module when none of its exports are used, instead of keeping code they can't prove is safe to remove.
+
+  For example, importing only `SelectOptionItem` from `@cypress-design/react-select` no longer bundles `@cypress-design/react-textbox` or `@cypress-design/react-tabs`, which only the full `Select` uses. In an esbuild test, that bundle went from 48.4 kB to 34.9 kB minified (10.9 kB to 9.2 kB gzipped).
+
+## 2.3.0
+
+### Minor Changes
+
+- [#852](https://github.com/cypress-io/cypress-design/pull/852) [`cb10545`](https://github.com/cypress-io/cypress-design/commit/cb105457ac8e398deddf16998a108dc6f7f47e7a) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - React packages now declare `react` as a peer dependency, and `react-dom` too in the packages that render through a portal (`react-modal`, `react-tooltip`, `react-runresults`, `react-spec-results`). Your app always provides the one copy of React that every component uses, instead of relying on how your package manager hoists it. Yarn Plug'n'Play no longer warns about unmet React peers, and apps that set `pnpFallbackMode: none` can now load the components: before, Yarn refused because the packages imported React without declaring it.
+
+  The peer range is `^18.0.0 || ^19.0.0`. Components use APIs added in React 18, like `useId`, so apps on React 17 or earlier now see the mismatch when they install instead of as a runtime error.
+
 ## 2.2.2
 
 ### Patch Changes

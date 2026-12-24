@@ -10,12 +10,12 @@ import defaultExtractor from './tw-default-extractor'
 const { camelCase } = _
 
 export function getHtmlAttributes(line: string) {
-  const attributes = line.matchAll(/([\w-]+)=\{?["']?([^"']*)["']\}?/g)
+  const attributes = line.matchAll(/([\w-]+)=\{?(["'])(.*?)\2/g)
   if (!attributes) return null
   const attributesArray = Array.from(attributes)
   if (!attributesArray.length) return null
   const names = attributesArray.map((attr) => camelCase(attr[1]))
-  const values = attributesArray.map((attr) => attr[2])
+  const values = attributesArray.map((attr) => attr[3])
   return { names, values }
 }
 

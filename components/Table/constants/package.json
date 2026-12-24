@@ -1,0 +1,26 @@
+{
+  "name": "@cypress-design/constants-table",
+  "version": "0.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cypress-io/cypress-design.git",
+    "directory": "components/Table/constants"
+  },
+  "private": true,
+  "files": [
+    "*"
+  ],
+  "main": "dist/index.umd.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.es.mjs",
+      "require": "./dist/index.umd.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "rollup -c ./rollup.config.mjs"
+  },
+  "license": "MIT"
+}

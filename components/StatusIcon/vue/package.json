@@ -26,8 +26,8 @@
     "build:types": "yarn exec vue-tsc --project ./tsconfig.build.json"
   },
   "dependencies": {
-    "@cypress-design/icon-registry": "workspace:^3.3.2",
-    "@cypress-design/vue-icon": "workspace:^3.6.1"
+    "@cypress-design/icon-registry": "workspace:^3.10.0",
+    "@cypress-design/vue-icon": "workspace:^3.6.2"
   },
   "devDependencies": {
     "@cypress-design/constants-statusicon": "*",

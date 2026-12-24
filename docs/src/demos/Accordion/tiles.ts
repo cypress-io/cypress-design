@@ -6,4 +6,5 @@ export default [
   { name: 'IconAndDescription', title: 'Icon and description' },
   { name: 'OpenByDefault', title: 'Open by default' },
   { name: 'ToggleCallback', title: 'Toggle callback' },
+  { name: 'LazyBody', title: 'Lazy body' },
 ]

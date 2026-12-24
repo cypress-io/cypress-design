@@ -1,5 +1,19 @@
 # @cypress-design/css
 
+## 2.1.1
+
+### Patch Changes
+
+- [#867](https://github.com/cypress-io/cypress-design/pull/867) [`5357811`](https://github.com/cypress-io/cypress-design/commit/535781196c3e76b6e35e34af42c9958a701297fe) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - `TailwindIconExtractor` now finds an icon color that follows an `{expression}` on the same line, such as `<IconObjectBook size={size} strokeColor="indigo-500" />` or an icon inside `<li key={id}>`. Tailwind didn't generate the class for that color before, so the icon could keep its default color instead.
+
+## 2.1.0
+
+### Minor Changes
+
+- [#850](https://github.com/cypress-io/cypress-design/pull/850) [`f090b96`](https://github.com/cypress-io/cypress-design/commit/f090b967490f2e5ac87b029d074fe72d325f369c) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - `TailwindConfig()` now scans only the `@cypress-design/react-*` and `@cypress-design/constants-*` packages (`dist/*.umd.js`) instead of every sibling `@cypress-design` package. Consumer Tailwind builds read about 58% fewer bytes and emit less CSS, and every class a React component renders is still generated.
+
+  The preset no longer scans `icon-registry`, the deprecated `vue-*` packages, or tooling packages. If you still use a `vue-*` package, add `'./node_modules/@cypress-design/vue-*/dist/*.@(js|css)'` to the files you pass to `TailwindConfig()`.
+
 ## 2.0.0
 
 ### Major Changes

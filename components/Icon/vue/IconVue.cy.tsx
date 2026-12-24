@@ -9,6 +9,7 @@ import Icon, {
   IconStatusSeverityHigh,
   IconTechnologyLogoNextjs,
   IconTechnologyLogoVite,
+  IconStatusRunningOutline,
 } from './index'
 import { mount } from 'cypress/vue'
 
@@ -175,5 +176,37 @@ describe('Icon', { viewportWidth: 80, viewportHeight: 80 }, () => {
 
     cy.get('svg').first().should('have.class', 'icon-dark-white')
     cy.get('linearGradient').should('have.length.at.least', 2)
+  })
+
+  describe('animated icons', () => {
+    const countAnimationSheets = (doc: Document) =>
+      [...doc.adoptedStyleSheets, ...Array.from(doc.styleSheets)].filter(
+        (sheet) =>
+          Array.from(sheet.cssRules).some((rule) =>
+            rule.cssText.includes('cy-icon-spin'),
+          ),
+      ).length
+
+    it('animates the generic and per-icon components with one shared stylesheet', () => {
+      mount(() => (
+        <div data-testid="icons">
+          <Icon name="status-running-outline" />
+          <Icon name="status-failing-outline" size="24" />
+          <IconStatusRunningOutline size="12" />
+        </div>
+      ))
+      // The first instance of each name also renders a defs holder <svg>
+      cy.get(
+        '[data-testid="icons"] svg:not([data-cy-icon-unified-defs])',
+      ).should('have.length', 3)
+      cy.get('[data-testid="icons"] svg style').should('not.exist')
+      cy.document().should((doc) => {
+        expect(countAnimationSheets(doc)).to.eq(1)
+        const animations = Array.from(
+          doc.querySelectorAll('[data-testid="icons"] .cy-icon-spin'),
+        ).flatMap((el) => el.getAnimations())
+        expect(animations).to.have.length(3)
+      })
+    })
   })
 })

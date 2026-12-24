@@ -31,3 +31,4 @@ export const ClassFooter =
   'shrink-0 box-border border-t border-gray-100 [border-top-style:solid] p-[16px] sm:px-[24px]'
 
 export * from './bodyScroll'
+export * from './focusReturn'

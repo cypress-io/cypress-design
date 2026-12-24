@@ -12,5 +12,9 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@cypress-design/vue-*", "@cypress-design-test/vue-app"]
+  "ignore": [
+    "@cypress-design/vue-*",
+    "!@cypress-design/vue-icon",
+    "@cypress-design-test/vue-app"
+  ]
 }

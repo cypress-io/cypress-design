@@ -15,6 +15,7 @@ export const SimpleStatusIcon: React.FC<
       className: rest.className,
       size,
       variantName: 'simple',
+      ref: (rest as { ref?: React.Ref<SVGSVGElement> }).ref,
     }),
   })
 }

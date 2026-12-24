@@ -1,5 +1,59 @@
 # @cypress-design/react-modal
 
+## 1.7.1
+
+### Patch Changes
+
+- [#862](https://github.com/cypress-io/cypress-design/pull/862) [`996c497`](https://github.com/cypress-io/cypress-design/commit/996c497f6b88d82184af613fe3eddbafeb31c5c8) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Modal: a click on content drawn outside the dialog's box, such as a tooltip that overflows the dialog, no longer counts as a backdrop click and doesn't close the modal.
+
+- Updated dependencies [[`b3c307d`](https://github.com/cypress-io/cypress-design/commit/b3c307ddce866b09ce232acb7de3da92fdc90c3b)]:
+  - @cypress-design/react-icon@3.10.0
+
+## 1.7.0
+
+### Minor Changes
+
+- [#858](https://github.com/cypress-io/cypress-design/pull/858) [`136a922`](https://github.com/cypress-io/cypress-design/commit/136a922156d7f6e79ce45eff4cdb468f321829b7) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Modal is easier to use with a keyboard and a screen reader:
+
+  - Closing the modal returns focus to the element that opened it, including an SVG icon button.
+  - The dialog is named after its title through `aria-labelledby`, and `title` accepts any `ReactNode`.
+  - A new `aria-label` prop names a modal without a title, and overrides the title as the dialog's name when both are set. An `aria-label` of only spaces is ignored.
+  - `autoFocus` now works inside the modal.
+  - A closed modal no longer scrolls the page when its parent re-renders or unmounts it.
+  - Opening one modal from another keeps the page scroll locked until the last one closes.
+  - A modal rendered inside another no longer closes its parent when you click inside it or press Escape.
+  - A modal opened from inside another returns focus inside that modal when the button that opened it is gone.
+  - With `closeOnEscape={false}`, a repeated Escape no longer closes the modal after the focused element inside it is removed, such as a Save button replaced by a spinner.
+
+### Patch Changes
+
+- Updated dependencies [[`0c9d0b8`](https://github.com/cypress-io/cypress-design/commit/0c9d0b88d36def738461334a817e44a0d9993a91)]:
+  - @cypress-design/react-icon@3.9.0
+
+## 1.6.1
+
+### Patch Changes
+
+- [#849](https://github.com/cypress-io/cypress-design/pull/849) [`7c103fc`](https://github.com/cypress-io/cypress-design/commit/7c103fc9f9c522f9d7616149c4949b2647615c55) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Your bundler can now drop the parts of these packages that your app doesn't use. Each package declares `"sideEffects": false`, so webpack, Rollup, Vite, and esbuild can skip a whole module when none of its exports are used, instead of keeping code they can't prove is safe to remove.
+
+  For example, importing only `SelectOptionItem` from `@cypress-design/react-select` no longer bundles `@cypress-design/react-textbox` or `@cypress-design/react-tabs`, which only the full `Select` uses. In an esbuild test, that bundle went from 48.4 kB to 34.9 kB minified (10.9 kB to 9.2 kB gzipped).
+
+- Updated dependencies []:
+  - @cypress-design/react-icon@3.8.1
+
+## 1.6.0
+
+### Minor Changes
+
+- [#852](https://github.com/cypress-io/cypress-design/pull/852) [`cb10545`](https://github.com/cypress-io/cypress-design/commit/cb105457ac8e398deddf16998a108dc6f7f47e7a) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - React packages now declare `react` as a peer dependency, and `react-dom` too in the packages that render through a portal (`react-modal`, `react-tooltip`, `react-runresults`, `react-spec-results`). Your app always provides the one copy of React that every component uses, instead of relying on how your package manager hoists it. Yarn Plug'n'Play no longer warns about unmet React peers, and apps that set `pnpFallbackMode: none` can now load the components: before, Yarn refused because the packages imported React without declaring it.
+
+  The peer range is `^18.0.0 || ^19.0.0`. Components use APIs added in React 18, like `useId`, so apps on React 17 or earlier now see the mismatch when they install instead of as a runtime error.
+
+### Patch Changes
+
+- Updated dependencies [[`cb10545`](https://github.com/cypress-io/cypress-design/commit/cb105457ac8e398deddf16998a108dc6f7f47e7a)]:
+  - @cypress-design/react-icon@3.8.0
+
 ## 1.5.1
 
 ### Patch Changes
