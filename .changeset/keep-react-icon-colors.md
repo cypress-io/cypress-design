@@ -5,6 +5,7 @@
 '@cypress-design/react-modal': patch
 '@cypress-design/react-runresults': patch
 '@cypress-design/react-spec-results': patch
+'@cypress-design/react-table': patch
 '@cypress-design/react-testresult': patch
 ---
 

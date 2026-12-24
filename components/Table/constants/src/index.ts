@@ -336,8 +336,10 @@ export const CssIconContentClasses =
 
 export const CssIconClasses = 'shrink-0'
 
+/* <tw-keep strokeColor="gray-500"/> */
 export const IconStrokeColor = 'gray-500'
 
+/* <tw-keep fillColor="gray-50"/> */
 export const IconFillColor = 'gray-50'
 
 export const CssSortButtonClasses =
@@ -349,6 +351,7 @@ export const CssSortIndicatorClasses =
 export const CssSortIndicatorHiddenClasses =
   'invisible group-hover/sort:visible group-focus-visible/sort:visible'
 
+/* <tw-keep strokeColor="indigo-500"/> */
 export const SortArrowStrokeColor = 'indigo-500'
 
 export const CssBodyCellClasses =
