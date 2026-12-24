@@ -1,5 +1,11 @@
 # @cypress-design/css
 
+## 2.1.1
+
+### Patch Changes
+
+- [#867](https://github.com/cypress-io/cypress-design/pull/867) [`5357811`](https://github.com/cypress-io/cypress-design/commit/535781196c3e76b6e35e34af42c9958a701297fe) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - `TailwindIconExtractor` now finds an icon color that follows an `{expression}` on the same line, such as `<IconObjectBook size={size} strokeColor="indigo-500" />` or an icon inside `<li key={id}>`. Tailwind didn't generate the class for that color before, so the icon could keep its default color instead.
+
 ## 2.1.0
 
 ### Minor Changes
