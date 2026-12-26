@@ -19,8 +19,10 @@ node_modules
 # generated at install/build time, git-ignored by nested .gitignore files
 # that prettier doesn't read
 **/_TreeShakableIcons.ts
+components/Icon/react/icons
 icon-registry/src/iconsList.ts
-icon-registry/src/icons.ts
+icon-registry/src/iconProps.ts
+icon-registry/src/iconsData.ts
 icon-registry/src/animated-icons.ts
 icon-registry/src/logos.ts
 icon-registry/src/iconsData

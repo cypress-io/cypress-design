@@ -81,6 +81,11 @@ interface TooltipProps {
    * Hide the arrow pointing at the trigger.
    */
   hideArrow?: boolean
+  /**
+   * Element to render the open tooltip into. Defaults to the closest
+   * `<dialog>` around the trigger, or `document.body` outside one.
+   */
+  portalContainer?: Element | null
 }
 
 export type TooltipDelay = number | { open?: number; close?: number }
@@ -112,10 +117,19 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
   offsetOptions = 16,
   delay,
   hideArrow = false,
+  portalContainer,
   ...rest
 }) => {
   const arrowRef = React.useRef(null)
   const [open, setOpen] = React.useState(_open)
+  // A modal dialog sits in the top layer and makes the rest of the page
+  // inert, so a tooltip in `document.body` would render under it and couldn't
+  // be hovered or focused. `undefined` until the trigger mounts, so a tooltip
+  // forced open never renders in the wrong place first.
+  const [triggerDialog, setTriggerDialog] = React.useState<
+    HTMLDialogElement | null | undefined
+  >(undefined)
+  const container = portalContainer ?? triggerDialog
 
   React.useEffect(() => {
     setOpen(_open)
@@ -136,6 +150,9 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
   } = useFloating({
     placement,
     open,
+    // Inside a dialog, `fixed` lets the tooltip overflow the dialog's edges
+    // instead of being clipped by its `overflow: auto`
+    strategy: container ? 'fixed' : 'absolute',
     onOpenChange: (newOpen) => !_open && setOpen(newOpen),
     middleware: [
       offset(offsetOptions),
@@ -192,6 +209,15 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
     }),
   ])
 
+  const { setReference } = refs
+  const setTrigger = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      setReference(node)
+      if (node) setTriggerDialog(node.closest('dialog'))
+    },
+    [setReference],
+  )
+
   const placementSide = calculatedPlacement.split(
     '-',
   )[0] as keyof typeof ROTATE_MAP
@@ -235,14 +261,14 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
   return (
     <>
       <div
-        ref={refs.setReference}
+        ref={setTrigger}
         className={className}
         {...rest}
         {...getReferenceProps()}
       >
         {children}
       </div>
-      {disabled
+      {disabled || (!portalContainer && triggerDialog === undefined)
         ? null
         : open
           ? // NOTE: we could have used the "FloatingPortal" component
@@ -301,7 +327,7 @@ const Tooltip: React.FC<TooltipProps & React.HTMLProps<HTMLDivElement>> = ({
                   </div>
                 </div>
               </div>,
-              document.body,
+              container ?? document.body,
               'cy-tooltip-portal',
             )
           : null}

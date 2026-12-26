@@ -1,5 +1,5 @@
 ---
-import DocMenu from '@cypress-design/vue-docmenu'
+import DocMenu from '@cypress-design/react-docmenu'
 import { getAllComponents } from '../lib/components'
 
 interface Props {
@@ -49,7 +49,7 @@ const items = [
 
 <div class="pl-4 md:py-4 w-docs-sidebar">
   <DocMenu
-    client:only="vue"
+    client:only="react"
     items={items}
     activePath={currentPath}
   />

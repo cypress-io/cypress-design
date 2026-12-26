@@ -1,5 +1,6 @@
 iconsList.ts
-icons.ts
+iconProps.ts
+iconsData.ts
 animated-icons.ts
 logos.ts
 iconsData/*

@@ -1,6 +1,6 @@
 import { it, expect, describe, vi } from 'vitest'
 import { compileIcon } from './compileIcon'
-import { iconSet } from './icons'
+import { iconSet } from './iconsData'
 import {
   ensureIconAnimationStyles,
   hasIconAnimation,
