@@ -20,10 +20,8 @@ interface ButtonPropsJsx extends ButtonProps {
   className?: string
   children?: React.ReactNode
   /**
-   * Shows a spinning loading icon in place of the leading icon, disables the
-   * button and sets `aria-busy`. The button keeps its width. Pass a boolean
-   * for the button's whole life (`false`, not `undefined`), so toggling it
-   * doesn't remount the content.
+   * Shows a spinning loading icon centered over the content, disables the
+   * button and sets `aria-busy`. The button keeps its width.
    */
   loading?: boolean
   /**
@@ -38,17 +36,7 @@ type ReactButtonProps = ButtonPropsJsx &
     ? React.HTMLProps<HTMLAnchorElement>
     : Omit<React.HTMLProps<HTMLButtonElement>, 'size'>)
 
-interface IconBox {
-  left: number
-  top: number
-  width: number
-  height: number
-}
-
 const POSITION_CLASS = /(^|\s)(relative|absolute|fixed|sticky)(\s|$)/
-
-const useIsomorphicLayoutEffect =
-  typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect
 
 function preventClick(event: React.MouseEvent) {
   event.preventDefault()
@@ -71,46 +59,6 @@ function blockActivation(props: Record<string, unknown>) {
   blocked.onClick = preventClick
   blocked.onAuxClick = preventClick
   return blocked
-}
-
-// The rendered DOM, not the React tree, says whether the content starts with
-// an icon: an element with no text before or inside it. Anything with text,
-// like `<strong>Save</strong>` or an i18n component, is part of the label.
-function findLeadingIcon(content: HTMLElement): Element | null {
-  let node = content.firstChild
-  while (node && node.nodeType === 3 && !node.textContent?.trim()) {
-    node = node.nextSibling
-  }
-  if (!node || node.nodeType !== 1 || node.textContent?.trim()) return null
-  return node as Element
-}
-
-// Box of the icon relative to the root's padding box, in CSS pixels even
-// when an ancestor is scaled
-function measureIcon(root: HTMLElement, icon: Element): IconBox | null {
-  const rootRect = root.getBoundingClientRect()
-  const iconRect = icon.getBoundingClientRect()
-  // A hidden icon (`display: none`, `hidden md:inline`) has nothing to cover
-  if (!iconRect.width || !iconRect.height) return null
-  const scale = root.offsetWidth ? rootRect.width / root.offsetWidth : 1
-  return {
-    left: (iconRect.left - rootRect.left) / scale - root.clientLeft,
-    top: (iconRect.top - rootRect.top) / scale - root.clientTop,
-    width: iconRect.width / scale,
-    height: iconRect.height / scale,
-  }
-}
-
-function sameBox(a: IconBox | null, b: IconBox | null) {
-  return (
-    a === b ||
-    (!!a &&
-      !!b &&
-      a.left === b.left &&
-      a.top === b.top &&
-      a.width === b.width &&
-      a.height === b.height)
-  )
 }
 
 function setRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
@@ -168,12 +116,6 @@ export const Button = React.forwardRef<
     ...rest
   } = props
 
-  // Once a Button takes `loading`, even as `undefined` (`loading={query?.busy}`),
-  // it keeps the wrapped content for good, so toggling never remounts it
-  const loadingAwareRef = React.useRef(false)
-  if ('loading' in props) loadingAwareRef.current = true
-  const loadingAware = loadingAwareRef.current
-
   const blocked = disabled || !!loading
 
   // Determine if we should use the disabled variant
@@ -208,37 +150,6 @@ export const Button = React.forwardRef<
     | ((...args: unknown[]) => string | undefined)
     | undefined
 
-  const rootRef = React.useRef<HTMLElement | null>(null)
-  const contentRef = React.useRef<HTMLSpanElement>(null)
-  const [iconBox, setIconBox] = React.useState<IconBox | null>(null)
-
-  const remeasure = React.useCallback(() => {
-    const icon =
-      loading && contentRef.current && findLeadingIcon(contentRef.current)
-    const next =
-      icon && rootRef.current ? measureIcon(rootRef.current, icon) : null
-    setIconBox((prev) => (sameBox(prev, next) ? prev : next))
-  }, [loading])
-
-  // Runs after every render while loading, and only sets state when the
-  // icon's box changed, so it settles after one extra render (before paint)
-  useIsomorphicLayoutEffect(remeasure)
-
-  // Layout can change without a render (resize, font load), so follow it
-  React.useEffect(() => {
-    const root = rootRef.current
-    if (!loading || !root || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(remeasure)
-    observer.observe(root)
-    if (contentRef.current) {
-      const icon = findLeadingIcon(contentRef.current)
-      if (icon) observer.observe(icon)
-    }
-    return () => observer.disconnect()
-  }, [loading, remeasure])
-
-  const iconMode = !!loading && !!iconBox
-
   // The indicator is positioned against the root. Don't override a position
   // the consumer set: Tailwind's `relative` would win and move the button.
   // Elements blocked without a native `disabled` get the `disabled:` styles
@@ -259,77 +170,46 @@ export const Button = React.forwardRef<
     CssSizeClassesTable[size],
     CssSizeClassesTableSquare[size][square ? 'square' : 'wide'],
     needsPositionedRoot && CssLoadingClasses.root,
+    loading && CssLoadingClasses.content,
     ariaDisabled && CssAriaDisabledStaticClasses,
     ariaDisabled && CssAriaDisabledVariantClassesTable[finalVariant],
     className,
   )
 
+  // Always the second child, so toggling `loading` never moves the content
+  // and React keeps it mounted
   const indicator = loading ? (
     <span
       aria-hidden="true"
-      className={
-        iconMode
-          ? CssLoadingClasses.iconIndicatorWrapper
-          : CssLoadingClasses.labelIndicatorWrapper
-      }
-      style={iconMode ? iconBox : undefined}
+      data-loading-indicator=""
+      className={CssLoadingClasses.indicatorWrapper}
     >
       <IconLoading
         className={clsx(
           CssLoadingClasses.indicator,
-          iconMode
-            ? CssLoadingClasses.iconIndicator
-            : CssLoadingIndicatorSizeClassesTable[size],
+          CssLoadingIndicatorSizeClassesTable[size],
         )}
       />
     </span>
   ) : null
 
-  // Buttons that never take `loading` keep the content as direct children
-  const wrapContent = (inner: React.ReactNode) =>
-    !loadingAware ? (
-      inner
-    ) : (
-      <>
-        <span
-          ref={contentRef}
-          className={clsx(
-            CssLoadingClasses.content,
-            loading &&
-              (iconMode
-                ? CssLoadingClasses.contentIcon
-                : CssLoadingClasses.contentLabel),
-          )}
-        >
-          {inner}
-        </span>
-        {indicator}
-      </>
-    )
-  const finalContent =
-    typeof content === 'function'
-      ? (...args: unknown[]) => wrapContent(content(...args))
-      : wrapContent(content as React.ReactNode)
-
   const busyProps = loading ? { 'aria-busy': true } : {}
 
   const childRef = child ? getElementRef(child) : undefined
-  // Passes the node to the forwarded and child refs. On React 19 it returns
-  // a cleanup that runs theirs, or clears them, as React would on its own.
+  // Only `asChild` needs this: the child keeps its own ref and gets the
+  // forwarded one. On React 19 it returns a cleanup that runs theirs, or
+  // clears them, as React would on its own.
   const mergedRef = React.useCallback(
-    (node: HTMLButtonElement | HTMLAnchorElement | null) => {
-      rootRef.current = node
+    (node: HTMLElement | null) => {
       const refs = [ref, childRef as React.Ref<typeof node> | undefined]
       const cleanups = refs.map((r) => setRef(r, node))
       if (!SUPPORTS_REF_CLEANUP || !node) return
-      return () => {
-        rootRef.current = null
+      return () =>
         refs.forEach((r, i) => {
           const cleanup = cleanups[i]
           if (typeof cleanup === 'function') cleanup()
           else setRef(r, null)
         })
-      }
     },
     [ref, childRef],
   )
@@ -363,7 +243,20 @@ export const Button = React.forwardRef<
           ? (...args: unknown[]) => clsx(classes, childClassName(...args))
           : clsx(classes, childClassName),
       ref: mergedRef,
-      children: finalContent,
+      children:
+        typeof content === 'function' ? (
+          (...args: unknown[]) => (
+            <>
+              {content(...args)}
+              {indicator}
+            </>
+          )
+        ) : (
+          <>
+            {content as React.ReactNode}
+            {indicator}
+          </>
+        ),
     })
   }
 
@@ -372,7 +265,7 @@ export const Button = React.forwardRef<
   const elementProps: Record<string, unknown> = {
     ...(href ? {} : { type }),
     ...(loading ? blockActivation(rest) : rest),
-    ref: mergedRef,
+    ref,
     href,
     className: classes,
     disabled: nativeDisabled,
@@ -384,7 +277,8 @@ export const Button = React.forwardRef<
   return React.createElement(
     href ? 'a' : 'button',
     elementProps,
-    finalContent as React.ReactNode,
+    content as React.ReactNode,
+    indicator,
   )
 })
 

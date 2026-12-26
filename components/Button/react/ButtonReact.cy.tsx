@@ -204,11 +204,8 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
   describe('loading', () => {
     function LoadingToggle({
       children,
-      variant,
-    }: {
-      children: React.ReactNode
-      variant?: React.ComponentProps<typeof Button>['variant']
-    }) {
+      ...props
+    }: React.ComponentProps<typeof Button>) {
       const [loading, setLoading] = React.useState(false)
       return (
         <div className="flex items-center gap-4 p-4">
@@ -218,8 +215,8 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
           <Button
             data-cy="ds-button"
             loading={loading}
-            variant={variant}
             onClick={cy.stub().as('onClick')}
+            {...props}
           >
             {children}
           </Button>
@@ -227,20 +224,15 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       )
     }
 
-    function assertLoadingKeepsWidth() {
-      cy.findByTestId('ds-button')
-        .invoke('outerWidth')
-        .then((width) => {
-          cy.findByTestId('toggle').click()
-          cy.findByTestId('ds-button').invoke('outerWidth').should('eq', width)
-          cy.findByTestId('ds-button').invoke('outerHeight').should('eq', 40)
-        })
-    }
-
-    it('blocks the button and sets aria-busy, keeping it focusable', () => {
+    it('blocks the button and its handlers, keeping it focusable', () => {
+      // Radix triggers and react-aria's usePress activate on pointer and key
+      // events, not click
       mount(
-        <LoadingToggle>
-          <IconActionPower className="mr-2" />
+        <LoadingToggle
+          onPointerDown={cy.stub().as('onPointerDown')}
+          onKeyDown={cy.stub().as('onKeyDown')}
+          onFocus={cy.stub().as('onFocus')}
+        >
           Save
         </LoadingToggle>,
       )
@@ -253,10 +245,14 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
         .and('have.attr', 'aria-busy', 'true')
         .and('have.class', 'bg-gray-100')
         .and('have.css', 'cursor', 'not-allowed')
-      cy.findByTestId('ds-button').click()
+      cy.findByTestId('ds-button').realClick()
       cy.findByTestId('ds-button').focus()
       cy.realPress('Enter')
+      cy.realPress('Space')
       cy.get('@onClick').should('not.have.been.called')
+      cy.get('@onPointerDown').should('not.have.been.called')
+      cy.get('@onKeyDown').should('not.have.been.called')
+      cy.get('@onFocus').should('have.been.called')
     })
 
     it('keeps keyboard focus when a press starts loading', () => {
@@ -287,139 +283,70 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       cy.get('@onSubmit').should('have.been.calledOnce')
     })
 
-    it('styles a loading outline button like a disabled one', () => {
-      mount(
-        <div className="flex gap-4 p-4">
-          <Button variant="outline-indigo" disabled data-cy="native">
-            Save
-          </Button>
-          <Button variant="outline-indigo" loading data-cy="loading">
-            Save
-          </Button>
-        </div>,
-      )
-      assertSameDisabledLook('native', 'loading')
-    })
-
-    it('centers the indicator when the leading icon is hidden', () => {
-      mount(
-        <Button loading>
-          <IconActionPower className="mr-2" style={{ display: 'none' }} />
-          Save
-        </Button>,
-      )
-      cy.get('button svg').last().parent().should('have.class', 'inset-0')
-    })
-
-    it('does not remount the content when loading goes from undefined to true', () => {
+    it('centers the indicator over hidden content and keeps the width', () => {
       const onMount = cy.stub().as('onMount')
-      function Counter() {
+      function Label() {
         React.useEffect(() => onMount(), [])
         return <span>Save</span>
       }
-      function SUT() {
-        const [busy, setBusy] = React.useState<boolean | undefined>(undefined)
-        return (
-          <>
-            <button data-cy="toggle" onClick={() => setBusy(true)}>
-              Toggle
-            </button>
-            <Button data-cy="ds-button" loading={busy}>
-              <Counter />
-            </Button>
-          </>
+      mount(
+        <LoadingToggle>
+          <IconActionPower className="mr-2" strokeColor="indigo-500" />
+          <Label />
+        </LoadingToggle>,
+      )
+      cy.findByTestId('ds-button')
+        .invoke('outerWidth')
+        .then((width) => {
+          cy.findByTestId('toggle').click()
+          cy.findByTestId('ds-button').invoke('outerWidth').should('eq', width)
+        })
+      cy.findByTestId('ds-button').should(($button) => {
+        const [icon, indicator] = $button.find('svg').toArray()
+        expect(getComputedStyle(icon).opacity).to.equal('0')
+        expect(getComputedStyle($button.find('span')[0]).opacity).to.equal('0')
+        expect(getComputedStyle(indicator).width).to.equal('16px')
+        // Rotation moves the box's edges but not its center
+        const buttonBox = $button[0].getBoundingClientRect()
+        const box = indicator.getBoundingClientRect()
+        expect(box.left + box.width / 2 - buttonBox.left).to.be.closeTo(
+          buttonBox.width / 2,
+          1,
         )
-      }
-      mount(<SUT />)
+      })
+      cy.findByRole('button', { name: 'Save' }).should('exist')
+      // Toggling back doesn't remount the content
       cy.findByTestId('toggle').click()
-      cy.findByTestId('ds-button').should('have.attr', 'aria-busy', 'true')
+      cy.findByTestId('ds-button').should('not.have.attr', 'aria-busy')
       cy.get('@onMount').should('have.been.calledOnce')
     })
 
-    it('moves the indicator with the icon when the button resizes', () => {
+    it('keeps the content as the accessible name', () => {
       mount(
-        <div data-cy="container" style={{ width: 300 }}>
-          <Button data-cy="ds-button" loading className="w-full justify-center">
-            <IconActionPower className="mr-2" />
-            Save
+        <div className="flex gap-4 p-4">
+          <Button loading>
+            <strong>Save</strong> changes
+          </Button>
+          <Button square loading>
+            <IconActionPower aria-label="Power" role="img" />
           </Button>
         </div>,
       )
-      cy.findByTestId('ds-button').find('svg').should('have.length', 2)
-      // Resize outside React, so only the ResizeObserver can catch it
-      cy.findByTestId('container').invoke('css', 'width', '600px')
-      cy.findByTestId('ds-button').should(($button) => {
-        const [icon, spinner] = $button.find('svg').toArray()
-        const iconBox = icon.getBoundingClientRect()
-        const spinnerBox = spinner.parentElement!.getBoundingClientRect()
-        expect(
-          iconBox.left - $button[0].getBoundingClientRect().left,
-        ).to.be.greaterThan(200)
-        expect(spinnerBox.left).to.be.closeTo(iconBox.left, 0.5)
-      })
-    })
-
-    it('replaces the leading icon with a loading indicator and keeps the width', () => {
-      mount(
-        <LoadingToggle>
-          <IconActionPower className="mr-2" />
-          Save
-        </LoadingToggle>,
-      )
-      assertLoadingKeepsWidth()
-      cy.findByTestId('ds-button').within(() => {
-        // The label keeps its color; only the icon is swapped
-        cy.get('span.contents').should('not.have.class', 'text-transparent')
-        cy.get('svg').should('have.length', 2)
-        cy.get('svg').first().should('not.be.visible')
-        cy.get('svg').last().should('be.visible')
-      })
-      cy.findByTestId('ds-button').then(($button) => {
-        const [icon, spinner] = $button.find('svg').toArray()
-        const iconBox = icon.getBoundingClientRect()
-        // The indicator rotates, so measure its wrapper, not the SVG
-        const spinnerBox = spinner.parentElement!.getBoundingClientRect()
-        expect(spinnerBox.left).to.be.closeTo(iconBox.left, 0.5)
-        expect(spinnerBox.top).to.be.closeTo(iconBox.top, 0.5)
-        expect(spinnerBox.width).to.be.closeTo(iconBox.width, 0.5)
-        expect(spinnerBox.height).to.be.closeTo(iconBox.height, 0.5)
-      })
-      cy.findByRole('button', { name: 'Save' }).should('exist')
-    })
-
-    it('centers a loading indicator over a button without an icon and keeps the width', () => {
-      mount(<LoadingToggle>Save changes</LoadingToggle>)
-      assertLoadingKeepsWidth()
-      cy.findByTestId('ds-button').within(() => {
-        cy.get('svg').should('be.visible')
-      })
-      cy.findByRole('button', { name: 'Save changes' })
-        .should('have.attr', 'aria-busy', 'true')
-        .then(($button) => {
-          const buttonBox = $button[0].getBoundingClientRect()
-          const indicator = $button.find('svg')[0]
-          // Rotation moves the box's edges but not its center
-          const spinnerBox = indicator.getBoundingClientRect()
-          expect(getComputedStyle(indicator).width).to.equal('16px')
-          expect(
-            spinnerBox.left + spinnerBox.width / 2 - buttonBox.left,
-          ).to.be.closeTo(buttonBox.width / 2, 1)
-        })
+      cy.findByRole('button', { name: 'Save changes' }).should('exist')
+      cy.findByRole('button', { name: 'Power' }).should('exist')
     })
 
     it('spins an indicator that follows the text color of the variant', () => {
       mount(
-        <div className="bg-gray-1000">
-          <LoadingToggle variant="indigo-dark-mode">
-            <IconActionPower className="mr-2" />
+        <div className="bg-gray-1000 p-4">
+          <Button variant="indigo-dark-mode" loading>
             Save
-          </LoadingToggle>
+          </Button>
         </div>,
       )
-      cy.findByTestId('toggle').click()
-      cy.findByTestId('ds-button').then(($button) => {
+      cy.get('button').then(($button) => {
         const color = getComputedStyle($button[0]).color
-        const indicator = $button.find('svg').last()
+        const indicator = $button.find('svg')
         expect(indicator).to.have.class('animate-spin')
         expect(indicator.closest('[aria-hidden="true"]')).to.have.length(1)
         expect(getComputedStyle(indicator.find('circle')[0]).stroke).to.equal(
@@ -429,73 +356,6 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
           color,
         )
       })
-    })
-
-    it('keeps a lone element child as the label', () => {
-      mount(
-        <Button loading>
-          <span>Save</span>
-        </Button>,
-      )
-      cy.findByRole('button', { name: 'Save' })
-        .should('have.class', 'relative')
-        .find('span')
-        .first()
-        .should('have.class', 'text-transparent')
-    })
-
-    it('replaces the icon of a square icon-only button', () => {
-      mount(
-        <Button square loading aria-label="Power">
-          <IconActionPower />
-        </Button>,
-      )
-      cy.findByRole('button', { name: 'Power' }).within(() => {
-        cy.get('svg').should('have.length', 2)
-        cy.get('svg').first().should('not.be.visible')
-        cy.get('svg').last().should('be.visible')
-      })
-    })
-
-    it('keeps a named icon as the name of an icon-only button', () => {
-      mount(
-        <Button square loading>
-          <IconActionPower aria-label="Power" role="img" />
-        </Button>,
-      )
-      cy.findByRole('button', { name: 'Power' })
-        .should('have.attr', 'aria-busy', 'true')
-        .find('svg')
-        .first()
-        .should('have.css', 'visibility', 'visible')
-        .and('have.css', 'opacity', '0')
-    })
-
-    it('does not run pointer or key handlers while loading', () => {
-      // Radix triggers and react-aria's usePress activate on these, not click
-      const onPointerDown = cy.stub().as('onPointerDown')
-      const onMouseDown = cy.stub().as('onMouseDown')
-      const onKeyDown = cy.stub().as('onKeyDown')
-      const onFocus = cy.stub().as('onFocus')
-      mount(
-        <Button
-          loading
-          onPointerDown={onPointerDown}
-          onMouseDown={onMouseDown}
-          onKeyDown={onKeyDown}
-          onFocus={onFocus}
-        >
-          Actions
-        </Button>,
-      )
-      cy.get('button').realClick()
-      cy.get('button').focus()
-      cy.realPress('Enter')
-      cy.realPress('Space')
-      cy.get('@onPointerDown').should('not.have.been.called')
-      cy.get('@onMouseDown').should('not.have.been.called')
-      cy.get('@onKeyDown').should('not.have.been.called')
-      cy.get('@onFocus').should('have.been.called')
     })
 
     it('keeps a position the consumer set', () => {
@@ -515,55 +375,12 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
     it('blocks a loading link from navigating or calling onClick', () => {
       mount(
         <Button href="#navigated" loading onClick={cy.stub().as('linkOnClick')}>
-          <IconActionPower className="mr-2" />
           Export
         </Button>,
       )
       cy.get('a').should('have.attr', 'aria-busy', 'true').click()
       cy.get('@linkOnClick').should('not.have.been.called')
       cy.location('hash').should('not.eq', '#navigated')
-    })
-
-    it('keeps a label that starts with an element whole', () => {
-      mount(
-        <Button loading>
-          <strong>Save</strong> changes
-        </Button>,
-      )
-      cy.findByRole('button', { name: 'Save changes' }).within(() => {
-        cy.get('strong').should('have.css', 'opacity', '0')
-        cy.get('svg').should('have.length', 1)
-      })
-    })
-
-    it('hides colored children behind a centered indicator', () => {
-      mount(
-        <Button loading>
-          Next
-          <IconActionPower className="ml-2" strokeColor="indigo-500" />
-        </Button>,
-      )
-      cy.get('button svg').first().should('have.css', 'opacity', '0')
-      cy.get('button svg').last().parent().should('have.class', 'inset-0')
-    })
-
-    it('does not remount the content when loading toggles', () => {
-      const onMount = cy.stub().as('onMount')
-      function Counter() {
-        React.useEffect(() => onMount(), [])
-        return <span>Save</span>
-      }
-      mount(
-        <LoadingToggle>
-          <IconActionPower className="mr-2" />
-          <Counter />
-        </LoadingToggle>,
-      )
-      cy.findByTestId('toggle').click()
-      cy.findByTestId('ds-button').should('have.attr', 'aria-busy', 'true')
-      cy.findByTestId('toggle').click()
-      cy.findByTestId('ds-button').should('not.have.attr', 'aria-busy')
-      cy.get('@onMount').should('have.been.calledOnce')
     })
 
     it('renders loading variants', () => {
@@ -580,7 +397,6 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
               </Button>
               <div className="bg-gray-1000 p-2">
                 <Button size={size} variant="outline-dark" loading>
-                  <IconActionPower className="mr-2" />
                   Save
                 </Button>
               </div>
@@ -652,26 +468,9 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
         .and('have.text', 'Runs (active)')
     })
 
-    it('does not run pointer or key handlers on a blocked child', () => {
-      const onPointerDown = cy.stub().as('onPointerDown')
-      const onKeyDown = cy.stub().as('onKeyDown')
-      mount(
-        <Button asChild disabled onPointerDown={onPointerDown}>
-          <a href="#runs" onKeyDown={onKeyDown}>
-            Runs
-          </a>
-        </Button>,
-      )
-      cy.get('a').realClick()
-      cy.get('a').focus()
-      cy.realPress('Enter')
-      cy.get('@onPointerDown').should('not.have.been.called')
-      cy.get('@onKeyDown').should('not.have.been.called')
-      cy.location('hash').should('not.eq', '#runs')
-    })
-
-    it('gives a router link the button classes, focus and click handling', () => {
+    it('gives a router link the button classes, refs, focus and click handling', () => {
       const ref = React.createRef<HTMLButtonElement | HTMLAnchorElement>()
+      const childRef = React.createRef<HTMLAnchorElement>()
       mount(
         <div className="p-4">
           <button data-cy="before">Before</button>
@@ -685,6 +484,7 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
             onClick={cy.stub().as('buttonOnClick')}
           >
             <RouterLink
+              ref={childRef}
               to="/runs"
               className="font-normal"
               navigate={cy.stub().as('navigate')}
@@ -705,6 +505,7 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
         .and('have.class', 'font-normal')
         .then(($link) => {
           expect(ref.current).to.equal($link[0])
+          expect(childRef.current).to.equal($link[0])
           expect($link).not.to.have.attr('type')
           expect($link).not.to.have.attr('aria-disabled')
         })
@@ -740,35 +541,13 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       cy.get('@onSubmit').should('not.have.been.called')
     })
 
-    it('blocks middle clicks on loading links', () => {
-      mount(
-        <div className="flex gap-4 p-4">
-          <Button href="#a" loading data-cy="href">
-            Export
-          </Button>
-          <Button asChild loading data-cy="child">
-            <a href="#b">Runs</a>
-          </Button>
-        </div>,
-      )
-      for (const id of ['href', 'child']) {
-        cy.findByTestId(id).then(($link) => {
-          const win = $link[0].ownerDocument.defaultView!
-          const event = new win.MouseEvent('auxclick', {
-            bubbles: true,
-            cancelable: true,
-            button: 1,
-          })
-          $link[0].dispatchEvent(event)
-          expect(event.defaultPrevented).to.equal(true)
-        })
-      }
-    })
-
-    it('styles a disabled outline router link like a disabled button', () => {
+    it('styles loading and blocked children like a disabled button', () => {
       mount(
         <div className="flex gap-4 p-4">
           <Button variant="outline-indigo" disabled data-cy="native">
+            Runs
+          </Button>
+          <Button variant="outline-indigo" loading data-cy="loading">
             Runs
           </Button>
           <Button asChild variant="outline-indigo" disabled data-cy="link">
@@ -776,49 +555,10 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
           </Button>
         </div>,
       )
+      assertSameDisabledLook('native', 'loading')
       assertSameDisabledLook('native', 'link')
     })
 
-    it('keeps the child ref', () => {
-      const childRef = React.createRef<HTMLAnchorElement>()
-      const buttonRef = React.createRef<HTMLButtonElement | HTMLAnchorElement>()
-      mount(
-        <Button asChild ref={buttonRef}>
-          <a ref={childRef} href="#">
-            Link
-          </a>
-        </Button>,
-      )
-      cy.get('a').then(($el) => {
-        expect(childRef.current).to.equal($el[0])
-        expect(buttonRef.current).to.equal($el[0])
-      })
-    })
-
-    it('marks a loading or disabled child as busy and disabled', () => {
-      mount(
-        <div className="flex gap-4 p-4">
-          <Button asChild loading data-cy="loading">
-            <a href="#">
-              <IconActionPower className="mr-2" />
-              Loading
-            </a>
-          </Button>
-          <Button asChild disabled data-cy="disabled">
-            <a href="#">Disabled</a>
-          </Button>
-        </div>,
-      )
-      cy.findByTestId('loading')
-        .should('have.attr', 'aria-busy', 'true')
-        .and('have.attr', 'aria-disabled', 'true')
-        .and('not.have.attr', 'disabled')
-      cy.findByTestId('loading').find('svg').should('have.length', 2)
-      cy.findByTestId('disabled')
-        .should('have.attr', 'aria-disabled', 'true')
-        .and('have.class', 'bg-gray-100')
-        .and('not.have.attr', 'aria-busy')
-    })
     it('blocks a loading or disabled router link and its handlers', () => {
       mount(
         <div className="flex gap-4 p-4">
@@ -830,10 +570,12 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
               disabled={state === 'disabled'}
               data-cy={state}
               onClick={cy.stub().as(`${state}ButtonOnClick`)}
+              onPointerDown={cy.stub().as(`${state}OnPointerDown`)}
             >
               <RouterLink
                 to="/runs"
                 navigate={cy.stub().as(`${state}Navigate`)}
+                onKeyDown={cy.stub().as(`${state}OnKeyDown`)}
               >
                 {state}
               </RouterLink>
@@ -849,12 +591,29 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
           </Button>
         </div>,
       )
+      cy.findByTestId('loading').should('have.attr', 'aria-busy', 'true')
+      cy.findByTestId('disabled').should('have.class', 'bg-gray-100')
+      cy.findByTestId('disabled').should('not.have.attr', 'aria-busy')
       for (const state of ['loading', 'disabled']) {
-        cy.findByTestId(state).click()
+        cy.findByTestId(state).should('have.attr', 'aria-disabled', 'true')
+        cy.findByTestId(state).realClick()
         cy.findByTestId(state).focus()
         cy.realPress('Enter')
         cy.get(`@${state}Navigate`).should('not.have.been.called')
         cy.get(`@${state}ButtonOnClick`).should('not.have.been.called')
+        cy.get(`@${state}OnPointerDown`).should('not.have.been.called')
+        cy.get(`@${state}OnKeyDown`).should('not.have.been.called')
+        // A middle-click doesn't open the link in a new tab
+        cy.findByTestId(state).then(($link) => {
+          const win = $link[0].ownerDocument.defaultView!
+          const event = new win.MouseEvent('auxclick', {
+            bubbles: true,
+            cancelable: true,
+            button: 1,
+          })
+          $link[0].dispatchEvent(event)
+          expect(event.defaultPrevented).to.equal(true)
+        })
       }
       // A loading native button stays focusable, like a plain loading Button
       cy.findByTestId('native')
