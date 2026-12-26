@@ -20,6 +20,8 @@ type ReactTextboxProps = TextboxPropsJsx &
   // the handler's event typed as a ChangeEvent (so `event.target.value` works).
   Omit<React.HTMLProps<HTMLInputElement>, 'size' | 'onChange'>
 
+const refCallbacksSupportCleanup = parseInt(React.version, 10) >= 19
+
 export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
   (
     {
@@ -48,8 +50,24 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
     const setInputRef = React.useCallback(
       (node: HTMLInputElement | null) => {
         inputRef.current = node
-        if (typeof ref === 'function') ref(node)
-        else if (ref) ref.current = node
+        let callerCleanup: unknown
+        if (typeof ref === 'function') {
+          callerCleanup = (
+            ref as (instance: HTMLInputElement | null) => unknown
+          )(node)
+        } else if (ref) {
+          ref.current = node
+        }
+        // React 19 runs a returned cleanup instead of calling the ref with
+        // null, so hand back the caller's own cleanup when they returned one.
+        // React 18 warns on a returned function and calls the ref with null.
+        if (!refCallbacksSupportCleanup) return
+        return () => {
+          inputRef.current = null
+          if (typeof callerCleanup === 'function') callerCleanup()
+          else if (typeof ref === 'function') ref(null)
+          else if (ref) ref.current = null
+        }
       },
       [ref],
     )
@@ -244,12 +262,15 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
         <div className={inputContainerClasses}>
           <label className="contents">{fieldContent}</label>
           {hasSuffixContent && (
-            <div
+            // A disabled fieldset disables every control inside it, so a
+            // disabled textbox can't be cleared through its suffix.
+            <fieldset
               data-textbox-suffix=""
-              className="flex shrink-0 items-center gap-2"
+              disabled={disabled}
+              className="m-0 flex min-w-0 shrink-0 items-center gap-2 border-0 p-0"
             >
               {suffix}
-            </div>
+            </fieldset>
           )}
         </div>
         {labelRight && renderLabel('right', labelRight)}

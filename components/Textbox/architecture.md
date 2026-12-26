@@ -37,7 +37,7 @@ Interactive content inside a `<label>` would join the input's accessible name, a
 
 The layout switches on whether `suffix` is passed (`!== undefined`), not on whether it has content: switching between the `<label>` and `<div>` trees would remount the input and drop its focus. An empty suffix (`null`, `false`, `''`) renders no slot, so it adds no gap.
 
-The state selectors only match the textbox's own input: `has-[input:disabled:not([data-textbox-suffix]_input)]` (and the same for `:placeholder-shown`). The suffix slot carries `data-textbox-suffix`, so a disabled button, checkbox, or empty input inside it doesn't restyle the field. Keep that attribute on the slot if you restructure it.
+The state selectors only match the textbox's own input: `has-[input:disabled:not([data-textbox-suffix]_input)]` (and the same for `:placeholder-shown`). The suffix slot is a `<fieldset data-textbox-suffix>`, so a disabled button, checkbox, or empty input inside it doesn't restyle the field. The fieldset is disabled along with the input, which disables the suffix's buttons and form controls when the textbox is disabled. Keep that attribute on the slot if you restructure it.
 
 If `suffix` does change between `undefined` and a value, the component logs one `console.warn` per instance pointing the caller at `null`.
 
@@ -112,7 +112,7 @@ With `suffix` (React only):
   {labelLeft && <label htmlFor>…</label>}
   <div>  (inputContainer)
     <label class="contents">  icons, divider, <input id> </label>
-    <div>{suffix}</div>
+    <fieldset disabled={disabled}>{suffix}</fieldset>
   </div>
   {labelRight && <label htmlFor>…</label>}
 </div>

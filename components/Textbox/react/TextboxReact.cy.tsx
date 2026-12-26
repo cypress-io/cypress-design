@@ -455,6 +455,31 @@ describe('Suffix', () => {
     cy.get('input').should('not.have.focus')
   })
 
+  it('disables suffix controls when the textbox is disabled', () => {
+    mountWithSuffix({ disabled: true })
+    cy.contains('button', 'Clear').should('be.disabled')
+    cy.contains('button', 'Clear').realClick()
+    cy.get('@onClear').should('not.have.been.called')
+    cy.get('[data-cy=count]').should('be.visible')
+  })
+
+  it('calls a callback ref with the input, then null on unmount', () => {
+    const calls: Array<HTMLInputElement | null> = []
+    const ref = (node: HTMLInputElement | null) => {
+      calls.push(node)
+    }
+    mount(<Textbox aria-label="Plain" ref={ref} />)
+    cy.then(() => {
+      expect(calls).to.have.length(1)
+      expect(calls[0]).to.be.instanceOf(HTMLInputElement)
+    })
+    mount(<div />)
+    cy.then(() => {
+      expect(calls).to.have.length(2)
+      expect(calls[1]).to.equal(null)
+    })
+  })
+
   it('keeps a caller id on the input', () => {
     mountWithSuffix({ id: 'spec-search', labelLeft: 'Specs' })
     cy.get('input').should('have.id', 'spec-search')
