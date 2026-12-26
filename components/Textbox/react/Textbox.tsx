@@ -199,7 +199,8 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
             placeholder={placeholder}
             aria-invalid={ariaInvalidValue}
             {...rest}
-            id={inputId}
+            // The side labels point at the input with `for`, so they need an id.
+            {...(labelLeft || labelRight ? { id: inputId } : {})}
           />
           {renderIcon(IconRight)}
           {hasSuffix && (

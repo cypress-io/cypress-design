@@ -428,6 +428,10 @@ describe('Suffix', () => {
     cy.get('[data-cy=field] input').should('have.id', 'spec-search')
     cy.contains('label', 'Specs').should('have.attr', 'for', 'spec-search')
 
+    // Without side labels, nothing needs an id, so none is added.
+    mountWithSuffix()
+    cy.get('[data-cy=field] input').should('not.have.attr', 'id')
+
     // A wrapper that forwards an unset `id` still gets a working link.
     mountWithSuffix({ labelLeft: 'Specs', id: undefined })
     cy.get('[data-cy=field] input')
