@@ -8,8 +8,6 @@ import {
 
 const specs = ['login.cy.ts', 'logout.cy.ts', 'settings.cy.ts']
 
-// The suffix sits outside the textbox's <label>, so the clear button keeps
-// its own click and Tab stop and stays out of the input's accessible name.
 export default function Suffix() {
   const [query, setQuery] = React.useState('log')
   const inputRef = React.useRef<HTMLInputElement>(null)

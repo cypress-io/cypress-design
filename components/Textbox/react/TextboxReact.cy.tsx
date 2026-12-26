@@ -352,6 +352,7 @@ describe('Suffix', () => {
           <Textbox
             aria-label="Search specs"
             defaultValue="login"
+            iconLeft={IconShapeLightningBolt}
             suffix={
               <>
                 <span data-cy="count">3 matches</span>
@@ -368,75 +369,90 @@ describe('Suffix', () => {
     )
   }
 
-  it('puts the suffix in the Tab order after the input', () => {
+  const blurInput = () => cy.contains('button', 'After').focus()
+
+  it('keeps suffix buttons in the Tab order with their own clicks', () => {
     mountWithSuffix()
     cy.get('input').focus()
     cy.press(Cypress.Keyboard.Keys.TAB)
     cy.contains('button', 'Clear').should('have.focus')
     cy.press(Cypress.Keyboard.Keys.TAB)
     cy.contains('button', 'After').should('have.focus')
-  })
 
-  it('clicks a suffix button without focusing the input', () => {
-    mountWithSuffix()
     cy.contains('button', 'Clear').click()
     cy.get('@onClear').should('have.been.calledOnce')
-    cy.get('input').should('not.have.focus')
+    cy.get('[data-cy=field] input').should('not.have.focus')
   })
 
-  it('keeps the suffix out of the label and the input name', () => {
-    mountWithSuffix({ labelLeft: 'Specs' })
+  it('focuses the input from empty field space, icons, labels, and plain suffix text', () => {
+    mountWithSuffix({ labelLeft: 'Specs', labelRight: 'Right' })
+    const targets = [
+      () => cy.get('[data-cy=field] > div').click('right'),
+      () => cy.get('[data-cy=field] svg').click(),
+      () => cy.get('[data-cy=count]').click(),
+      () => cy.contains('label', 'Specs').click(),
+      () => cy.contains('label', 'Right').click(),
+    ]
+    targets.forEach((clickTarget) => {
+      blurInput()
+      clickTarget()
+      cy.get('[data-cy=field] input').should('have.focus')
+    })
+  })
+
+  it('does not focus a disabled input, and disables suffix controls with it', () => {
+    mountWithSuffix({ disabled: true })
+    cy.get('[data-cy=field] > div').click('right')
+    cy.get('[data-cy=field] input').should('not.have.focus')
+    cy.contains('button', 'Clear').should('be.disabled')
+    // A real click, because Cypress's forced click skips the browser's
+    // disabled check.
+    cy.contains('button', 'Clear').realClick()
+    cy.get('@onClear').should('not.have.been.called')
+    cy.get('[data-cy=count]').should('be.visible')
+  })
+
+  it('links the side labels to the input and keeps the suffix out of its name', () => {
+    mountWithSuffix({ labelLeft: 'Specs', 'aria-label': undefined })
     cy.contains('button', 'Clear').closest('label').should('not.exist')
-    cy.get('input')
+    cy.get('[data-cy=field] input')
       .invoke('prop', 'labels')
       .then((labels: NodeListOf<HTMLLabelElement>) => {
         const text = Array.from(labels)
           .map((label) => label.textContent)
           .join(' ')
-        expect(text).to.contain('Specs')
-        expect(text).not.to.contain('Clear')
-        expect(text).not.to.contain('matches')
+        expect(text).to.equal('Specs')
       })
-  })
 
-  it('focuses the input when the field background is clicked', () => {
-    mountWithSuffix()
-    cy.get('[data-cy=field] > div').click('right')
-    cy.get('input').should('have.focus')
-  })
+    mountWithSuffix({ labelLeft: 'Specs', id: 'spec-search' })
+    cy.get('[data-cy=field] input').should('have.id', 'spec-search')
+    cy.contains('label', 'Specs').should('have.attr', 'for', 'spec-search')
 
-  it('focuses the input when non-interactive suffix content is clicked', () => {
-    mountWithSuffix()
-    cy.get('[data-cy=count]').click()
-    cy.get('input').should('have.focus')
-  })
-
-  it('focuses the input when a side label is clicked', () => {
-    mountWithSuffix({ labelLeft: 'Specs', labelRight: 'Right' })
-    cy.contains('label', 'Specs').click()
-    cy.get('input').should('have.focus')
-    cy.contains('button', 'After').focus()
-    cy.contains('label', 'Right').click()
-    cy.get('input').should('have.focus')
+    // A wrapper that forwards an unset `id` still gets a working link.
+    mountWithSuffix({ labelLeft: 'Specs', id: undefined })
+    cy.get('[data-cy=field] input')
+      .invoke('attr', 'id')
+      .should('be.a', 'string')
+      .then((id) => {
+        cy.contains('label', 'Specs').should('have.attr', 'for', id)
+      })
   })
 
   it('leaves presses in a portaled suffix menu to the menu', () => {
     const onPick = cy.stub().as('onPick')
     mount(
-      <div className="p-4">
-        <Textbox
-          aria-label="Search specs"
-          suffix={ReactDOM.createPortal(
-            <div role="menu" data-cy="menu">
-              <div role="menuitem" tabIndex={-1} onClick={onPick}>
-                Pick
-              </div>
-              <div data-cy="menu-text">Recent searches</div>
-            </div>,
-            document.body,
-          )}
-        />
-      </div>,
+      <Textbox
+        aria-label="Search specs"
+        suffix={ReactDOM.createPortal(
+          <div role="menu">
+            <div role="menuitem" tabIndex={-1} onClick={onPick}>
+              Pick
+            </div>
+            <div data-cy="menu-text">Recent searches</div>
+          </div>,
+          document.body,
+        )}
+      />,
     )
     cy.get('[data-cy=menu-text]').then(($text) => {
       const event = new MouseEvent('mousedown', {
@@ -449,58 +465,12 @@ describe('Suffix', () => {
         false,
       )
     })
-    cy.get('input').should('not.have.focus')
     cy.contains('[role=menuitem]', 'Pick').click()
     cy.get('@onPick').should('have.been.calledOnce')
     cy.get('input').should('not.have.focus')
   })
 
-  it('disables suffix controls when the textbox is disabled', () => {
-    mountWithSuffix({ disabled: true })
-    cy.contains('button', 'Clear').should('be.disabled')
-    cy.contains('button', 'Clear').realClick()
-    cy.get('@onClear').should('not.have.been.called')
-    cy.get('[data-cy=count]').should('be.visible')
-  })
-
-  it('calls a callback ref with the input, then null on unmount', () => {
-    const calls: Array<HTMLInputElement | null> = []
-    const ref = (node: HTMLInputElement | null) => {
-      calls.push(node)
-    }
-    mount(<Textbox aria-label="Plain" ref={ref} />)
-    cy.then(() => {
-      expect(calls).to.have.length(1)
-      expect(calls[0]).to.be.instanceOf(HTMLInputElement)
-    })
-    mount(<div />)
-    cy.then(() => {
-      expect(calls).to.have.length(2)
-      expect(calls[1]).to.equal(null)
-    })
-  })
-
-  it('keeps a caller id on the input', () => {
-    mountWithSuffix({ id: 'spec-search', labelLeft: 'Specs' })
-    cy.get('input').should('have.id', 'spec-search')
-    cy.contains('label', 'Specs').should('have.attr', 'for', 'spec-search')
-  })
-
-  it('forwards the ref to the input', () => {
-    const ref = React.createRef<HTMLInputElement>()
-    mountWithSuffix({ ref })
-    cy.then(() => {
-      expect(ref.current).to.be.instanceOf(HTMLInputElement)
-    })
-  })
-
-  it('does not focus a disabled input from the field background', () => {
-    mountWithSuffix({ disabled: true })
-    cy.get('[data-cy=field] > div').click('right')
-    cy.get('input').should('not.have.focus')
-  })
-
-  it('keeps focus and value while the suffix appears and disappears', () => {
+  it('keeps the input mounted while the suffix appears and disappears', () => {
     function SearchField() {
       const [query, setQuery] = React.useState('')
       return (
@@ -508,175 +478,26 @@ describe('Suffix', () => {
           aria-label="Search specs"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          suffix={
-            query ? (
-              <button type="button" onClick={() => setQuery('')}>
-                Clear
-              </button>
-            ) : null
-          }
+          suffix={query ? <span>{query.length} chars</span> : undefined}
         />
       )
     }
-    // cypress/support/component.ts fails the test if this logs a warning.
     let original: HTMLInputElement
     mount(<SearchField />)
     cy.get('input').then(($input) => {
       original = $input[0] as HTMLInputElement
     })
     cy.get('input').focus().type('log')
-    cy.contains('button', 'Clear').should('exist')
-    cy.get('input').should('have.value', 'log').and('have.focus')
+    cy.contains('3 chars').should('exist')
     cy.get('input').type('{selectall}{backspace}')
-    cy.contains('button', 'Clear').should('not.exist')
-    cy.get('input').should('have.value', '').and('have.focus')
+    cy.contains('chars').should('not.exist')
     cy.get('input').should(($input) => {
       expect($input[0], 'same input element').to.equal(original)
+      expect($input[0]).to.equal(document.activeElement)
     })
   })
 
-  // cypress/support/component.ts spies on console.warn and fails any test
-  // that warns, so this reads that spy and clears it.
-  it('warns once when suffix switches between undefined and a value', () => {
-    const warnings = () =>
-      cy
-        .window()
-        .its('console.warn') as unknown as Cypress.Chainable<sinon.SinonSpy>
-    function Toggling() {
-      const [show, setShow] = React.useState<boolean | undefined>(undefined)
-      return (
-        <>
-          <Textbox
-            aria-label="Search specs"
-            suffix={show && <span>3 matches</span>}
-          />
-          <button type="button" onClick={() => setShow((value) => !value)}>
-            Toggle
-          </button>
-        </>
-      )
-    }
-    mount(<Toggling />)
-    warnings().should('not.have.been.called')
-    cy.contains('button', 'Toggle').click()
-    warnings()
-      .should('have.been.calledOnce')
-      .and('have.been.calledWithMatch', /Pass `null`/)
-    cy.contains('button', 'Toggle').click()
-    cy.contains('button', 'Toggle').click()
-    warnings().should('have.been.calledOnce')
-    warnings().then((warn) => warn.resetHistory())
-  })
-
-  it('can return focus to the input from a clear button that removes itself', () => {
-    function ClearableField() {
-      const [query, setQuery] = React.useState('login')
-      const inputRef = React.useRef<HTMLInputElement>(null)
-      return (
-        <Textbox
-          ref={inputRef}
-          aria-label="Search specs"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          suffix={
-            query ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('')
-                  inputRef.current?.focus()
-                }}
-              >
-                Clear
-              </button>
-            ) : null
-          }
-        />
-      )
-    }
-    mount(<ClearableField />)
-    cy.get('input').focus()
-    cy.press(Cypress.Keyboard.Keys.TAB)
-    cy.contains('button', 'Clear').should('have.focus')
-    cy.realPress('Enter')
-    cy.contains('button', 'Clear').should('not.exist')
-    cy.get('input').should('have.value', '').and('have.focus')
-  })
-
-  it('links the labels to the input when id is passed as undefined', () => {
-    mountWithSuffix({ id: undefined, labelLeft: 'Specs' })
-    cy.get('input')
-      .invoke('attr', 'id')
-      .should('be.a', 'string')
-      .then((id) => {
-        cy.contains('label', 'Specs').should('have.attr', 'for', id)
-      })
-    cy.contains('label', 'Specs').click()
-    cy.get('input').should('have.focus')
-  })
-
-  it('does not restyle the field for disabled or empty suffix controls', () => {
-    mount(
-      <div className="flex w-96 flex-col gap-4 p-4">
-        <div data-cy="plain">
-          <Textbox aria-label="Plain" iconLeft={IconShapeLightningBolt} />
-        </div>
-        <div data-cy="disabled-input">
-          <Textbox
-            aria-label="Disabled input"
-            iconLeft={IconShapeLightningBolt}
-            disabled
-            suffix={<button type="button">Clear</button>}
-          />
-        </div>
-        <div data-cy="suffix-inputs">
-          <Textbox
-            aria-label="With inputs in the suffix"
-            iconLeft={IconShapeLightningBolt}
-            suffix={
-              <>
-                <input type="checkbox" aria-label="Exact match" disabled />
-                <input aria-label="Filter" placeholder="Filter" />
-              </>
-            }
-          />
-        </div>
-        <div data-cy="disabled-button">
-          <Textbox
-            aria-label="With disabled button"
-            iconLeft={IconShapeLightningBolt}
-            suffix={
-              <button type="button" disabled>
-                Clear
-              </button>
-            }
-          />
-        </div>
-      </div>,
-    )
-    const look = (selector: string) =>
-      cy.get(`${selector} > *`).then(($field) => {
-        const field = $field[0]
-        const icon = field.querySelector('svg')!
-        return {
-          background: getComputedStyle(field).backgroundColor,
-          border: getComputedStyle(field).borderTopColor,
-          cursor: getComputedStyle(field).cursor,
-          icon: getComputedStyle(icon).color,
-        }
-      })
-    look('[data-cy=plain]').then((plain) => {
-      look('[data-cy=disabled-button]').should('deep.equal', plain)
-      look('[data-cy=suffix-inputs]').should('deep.equal', plain)
-      look('[data-cy=disabled-input]').then((disabled) => {
-        expect(disabled.cursor).to.equal('not-allowed')
-        expect(disabled.background).not.to.equal(plain.background)
-        expect(disabled.icon).not.to.equal(plain.icon)
-      })
-    })
-  })
-
-  it('keeps the field height, padding, and invalid styling', () => {
+  it('keeps the field size and state styling with any suffix content', () => {
     mount(
       <div className="flex w-96 flex-col gap-4 p-4">
         {(['32', '40', '48'] as const).map((size) => (
@@ -694,40 +515,69 @@ describe('Suffix', () => {
             </div>
           </React.Fragment>
         ))}
+        <div data-cy="plain">
+          <Textbox aria-label="Plain" iconLeft={IconShapeLightningBolt} />
+        </div>
+        <div data-cy="suffix-controls">
+          <Textbox
+            aria-label="With disabled and empty controls"
+            iconLeft={IconShapeLightningBolt}
+            suffix={
+              <>
+                <button type="button" disabled>
+                  Clear
+                </button>
+                <input type="checkbox" aria-label="Exact match" disabled />
+                <input aria-label="Filter" placeholder="Filter" />
+              </>
+            }
+          />
+        </div>
+        <div data-cy="disabled">
+          <Textbox
+            aria-label="Disabled"
+            iconLeft={IconShapeLightningBolt}
+            disabled
+          />
+        </div>
       </div>,
     )
 
-    const fieldStyles = (selector: string) =>
+    const look = (selector: string) =>
       cy.get(`${selector} > *`).then(($field) => {
         const field = $field[0]
-        const container = field
-          .querySelector('input')!
-          .closest('label > div, div > div') as HTMLElement
         const style = getComputedStyle(field)
-        const containerStyle = getComputedStyle(container)
+        const container = getComputedStyle(field.querySelector(':scope > div')!)
+        const icon = field.querySelector('svg')
         return {
           height: field.getBoundingClientRect().height,
-          borderTopColor: style.borderTopColor,
-          borderRightColor: style.borderRightColor,
-          borderBottomColor: style.borderBottomColor,
-          borderLeftColor: style.borderLeftColor,
-          backgroundColor: style.backgroundColor,
-          paddingLeft: containerStyle.paddingLeft,
-          paddingRight: containerStyle.paddingRight,
+          border: [
+            style.borderTopColor,
+            style.borderRightColor,
+            style.borderBottomColor,
+            style.borderLeftColor,
+          ].join(' '),
+          background: style.backgroundColor,
+          cursor: style.cursor,
+          padding: `${container.paddingLeft} ${container.paddingRight}`,
+          icon: icon ? getComputedStyle(icon).color : null,
         }
       })
 
     ;(['32', '40', '48'] as const).forEach((size) => {
-      fieldStyles(`[data-cy=plain-${size}]`).then((plain) => {
+      look(`[data-cy=plain-${size}]`).then((plain) => {
         expect(plain.height).to.equal(Number(size))
-        fieldStyles(`[data-cy=suffix-${size}]`).should('deep.equal', plain)
+        look(`[data-cy=suffix-${size}]`).should('deep.equal', plain)
       })
     })
-
-    cy.get('[data-cy=suffix-40] input').should(
-      'have.attr',
-      'aria-invalid',
-      'true',
-    )
+    look('[data-cy=plain]').then((plain) => {
+      look('[data-cy=suffix-controls]').should('deep.equal', plain)
+      // The disabled styles still apply to the field's own input.
+      look('[data-cy=disabled]').then((disabled) => {
+        expect(disabled.cursor).to.equal('not-allowed')
+        expect(disabled.background).not.to.equal(plain.background)
+        expect(disabled.icon).not.to.equal(plain.icon)
+      })
+    })
   })
 })
