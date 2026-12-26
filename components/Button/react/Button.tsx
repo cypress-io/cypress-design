@@ -118,9 +118,11 @@ export const Button = React.forwardRef<
 
   const blocked = disabled || !!loading
 
-  // Determine if we should use the disabled variant
+  // Determine if we should use the disabled variant. Loading keeps the
+  // variant's colors, so the indicator meets the 3:1 non-text contrast
+  // minimum; the disabled grays would hide it.
   const useDisabledVariant =
-    blocked &&
+    disabled &&
     !variant.includes('dark-mode') &&
     !variant.includes('outline') &&
     variant !== 'white'
@@ -136,7 +138,8 @@ export const Button = React.forwardRef<
   // Everything but `loading` disables natively. A loading button stays
   // focusable (a native `disabled` would drop keyboard focus to <body>), so it
   // is disabled with `aria-disabled` and blocked clicks instead.
-  const nativeDisabled = finalDisabled && !(loading && !disabled)
+  const loadingOnly = !!loading && !disabled
+  const nativeDisabled = finalDisabled && !loadingOnly
 
   const child =
     asChild && React.isValidElement(children)
@@ -172,7 +175,9 @@ export const Button = React.forwardRef<
     needsPositionedRoot && CssLoadingClasses.root,
     loading && CssLoadingClasses.content,
     ariaDisabled && CssAriaDisabledStaticClasses,
-    ariaDisabled && CssAriaDisabledVariantClassesTable[finalVariant],
+    ariaDisabled &&
+      !loadingOnly &&
+      CssAriaDisabledVariantClassesTable[finalVariant],
     className,
   )
 

@@ -3,6 +3,8 @@
 import * as React from 'react'
 import { mount } from 'cypress/react'
 import { IconActionPower } from '@cypress-design/react-icon'
+import clsx from 'clsx'
+import { CssVariantClassesTable } from '@cypress-design/constants-button'
 import Button from './Button'
 import ButtonStory from './Button.rootstory'
 import assertions from '../assertions'
@@ -187,6 +189,30 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
     })
   })
 
+  function luminance(color: string) {
+    const [r, g, b] = color.match(/[\d.]+/g)!.map(Number)
+    return [r, g, b]
+      .map((v) => {
+        const c = v / 255
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      })
+      .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0)
+  }
+
+  function contrast(a: string, b: string) {
+    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (light + 0.05) / (dark + 0.05)
+  }
+
+  // The first opaque background at or above the element
+  function backgroundOf(element: Element | null): string {
+    for (; element; element = element.parentElement) {
+      const color = getComputedStyle(element).backgroundColor
+      if (!/rgba\(.*, 0\)$|transparent/.test(color)) return color
+    }
+    return 'rgb(255, 255, 255)'
+  }
+
   function assertSameDisabledLook(expectedId: string, actualId: string) {
     cy.findByTestId(expectedId).then(($expected) => {
       const expected = getComputedStyle($expected[0])
@@ -243,7 +269,8 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
         .should('not.be.disabled')
         .and('have.attr', 'aria-disabled', 'true')
         .and('have.attr', 'aria-busy', 'true')
-        .and('have.class', 'bg-gray-100')
+        // Keeps the variant's colors, so the indicator stays visible
+        .and('have.class', 'bg-indigo-500')
         .and('have.css', 'cursor', 'not-allowed')
       cy.findByTestId('ds-button').realClick()
       cy.findByTestId('ds-button').focus()
@@ -336,25 +363,40 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       cy.findByRole('button', { name: 'Power' }).should('exist')
     })
 
-    it('spins an indicator that follows the text color of the variant', () => {
+    it('spins an indicator with at least 3:1 contrast in every variant', () => {
+      // WCAG 1.4.11 asks 3:1 of graphics. Variants that are disabled by
+      // design are inactive, which WCAG exempts.
+      const variants = Object.keys(CssVariantClassesTable).filter(
+        (v) => !v.includes('disabled'),
+      ) as React.ComponentProps<typeof Button>['variant'][]
       mount(
-        <div className="bg-gray-1000 p-4">
-          <Button variant="indigo-dark-mode" loading>
-            Save
-          </Button>
+        <div className="flex flex-wrap gap-2">
+          {variants.map((v) => (
+            <div
+              key={v}
+              className={clsx(
+                'p-2',
+                v!.includes('dark-mode') || v === 'outline-dark'
+                  ? 'bg-gray-1000'
+                  : 'bg-white',
+              )}
+            >
+              <Button variant={v} loading>
+                Save
+              </Button>
+            </div>
+          ))}
         </div>,
       )
-      cy.get('button').then(($button) => {
-        const color = getComputedStyle($button[0]).color
+      cy.get('button').each(($button) => {
         const indicator = $button.find('svg')
         expect(indicator).to.have.class('animate-spin')
         expect(indicator.closest('[aria-hidden="true"]')).to.have.length(1)
-        expect(getComputedStyle(indicator.find('circle')[0]).stroke).to.equal(
-          color,
-        )
-        expect(getComputedStyle(indicator.find('path')[0]).stroke).to.equal(
-          color,
-        )
+        const arc = getComputedStyle(indicator.find('path')[0]).stroke
+        expect(
+          contrast(arc, backgroundOf($button[0])),
+          $button.attr('class'),
+        ).to.be.at.least(3)
       })
     })
 
@@ -541,13 +583,10 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       cy.get('@onSubmit').should('not.have.been.called')
     })
 
-    it('styles loading and blocked children like a disabled button', () => {
+    it('styles a disabled router link like a disabled button', () => {
       mount(
         <div className="flex gap-4 p-4">
           <Button variant="outline-indigo" disabled data-cy="native">
-            Runs
-          </Button>
-          <Button variant="outline-indigo" loading data-cy="loading">
             Runs
           </Button>
           <Button asChild variant="outline-indigo" disabled data-cy="link">
@@ -555,7 +594,6 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
           </Button>
         </div>,
       )
-      assertSameDisabledLook('native', 'loading')
       assertSameDisabledLook('native', 'link')
     })
 

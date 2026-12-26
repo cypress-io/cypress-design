@@ -77,8 +77,8 @@ export const CssVariantClassesTable = {
 
 /**
  * The `disabled:` classes of each variant, keyed to `aria-disabled` instead.
- * A loading button and a blocked `asChild` child have no native `disabled`
- * (a loading button keeps focus, a link has none), so they use these.
+ * A disabled `asChild` child, such as a link, has no native `disabled`, so
+ * it uses these. A loading button keeps its variant's colors instead.
  */
 export const CssAriaDisabledVariantClassesTable = {
   link: 'aria-disabled:text-gray-500 aria-disabled:hocus:shadow-none aria-disabled:no-underline',
@@ -180,7 +180,8 @@ export type ButtonVariants = keyof typeof CssVariantClassesTable
 /**
  * Classes for the loading state. The content turns transparent (and stays
  * the accessible name) and the indicator is centered over the button, so the
- * width never changes. The indicator follows the variant's text color.
+ * width never changes. The button keeps its variant's colors, so the
+ * indicator, drawn in the text color, has at least 3:1 contrast.
  */
 export const CssLoadingClasses = {
   root: 'relative',

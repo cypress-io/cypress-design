@@ -51,7 +51,7 @@ export default () => (
 
 ## Loading
 
-`loading` disables the button, sets `aria-busy`, and centers a spinning loading icon over the content. The button keeps its width, so the layout doesn't move.
+`loading` disables the button, sets `aria-busy`, and centers a spinning loading icon over the content. The button keeps its width and its colors, so the layout doesn't move and the loading icon keeps at least 3:1 contrast.
 
 ```jsx live
 import { IconActionPower } from '@cypress-design/react-icon'
