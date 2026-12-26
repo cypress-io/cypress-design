@@ -181,14 +181,15 @@ export type ButtonVariants = keyof typeof CssVariantClassesTable
  * Classes for the loading state.
  * A Button that takes `loading` wraps its content in a `display: contents`
  * span in both states, so toggling never remounts the content. While
- * loading, a leading icon turns invisible and the indicator is placed over
+ * loading, a leading icon turns transparent (it stays in the accessibility
+ * tree, so a named icon still names the button) and the indicator is placed over
  * its box. Without one, the content turns transparent (and stays the
  * accessible name) and the indicator is centered over the button. The
  * indicator's track and arc follow the variant's text color.
  */
 export const CssLoadingClasses = {
   content: 'contents',
-  contentIcon: '[&>:first-child]:invisible',
+  contentIcon: '[&>:first-child]:opacity-0',
   contentLabel: 'text-transparent [&>*]:opacity-0',
   root: 'relative',
   iconIndicatorWrapper: 'pointer-events-none absolute flex',

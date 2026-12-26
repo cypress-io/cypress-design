@@ -54,6 +54,25 @@ function preventClick(event: React.MouseEvent) {
   event.preventDefault()
 }
 
+// Handlers that activate a button. Libraries such as Radix triggers and
+// react-aria's usePress open on pointerdown or keydown, not click, so a
+// blocked button without a native `disabled` drops all of them. Focus and
+// hover handlers stay, so tooltips keep working.
+const ACTIVATION_HANDLER =
+  /^on(Click|AuxClick|DoubleClick|MouseDown|MouseUp|PointerDown|PointerUp|TouchStart|TouchEnd|KeyDown|KeyUp|KeyPress)(Capture)?$/
+
+// Set to `undefined`, not left out: `cloneElement` keeps a child's own props
+// unless they're overridden
+function blockActivation(props: Record<string, unknown>) {
+  const blocked: Record<string, unknown> = {}
+  for (const key of Object.keys(props)) {
+    blocked[key] = ACTIVATION_HANDLER.test(key) ? undefined : props[key]
+  }
+  blocked.onClick = preventClick
+  blocked.onAuxClick = preventClick
+  return blocked
+}
+
 // The rendered DOM, not the React tree, says whether the content starts with
 // an icon: an element with no text before or inside it. Anything with text,
 // like `<strong>Save</strong>` or an i18n component, is part of the label.
@@ -181,8 +200,13 @@ export const Button = React.forwardRef<
     asChild && React.isValidElement(children)
       ? (children as React.ReactElement<Record<string, unknown>>)
       : null
-  const content = child ? (child.props.children as React.ReactNode) : children
-  const childClassName = child?.props.className as string | undefined
+  // A child's `className` and `children` can be functions, as with React
+  // Router's NavLink (`({ isActive }) => ...`), so they're merged as functions
+  const content = child ? child.props.children : children
+  const childClassName = child?.props.className as
+    | string
+    | ((...args: unknown[]) => string | undefined)
+    | undefined
 
   const rootRef = React.useRef<HTMLElement | null>(null)
   const contentRef = React.useRef<HTMLSpanElement>(null)
@@ -224,7 +248,10 @@ export const Button = React.forwardRef<
     : !!loading && !nativeDisabled
 
   const needsPositionedRoot =
-    !!loading && !POSITION_CLASS.test(clsx(className, childClassName))
+    !!loading &&
+    !POSITION_CLASS.test(
+      clsx(className, typeof childClassName === 'string' && childClassName),
+    )
 
   const classes = clsx(
     CssStaticClasses,
@@ -259,25 +286,30 @@ export const Button = React.forwardRef<
   ) : null
 
   // Buttons that never take `loading` keep the content as direct children
-  const finalContent = !loadingAware ? (
-    content
-  ) : (
-    <>
-      <span
-        ref={contentRef}
-        className={clsx(
-          CssLoadingClasses.content,
-          loading &&
-            (iconMode
-              ? CssLoadingClasses.contentIcon
-              : CssLoadingClasses.contentLabel),
-        )}
-      >
-        {content}
-      </span>
-      {indicator}
-    </>
-  )
+  const wrapContent = (inner: React.ReactNode) =>
+    !loadingAware ? (
+      inner
+    ) : (
+      <>
+        <span
+          ref={contentRef}
+          className={clsx(
+            CssLoadingClasses.content,
+            loading &&
+              (iconMode
+                ? CssLoadingClasses.contentIcon
+                : CssLoadingClasses.contentLabel),
+          )}
+        >
+          {inner}
+        </span>
+        {indicator}
+      </>
+    )
+  const finalContent =
+    typeof content === 'function'
+      ? (...args: unknown[]) => wrapContent(content(...args))
+      : wrapContent(content as React.ReactNode)
 
   const busyProps = loading ? { 'aria-busy': true } : {}
 
@@ -312,35 +344,34 @@ export const Button = React.forwardRef<
     // A child has no `disabled` of its own (a link) or ignores it (a router
     // Link), so block activation here. Router links skip navigation when
     // their onClick prop calls preventDefault.
-    return React.cloneElement(
-      child,
-      {
-        ...(nativeButton ? { type } : {}),
-        ...mergeChildProps(
-          { ...rest, ...(href === undefined ? {} : { href }) },
-          child.props,
-        ),
-        ...busyProps,
-        ...(finalDisabled
-          ? {
-              'aria-disabled': true,
-              onClick: preventClick,
-              onAuxClick: preventClick,
-              ...(nativeButton && nativeDisabled ? { disabled: true } : {}),
-            }
-          : {}),
-        className: clsx(classes, childClassName),
-        ref: mergedRef,
-      },
-      finalContent,
+    const merged = mergeChildProps(
+      { ...rest, ...(href === undefined ? {} : { href }) },
+      child.props,
     )
+    return React.cloneElement(child, {
+      ...(nativeButton ? { type } : {}),
+      ...(finalDisabled ? blockActivation(merged) : merged),
+      ...busyProps,
+      ...(finalDisabled
+        ? {
+            'aria-disabled': true,
+            ...(nativeButton && nativeDisabled ? { disabled: true } : {}),
+          }
+        : {}),
+      className:
+        typeof childClassName === 'function'
+          ? (...args: unknown[]) => clsx(classes, childClassName(...args))
+          : clsx(classes, childClassName),
+      ref: mergedRef,
+      children: finalContent,
+    })
   }
 
   // The props fit either element, but TypeScript can't check a union of the
   // two, so build them untyped
   const elementProps: Record<string, unknown> = {
     ...(href ? {} : { type }),
-    ...rest,
+    ...(loading ? blockActivation(rest) : rest),
     ref: mergedRef,
     href,
     className: classes,
@@ -348,10 +379,13 @@ export const Button = React.forwardRef<
     ...((finalDisabled && href) || ariaDisabled
       ? { 'aria-disabled': true }
       : {}),
-    ...(loading ? { onClick: preventClick, onAuxClick: preventClick } : {}),
     ...busyProps,
   }
-  return React.createElement(href ? 'a' : 'button', elementProps, finalContent)
+  return React.createElement(
+    href ? 'a' : 'button',
+    elementProps,
+    finalContent as React.ReactNode,
+  )
 })
 
 export default Button

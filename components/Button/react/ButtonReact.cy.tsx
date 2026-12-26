@@ -457,6 +457,47 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       })
     })
 
+    it('keeps a named icon as the name of an icon-only button', () => {
+      mount(
+        <Button square loading>
+          <IconActionPower aria-label="Power" role="img" />
+        </Button>,
+      )
+      cy.findByRole('button', { name: 'Power' })
+        .should('have.attr', 'aria-busy', 'true')
+        .find('svg')
+        .first()
+        .should('have.css', 'visibility', 'visible')
+        .and('have.css', 'opacity', '0')
+    })
+
+    it('does not run pointer or key handlers while loading', () => {
+      // Radix triggers and react-aria's usePress activate on these, not click
+      const onPointerDown = cy.stub().as('onPointerDown')
+      const onMouseDown = cy.stub().as('onMouseDown')
+      const onKeyDown = cy.stub().as('onKeyDown')
+      const onFocus = cy.stub().as('onFocus')
+      mount(
+        <Button
+          loading
+          onPointerDown={onPointerDown}
+          onMouseDown={onMouseDown}
+          onKeyDown={onKeyDown}
+          onFocus={onFocus}
+        >
+          Actions
+        </Button>,
+      )
+      cy.get('button').realClick()
+      cy.get('button').focus()
+      cy.realPress('Enter')
+      cy.realPress('Space')
+      cy.get('@onPointerDown').should('not.have.been.called')
+      cy.get('@onMouseDown').should('not.have.been.called')
+      cy.get('@onKeyDown').should('not.have.been.called')
+      cy.get('@onFocus').should('have.been.called')
+    })
+
     it('keeps a position the consumer set', () => {
       mount(
         <div className="relative h-24 w-96">
@@ -576,6 +617,57 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
           }}
         />
       )
+    })
+
+    it('merges a function className and renders function children', () => {
+      // Like React Router's NavLink, which passes { isActive } to both
+      function NavLink({
+        className,
+        children,
+        ...rest
+      }: Omit<React.HTMLProps<HTMLAnchorElement>, 'className' | 'children'> & {
+        className?: (state: { isActive: boolean }) => string
+        children?: (state: { isActive: boolean }) => React.ReactNode
+      }) {
+        const state = { isActive: true }
+        return (
+          <a {...rest} className={className?.(state)}>
+            {children?.(state)}
+          </a>
+        )
+      }
+      mount(
+        <Button asChild variant="outline-indigo" loading={false}>
+          <NavLink
+            href="#runs"
+            className={({ isActive }) => (isActive ? 'font-bold' : '')}
+          >
+            {({ isActive }) => (isActive ? 'Runs (active)' : 'Runs')}
+          </NavLink>
+        </Button>,
+      )
+      cy.get('a')
+        .should('have.class', 'font-bold')
+        .and('have.class', 'border-indigo-500')
+        .and('have.text', 'Runs (active)')
+    })
+
+    it('does not run pointer or key handlers on a blocked child', () => {
+      const onPointerDown = cy.stub().as('onPointerDown')
+      const onKeyDown = cy.stub().as('onKeyDown')
+      mount(
+        <Button asChild disabled onPointerDown={onPointerDown}>
+          <a href="#runs" onKeyDown={onKeyDown}>
+            Runs
+          </a>
+        </Button>,
+      )
+      cy.get('a').realClick()
+      cy.get('a').focus()
+      cy.realPress('Enter')
+      cy.get('@onPointerDown').should('not.have.been.called')
+      cy.get('@onKeyDown').should('not.have.been.called')
+      cy.location('hash').should('not.eq', '#runs')
     })
 
     it('gives a router link the button classes, focus and click handling', () => {
