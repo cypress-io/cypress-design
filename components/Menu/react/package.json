@@ -1,6 +1,6 @@
 {
   "name": "@cypress-design/react-menu",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cypress-io/cypress-design.git",
