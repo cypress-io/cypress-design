@@ -1,5 +1,22 @@
 # @cypress-design/react-accordion
 
+## 1.6.1
+
+### Patch Changes
+
+- [#869](https://github.com/cypress-io/cypress-design/pull/869) [`dcb8542`](https://github.com/cypress-io/cypress-design/commit/dcb854204d3040db10273532c71dccc6f6b96ecf) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - This component’s icons now get their colors in your Tailwind build. The published package lists the classes Tailwind should generate, and that list was missing its icon colors, so an icon could keep its default color unless your own code happened to use the same one.
+
+## 1.6.0
+
+### Minor Changes
+
+- [#861](https://github.com/cypress-io/cypress-design/pull/861) [`9b1a8fb`](https://github.com/cypress-io/cypress-design/commit/9b1a8fbaf1b6051163ba00444d21a6d993a151fd) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Add a `lazy` prop to Accordion. With `lazy`, the body isn't rendered until the accordion first opens, and it stays mounted after it closes, so a closed section with expensive content costs nothing until someone opens it. Without `lazy`, the body still renders while the accordion is closed, as before.
+
+### Patch Changes
+
+- Updated dependencies [[`b3c307d`](https://github.com/cypress-io/cypress-design/commit/b3c307ddce866b09ce232acb7de3da92fdc90c3b)]:
+  - @cypress-design/react-icon@3.10.0
+
 ## 1.5.1
 
 ### Patch Changes

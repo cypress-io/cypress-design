@@ -5,7 +5,7 @@ Before doing any work, you MUST read:
 - `/.agents/architecture.md` — repo structure, build, deploy.
 - `/.agents/index.md` — router for design, voice, and component guidance. Fetch only the pillars and components the task needs. Don't load them all preemptively.
 
-**Make forward changes and releases for React packages only.** The Vue packages (`components/*/vue/`, `@cypress-design/vue-*`) are deprecated: they stay in the repo but get no new features, fixes, components, or changesets. Don't add Vue to keep parity with React. The one exception, an emergency fix a maintainer asks for, is under "Publishing" in `/.agents/architecture.md`.
+**Make forward changes and releases for React packages only.** The Vue packages (`components/*/vue/`, `@cypress-design/vue-*`) are deprecated: they get no new features, fixes, components, or changesets, and stay in the repo only while a Cypress product uses them (see "Where code lives" in `/.agents/architecture.md`). Don't add Vue to keep parity with React. The one exception, an emergency fix a maintainer asks for, is under "Publishing" in `/.agents/architecture.md`.
 
 Before claiming any UI / visual / content task is done, run `/.agents/review-checklist.md` against your own diff.
 

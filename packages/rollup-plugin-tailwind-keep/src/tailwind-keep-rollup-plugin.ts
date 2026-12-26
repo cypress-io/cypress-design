@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import type { Plugin } from 'vite'
 import { Context } from 'tailwindcss/lib/Context'
 import {
@@ -19,6 +20,18 @@ export default function TailwindKeepRollupPlugin(): Plugin {
       ) {
         // extract all potential classes from the file
         const candidates = TailwindIconExtractor(code)
+
+        // @rollup/plugin-typescript compiles JSX in its `load` hook, so `code`
+        // has no color props left to extract. Read them from the source, and
+        // take only icon classes so words in comments aren't kept.
+        if (/\.[jt]sx$/.test(id)) {
+          candidates.push(
+            ...TailwindIconExtractor(await readFile(id, 'utf8')).filter((c) =>
+              /(^|:)icon-(dark|light)-/.test(c),
+            ),
+          )
+        }
+
         if (!context) {
           const { createContext } = await import(
             'tailwindcss/lib/lib/setupContextUtils.js'

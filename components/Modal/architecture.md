@@ -41,7 +41,7 @@ The footer is a padded bar with a top divider and no layout of its own; consumer
 
 The parent decides when the modal closes, and each path can be turned off except the close button:
 
-- **Backdrop click:** the dialog's `click` handler compares the pointer to the dialog's bounding box. With `closeOnBackdropClick` false it returns early.
+- **Backdrop click:** the dialog's `click` handler compares the pointer to the dialog's bounding box. With `closeOnBackdropClick` false it returns early. In React it only counts clicks whose target is the `<dialog>` itself, which is how the backdrop hit-tests, so a click on content drawn outside the box, such as a Tooltip that overflows the dialog, doesn't close it.
 - **Escape:** the browser fires `cancel`. The handler always calls `preventDefault()`, then closes only when `closeOnEscape` is true.
 - **Native close the component didn't start:** a repeated Escape can't be cancelled, and `<form method="dialog">` or `dialog.close()` close the dialog directly. A `keydown` handler records an Escape in flight, so the `close` handler can tell a blocked Escape (reopen the dialog) from the other cases (sync state and close). In React the handler listens on the document in the capture phase, not on the dialog: when the focused element inside the modal is removed, focus falls to `<body>` and the keydown never reaches the dialog, but the browser still closes it on a repeated Escape. Vue's handler listens on the dialog.
 

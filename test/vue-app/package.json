@@ -9,7 +9,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@cypress-design/vue-alert": "*",
     "@cypress-design/vue-button": "*",
     "@cypress-design/vue-checkbox": "*",
     "@cypress-design/vue-icon": "*",

@@ -1,5 +1,20 @@
 # @cypress-design/react-modal
 
+## 1.7.2
+
+### Patch Changes
+
+- [#869](https://github.com/cypress-io/cypress-design/pull/869) [`dcb8542`](https://github.com/cypress-io/cypress-design/commit/dcb854204d3040db10273532c71dccc6f6b96ecf) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - This component’s icons now get their colors in your Tailwind build. The published package lists the classes Tailwind should generate, and that list was missing its icon colors, so an icon could keep its default color unless your own code happened to use the same one.
+
+## 1.7.1
+
+### Patch Changes
+
+- [#862](https://github.com/cypress-io/cypress-design/pull/862) [`996c497`](https://github.com/cypress-io/cypress-design/commit/996c497f6b88d82184af613fe3eddbafeb31c5c8) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Modal: a click on content drawn outside the dialog's box, such as a tooltip that overflows the dialog, no longer counts as a backdrop click and doesn't close the modal.
+
+- Updated dependencies [[`b3c307d`](https://github.com/cypress-io/cypress-design/commit/b3c307ddce866b09ce232acb7de3da92fdc90c3b)]:
+  - @cypress-design/react-icon@3.10.0
+
 ## 1.7.0
 
 ### Minor Changes

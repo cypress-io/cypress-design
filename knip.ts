@@ -31,6 +31,9 @@ const config: KnipConfig = {
     // `@floating-ui/dom`. Unlike `ignore`, `ignoreIssues` doesn't raise an
     // unused-pattern hint where `dist/` hasn't been built, as in CI.
     'components/Tooltip/vue/dist/**': ['unlisted'],
+    // Only the generated icon modules in `components/Icon/react/icons/` call
+    // it, and they're git-ignored, so knip never reads them.
+    'components/Icon/react/useIconProps.ts': ['exports'],
   },
   compilers: {
     // `;` keeps a statement left open at the end of one block from running
@@ -63,12 +66,6 @@ const config: KnipConfig = {
     // `rollup.config.mjs`.
     'components/Favicon/react': {},
     'components/Favicon/vue': {},
-    'components/TestResult/vue': {
-      entry: ['index.ts', '**/*.cy.tsx'],
-      // The build bundles vue-statusicon, which imports icon-registry and
-      // leaves it external, so the built dist imports it at runtime.
-      ignoreDependencies: ['@cypress-design/icon-registry'],
-    },
     css: {
       // Rollup's postcss plugin loads the root `postcss.config.mjs`.
       // `color-constants` is never imported, but it makes

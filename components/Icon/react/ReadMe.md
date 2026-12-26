@@ -43,6 +43,10 @@ We can also import each icon components separately. When we use named imports, t
 This means that the final bundle will not contain any of the unused icons code.
 Only imported icons will end up in your app or website js.
 
+Each icon is its own module, so this holds even when your bundler doesn't minify, such as webpack with `optimization.sideEffects` and no minimizer. The generic `Icon` is the one export that brings in every icon.
+
+To import one icon or the generic `Icon` by path, use `@cypress-design/react-icon/icons/IconObjectBook` or `@cypress-design/react-icon/Icon`. These paths are ESM only; CommonJS code imports from `@cypress-design/react-icon`.
+
 ```tsx live
 import { IconObjectBook } from '@cypress-design/react-icon'
 

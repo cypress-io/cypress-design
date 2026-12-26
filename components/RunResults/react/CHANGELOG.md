@@ -1,5 +1,11 @@
 # @cypress-design/react-runresults
 
+## 1.3.2
+
+### Patch Changes
+
+- [#869](https://github.com/cypress-io/cypress-design/pull/869) [`dcb8542`](https://github.com/cypress-io/cypress-design/commit/dcb854204d3040db10273532c71dccc6f6b96ecf) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - This component’s icons now get their colors in your Tailwind build. The published package lists the classes Tailwind should generate, and that list was missing its icon colors, so an icon could keep its default color unless your own code happened to use the same one.
+
 ## 1.3.1
 
 ### Patch Changes
