@@ -1485,7 +1485,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@cypress-design/constants-textbox@npm:*, @cypress-design/constants-textbox@workspace:^1.0.2, @cypress-design/constants-textbox@workspace:components/Textbox/constants":
+"@cypress-design/constants-textbox@npm:*, @cypress-design/constants-textbox@workspace:^1.0.3, @cypress-design/constants-textbox@workspace:components/Textbox/constants":
   version: 0.0.0-use.local
   resolution: "@cypress-design/constants-textbox@workspace:components/Textbox/constants"
   languageName: unknown
@@ -1941,7 +1941,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@cypress-design/react-textbox@workspace:components/Textbox/react"
   dependencies:
-    "@cypress-design/constants-textbox": "workspace:^1.0.2"
+    "@cypress-design/constants-textbox": "workspace:^1.0.3"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
   peerDependencies:
