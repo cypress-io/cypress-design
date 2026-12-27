@@ -138,6 +138,11 @@ const invalid = [
     errors: [unreadableString()],
   },
   {
+    name: 'string after an unmatched quote on the same line',
+    code: icon('<IconObjectBook alt={`a="`} strokeColor="indigo-500" />'),
+    errors: [{ messageId: 'hiddenString', data: { prop: 'strokeColor' } }],
+  },
+  {
     name: 'each color prop on one element',
     code: icon(
       '<IconObjectBook strokeColor={a} fillColor="red-300" hoverSecondaryFillColor={b} focus-within-stroke-color={c} />',

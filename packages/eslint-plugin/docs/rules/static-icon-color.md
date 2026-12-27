@@ -24,6 +24,9 @@ import { IconObjectBook } from '@cypress-design/react-icon'
     'indigo-500'
   }
 />
+
+// A string that follows an unmatched quote on the same line
+<IconObjectBook alt={`width="${width}`} strokeColor="indigo-500" />
 ```
 
 Examples of **correct** code for this rule:

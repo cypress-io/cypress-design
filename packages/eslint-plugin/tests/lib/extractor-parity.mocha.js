@@ -50,6 +50,11 @@ describe('static-icon-color and the Tailwind extractor', () => {
     '<IconObjectBook strokeColor=\n"indigo-500" />',
     "<IconObjectBook strokeColor={\n'indigo-500'} />",
     '<IconObjectBook strokeColor="\nindigo-500" />',
+    '<IconObjectBook alt={`a="`} strokeColor="indigo-500" />',
+    '<IconObjectBook strokeColor="indigo-500" alt={`a="`} />',
+    '<IconObjectBook alt={`a="`}\nstrokeColor="indigo-500" />',
+    '<IconObjectBook alt={`[a="b"]`} strokeColor="indigo-500" />',
+    `<IconObjectBook alt="it's" strokeColor="indigo-500" />`,
   ]) {
     it(`agree on ${JSON.stringify(jsx)}`, () => {
       assert.strictEqual(ruleReports(jsx), !extractorFindsColor(jsx))

@@ -11,6 +11,10 @@ const ICON_PACKAGE = '@cypress-design/react-icon'
 // quote has to touch `prop=` or `prop={`, and the string has to end on that line.
 const EXTRACTABLE = /^[\w-]+=\{?(["'])[^\r\n]*?\1/
 
+// The extractor's own pattern. It scans a whole line, so an unmatched quote
+// earlier on the line can swallow the color prop.
+const LINE_ATTRIBUTES = /([\w-]+)=\{?(["'])(.*?)\2/g
+
 const TYPE_WRAPPERS = new Set([
   'TSAsExpression',
   'TSNonNullExpression',
@@ -78,11 +82,20 @@ module.exports = {
         'Tailwind can’t find the color in `{{prop}}`, so the icon can render in the wrong color. Tailwind reads the source without running it, and only finds a plain string. Render one `<{{component}}>` per state, each with its own plain string, such as `{{prop}}="indigo-500"`.',
       unreadableString:
         'Tailwind can’t find the color in `{{prop}}`, so the icon can render in the wrong color. The color has to be a quoted string on the same line as the prop name, with no space before it. Write it as `{{prop}}="{{color}}"`.',
+      hiddenString:
+        'Tailwind can’t find the color in `{{prop}}`, so the icon can render in the wrong color. An unmatched quote earlier on the same line hides it. Put `{{prop}}` before the text with that quote, or on its own line.',
     },
   },
 
   create(context) {
     const sourceCode = context.sourceCode ?? context.getSourceCode()
+
+    function isHiddenByEarlierQuote({ loc }) {
+      const line = sourceCode.lines[loc.start.line - 1]
+      return !Array.from(line.matchAll(LINE_ATTRIBUTES)).some(
+        (match) => match.index === loc.start.column,
+      )
+    }
 
     function isDesignSystemIcon(elementName) {
       let root = elementName
@@ -136,6 +149,10 @@ module.exports = {
             messageId: 'unreadableString',
             data: { prop, color: color.trim() },
           })
+          return
+        }
+        if (isHiddenByEarlierQuote(node)) {
+          context.report({ node, messageId: 'hiddenString', data: { prop } })
         }
       },
     }
