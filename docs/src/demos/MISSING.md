@@ -6,6 +6,8 @@ one. Vue is deprecated, so a tile missing only its Vue file stays React only.
 Remove a line when its file lands.
 
 - `Accordion/LazyBody` — React only.
+- `Button/AsChild` — React only.
+- `Button/Loading` — React only.
 - `Spinner/Label` — React only.
 - `StatusIcon/Animated` — React only.
 - `Textbox/Suffix` — React only.

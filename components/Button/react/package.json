@@ -26,6 +26,7 @@
     "build:types": "tsc --project ./tsconfig.build.json"
   },
   "dependencies": {
+    "@cypress-design/react-icon": "workspace:^3.9.0",
     "clsx": "*"
   },
   "peerDependencies": {

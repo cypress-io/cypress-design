@@ -75,6 +75,69 @@ export const CssVariantClassesTable = {
     'text-white bg-purple-500 border-purple-500 hocus:shadow-purple-400/40 focus:border-purple-400 focus-visible:border-purple-300 focus:ring-purple-300 disabled:hocus:shadow-none disabled:bg-gray-1000 disabled:text-gray-800 disabled:mix-blend-screen disabled:border-none',
 } as const
 
+/**
+ * The `disabled:` classes of each variant, keyed to `aria-disabled` instead.
+ * A disabled `asChild` child, such as a link, has no native `disabled`, so
+ * it uses these. A loading button keeps its variant's colors instead.
+ */
+export const CssAriaDisabledVariantClassesTable = {
+  link: 'aria-disabled:text-gray-500 aria-disabled:hocus:shadow-none aria-disabled:no-underline',
+  white: 'aria-disabled:hocus:shadow-none aria-disabled:text-gray-500',
+  disabled: '',
+  'disabled-dark-mode': '',
+  'outline-indigo':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-500 aria-disabled:border-gray-100',
+  'outline-purple':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-500 aria-disabled:border-gray-100',
+  'outline-teal-dark':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-500 aria-disabled:border-gray-100',
+  'outline-jade-light':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-500 aria-disabled:border-gray-100 aria-disabled:hocus:text-gray-500',
+  'outline-jade-dark':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-500 aria-disabled:border-gray-100',
+  'outline-red':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-500 aria-disabled:border-gray-100',
+  'outline-gray-dark':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-500 aria-disabled:border-gray-100',
+  'outline-light':
+    'aria-disabled:border-gray-100 aria-disabled:hocus:shadow-none aria-disabled:text-gray-500',
+  'outline-gray-light':
+    'aria-disabled:border-gray-100 aria-disabled:hocus:shadow-none aria-disabled:text-gray-300',
+  'outline-orange-dark':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-500 aria-disabled:border-gray-100',
+  'outline-orange-light':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-500 aria-disabled:border-gray-100',
+  'outline-disabled': '',
+  'indigo-light': 'aria-disabled:hocus:shadow-none',
+  'jade-light': 'aria-disabled:hocus:shadow-none',
+  'jade-dark': 'aria-disabled:hocus:shadow-none',
+  'indigo-dark': 'aria-disabled:hocus:shadow-none',
+  'teal-dark': 'aria-disabled:hocus:shadow-none',
+  'purple-dark': 'aria-disabled:hocus:shadow-none',
+  'red-dark': 'aria-disabled:hocus:shadow-none',
+  'gray-dark': 'aria-disabled:hocus:shadow-none',
+  'gray-darkest': 'aria-disabled:hocus:shadow-none',
+  'outline-red-dark-mode':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-700 aria-disabled:border-white/20',
+  'outline-jade-dark-mode':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-700 aria-disabled:border-white/20',
+  'outline-indigo-dark-mode':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-700 aria-disabled:border-white/20',
+  'outline-purple-dark-mode':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-700 aria-disabled:border-white/20',
+  'outline-dark':
+    'aria-disabled:hocus:shadow-none aria-disabled:text-gray-700 aria-disabled:hocus:border-white/20 aria-disabled:border-white/20',
+  'indigo-dark-mode':
+    'aria-disabled:hocus:shadow-none aria-disabled:bg-gray-1000 aria-disabled:text-gray-800 aria-disabled:mix-blend-screen aria-disabled:border-none',
+  'red-dark-mode':
+    'aria-disabled:hocus:shadow-none aria-disabled:bg-gray-1000 aria-disabled:text-gray-800 aria-disabled:mix-blend-screen aria-disabled:border-none',
+  'purple-dark-mode':
+    'aria-disabled:hocus:shadow-none aria-disabled:bg-gray-1000 aria-disabled:text-gray-800 aria-disabled:mix-blend-screen aria-disabled:border-none',
+} as const satisfies Record<keyof typeof CssVariantClassesTable, string>
+
+export const CssAriaDisabledStaticClasses =
+  'aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none'
+
 export const DefaultVariant: keyof typeof CssVariantClassesTable = 'indigo-dark'
 
 export const CssSizeClassesTable = {
@@ -113,6 +176,36 @@ export const DefaultSize: keyof typeof CssSizeClassesTable = '40'
 export type ButtonSizes = keyof typeof CssSizeClassesTable
 
 export type ButtonVariants = keyof typeof CssVariantClassesTable
+
+/**
+ * Classes for the loading state. The content turns transparent (and stays
+ * the accessible name) and the indicator is centered over the button, so the
+ * width never changes. The button keeps its variant's colors, so the
+ * indicator, drawn in the text color, has at least 3:1 contrast.
+ */
+export const CssLoadingClasses = {
+  root: 'relative',
+  // Hides the text (and a `link` variant's underline) and every child
+  // element but the indicator. When an `asChild` child wraps its content,
+  // the wrapper holding the indicator stays and its other children hide.
+  content:
+    '[-webkit-text-fill-color:transparent] decoration-transparent [&>:not([data-loading-indicator]):not(:has(>[data-loading-indicator]))]:opacity-0 [&>:has(>[data-loading-indicator])>:not([data-loading-indicator])]:opacity-0',
+  indicatorWrapper:
+    'pointer-events-none absolute inset-0 flex items-center justify-center',
+  indicator:
+    'animate-spin [&_.icon-light]:stroke-current [&_.icon-light]:opacity-25',
+} as const
+
+/**
+ * Size of the loading indicator
+ */
+export const CssLoadingIndicatorSizeClassesTable = {
+  '20': 'h-3 w-3',
+  '24': 'h-4 w-4',
+  '32': 'h-4 w-4',
+  '40': 'h-4 w-4',
+  '48': 'h-4 w-4',
+} as const satisfies Record<ButtonSizes, string>
 
 export interface ButtonProps {
   /**

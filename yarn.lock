@@ -1688,6 +1688,7 @@ __metadata:
   resolution: "@cypress-design/react-button@workspace:components/Button/react"
   dependencies:
     "@cypress-design/constants-button": "npm:*"
+    "@cypress-design/react-icon": "workspace:^3.9.0"
     "@cypress-design/rollup-plugin-tailwind-keep": "npm:*"
     clsx: "npm:*"
   peerDependencies:

@@ -10,5 +10,7 @@ export default [
   { name: 'OutlineVariants', title: 'Outline variants' },
   { name: 'DarkModeVariants', title: 'Dark mode variants' },
   { name: 'Disabled', title: 'Disabled' },
+  { name: 'Loading', title: 'Loading' },
   { name: 'AsLink', title: 'As a link' },
+  { name: 'AsChild', title: 'As a router link' },
 ]
