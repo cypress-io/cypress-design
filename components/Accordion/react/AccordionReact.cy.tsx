@@ -347,6 +347,28 @@ describe('Accordion', () => {
         })
     })
 
+    it('opens a lazy body to its full height the first time', () => {
+      pauseAnimations()
+      mount(
+        <Accordion title="hi" lazy>
+          <p style={{ height: 100 }}>Lazy body</p>
+        </Accordion>,
+      )
+
+      title().realClick()
+      cy.get('@animate')
+        .its('lastCall.args.0.height.1')
+        .then((endHeight) => {
+          finishAnimation()
+          cy.get('details')
+            .children('div')
+            .should(($content) => {
+              expect($content[0].offsetHeight).to.be.greaterThan(100)
+              expect(endHeight).to.equal(`${$content[0].offsetHeight}px`)
+            })
+        })
+    })
+
     it('toggles without animating where Element.animate is missing', () => {
       const onToggle = cy.stub().as('onToggle')
       cy.window().then((win) => {
