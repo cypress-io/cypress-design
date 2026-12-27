@@ -55,7 +55,8 @@ const items: React.ComponentProps<typeof Menu>['items'] = [
   {
     label: 'Specs',
     icon: (props) => <IconWindowCodeEditor {...props} />,
-    iconActive: (props) => <IconWindowCodeEditor {...props} />,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    iconActive: ({ animated, ...props }) => <IconWindowCodeEditor {...props} />,
     href: '#specs',
   },
   {
