@@ -400,6 +400,22 @@ describe('Suffix', () => {
     })
   })
 
+  it("passes clicks on the field to the input's onClick", () => {
+    const onInputClick = cy.stub().as('onInputClick')
+    mountWithSuffix({ onClick: onInputClick, labelLeft: 'Specs' })
+    cy.get('[data-cy=field] svg').click()
+    cy.get('@onInputClick').should('have.been.calledOnce')
+    cy.get('[data-cy=field] > div').click('right')
+    cy.get('@onInputClick').should('have.been.calledTwice')
+    cy.contains('label', 'Specs').click()
+    cy.get('@onInputClick').should('have.been.calledThrice')
+    cy.get('[data-cy=field] input').click()
+    cy.get('@onInputClick').its('callCount').should('equal', 4)
+    cy.contains('button', 'Clear').click()
+    cy.get('@onClear').should('have.been.calledOnce')
+    cy.get('@onInputClick').its('callCount').should('equal', 4)
+  })
+
   it('does not focus a disabled input, and disables suffix controls with it', () => {
     mountWithSuffix({ disabled: true })
     cy.get('[data-cy=field] > div').click('right')

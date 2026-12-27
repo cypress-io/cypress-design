@@ -20,6 +20,13 @@ type ReactTextboxProps = TextboxPropsJsx &
   // the handler's event typed as a ChangeEvent (so `event.target.value` works).
   Omit<React.HTMLProps<HTMLInputElement>, 'size' | 'onChange'>
 
+// A counter rather than `React.useId`: each copy of React counts its ids from
+// the same start, so two copies on one page (the Cypress app runs several)
+// can hand out the same id. The random prefix keeps two bundled copies of
+// this package from colliding.
+const idPrefix = `cy-textbox-${Math.random().toString(36).slice(2, 8)}`
+let textboxCount = 0
+
 export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
   (
     {
@@ -44,7 +51,7 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
     },
     ref,
   ) => {
-    const generatedId = React.useId()
+    const [generatedId] = React.useState(() => `${idPrefix}-${++textboxCount}`)
     const inputId = rest.id ?? generatedId
     const hasSuffix =
       suffix !== undefined &&
@@ -160,28 +167,43 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
 
     // The wrapper isn't a <label>: a suffix button inside one would join the
     // input's accessible name and share its click target. So the side labels
-    // point at the input with `htmlFor`, and presses on the rest of the field
-    // (padding, icons, plain suffix text) are forwarded to the input here.
-    const focusInputFromField = (event: React.MouseEvent<HTMLDivElement>) => {
+    // point at the input with `htmlFor`, and presses and clicks on the rest of
+    // the field (padding, icons, plain suffix text) are passed to the input
+    // here, as a <label> wrapper would.
+    const inputForFieldEvent = (event: React.MouseEvent<HTMLDivElement>) => {
       const field = event.currentTarget
       const input = field.querySelector<HTMLInputElement>(
         ':scope > div > input',
       )
-      if (!input || input.disabled || event.button !== 0) return
+      if (!input || input.disabled || event.button !== 0) return null
       // React bubbles events from portals (a suffix menu or popover) through
-      // this wrapper; leave presses outside the field's DOM to their owner.
-      if (!field.contains(event.target as Node)) return
+      // this wrapper; leave events outside the field's DOM to their owner.
+      if (!field.contains(event.target as Node)) return null
       const interactive = (event.target as Element).closest(
         'label, button, a[href], input, select, textarea, [tabindex], [contenteditable="true"]',
       )
-      if (interactive && field.contains(interactive)) return
+      if (interactive && field.contains(interactive)) return null
+      return input
+    }
+
+    const focusInputFromField = (event: React.MouseEvent<HTMLDivElement>) => {
+      const input = inputForFieldEvent(event)
+      if (!input) return
       // Keep focus from leaving the input when it already has it.
       event.preventDefault()
       input.focus()
     }
 
+    const clickInputFromField = (event: React.MouseEvent<HTMLDivElement>) => {
+      inputForFieldEvent(event)?.click()
+    }
+
     return (
-      <div className={wrapperClasses} onMouseDown={focusInputFromField}>
+      <div
+        className={wrapperClasses}
+        onMouseDown={focusInputFromField}
+        onClick={clickInputFromField}
+      >
         {labelLeft && renderLabel('left', labelLeft)}
         <div className={inputContainerClasses}>
           {renderIcon(IconLeft)}
