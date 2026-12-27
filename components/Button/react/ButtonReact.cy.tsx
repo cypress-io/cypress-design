@@ -445,6 +445,16 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       cy.get('@linkOnClick').should('not.have.been.called')
       cy.get('@rowOnClick').should('not.have.been.called')
       cy.location('hash').should('not.eq', '#navigated')
+      // Nor from its context menu, which could open it in a new tab
+      cy.get('a').then(($a) => {
+        const win = $a[0].ownerDocument.defaultView!
+        const menu = new win.MouseEvent('contextmenu', {
+          bubbles: true,
+          cancelable: true,
+        })
+        $a[0].dispatchEvent(menu)
+        expect(menu.defaultPrevented, 'context menu prevented').to.equal(true)
+      })
     })
 
     it('renders loading variants', () => {
@@ -705,16 +715,18 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
         cy.get(`@${state}ButtonOnClick`).should('not.have.been.called')
         cy.get(`@${state}OnPointerDown`).should('not.have.been.called')
         cy.get(`@${state}OnKeyDown`).should('not.have.been.called')
-        // A middle-click doesn't open the link in a new tab
+        // Neither a middle-click nor the context menu opens it in a new tab
         cy.findByTestId(state).then(($link) => {
           const win = $link[0].ownerDocument.defaultView!
-          const event = new win.MouseEvent('auxclick', {
-            bubbles: true,
-            cancelable: true,
-            button: 1,
-          })
-          $link[0].dispatchEvent(event)
-          expect(event.defaultPrevented).to.equal(true)
+          for (const type of ['auxclick', 'contextmenu']) {
+            const event = new win.MouseEvent(type, {
+              bubbles: true,
+              cancelable: true,
+              button: type === 'auxclick' ? 1 : 2,
+            })
+            $link[0].dispatchEvent(event)
+            expect(event.defaultPrevented, type).to.equal(true)
+          }
         })
       }
       // A loading native button stays focusable, like a plain loading Button
@@ -723,6 +735,16 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
         .and('have.attr', 'aria-disabled', 'true')
       cy.findByTestId('native').click()
       cy.get('@nativeOnClick').should('not.have.been.called')
+      // A button has no URL to open, so its context menu is left alone
+      cy.findByTestId('native').then(($button) => {
+        const win = $button[0].ownerDocument.defaultView!
+        const menu = new win.MouseEvent('contextmenu', {
+          bubbles: true,
+          cancelable: true,
+        })
+        $button[0].dispatchEvent(menu)
+        expect(menu.defaultPrevented).to.equal(false)
+      })
     })
   })
 

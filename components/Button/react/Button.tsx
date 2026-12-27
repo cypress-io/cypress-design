@@ -76,6 +76,15 @@ function blockActivation(props: Record<string, unknown>) {
   }
   blocked.onClick = preventClick
   blocked.onAuxClick = preventClick
+  // A link's context menu would still open its URL in a new tab or window.
+  // The link keeps its `href`, so it stays focusable.
+  const onContextMenu = props.onContextMenu as
+    | ((event: React.MouseEvent) => void)
+    | undefined
+  blocked.onContextMenu = (event: React.MouseEvent) => {
+    onContextMenu?.(event)
+    if (event.currentTarget.hasAttribute('href')) event.preventDefault()
+  }
   return blocked
 }
 
