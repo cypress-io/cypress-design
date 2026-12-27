@@ -180,7 +180,13 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
       // this wrapper; leave events outside the field's DOM to their owner.
       if (!field.contains(event.target as Node)) return null
       const interactive = (event.target as Element).closest(
-        'label, button, a[href], input, select, textarea, [tabindex], [contenteditable="true"]',
+        [
+          'label, button, a[href], input, select, textarea, summary',
+          '[tabindex], [contenteditable="true"]',
+          '[role="button"], [role="link"], [role="checkbox"], [role="switch"]',
+          '[role="radio"], [role="tab"], [role="menuitem"], [role="option"]',
+          '[role="combobox"], [role="slider"]',
+        ].join(', '),
       )
       if (interactive && field.contains(interactive)) return null
       return input
@@ -195,7 +201,14 @@ export const Textbox = React.forwardRef<HTMLInputElement, ReactTextboxProps>(
     }
 
     const clickInputFromField = (event: React.MouseEvent<HTMLDivElement>) => {
-      inputForFieldEvent(event)?.click()
+      const input = inputForFieldEvent(event)
+      if (!input) return
+      // A <label> around the whole field passes this click to the input
+      // itself; clicking it here too would click the input twice.
+      const field = event.currentTarget
+      if (Array.from(input.labels ?? []).some((label) => label.contains(field)))
+        return
+      input.click()
     }
 
     return (

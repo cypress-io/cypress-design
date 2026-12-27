@@ -416,6 +416,48 @@ describe('Suffix', () => {
     cy.get('@onInputClick').its('callCount').should('equal', 4)
   })
 
+  it('clicks the input once inside a label that wraps the whole field', () => {
+    const onInputClick = cy.stub().as('onInputClick')
+    mount(
+      <label data-cy="outer">
+        Search
+        <Textbox iconLeft={IconShapeLightningBolt} onClick={onInputClick} />
+      </label>,
+    )
+    cy.get('[data-cy=outer] svg').click()
+    cy.get('@onInputClick').should('have.been.calledOnce')
+    cy.get('input').should('have.focus')
+  })
+
+  it('leaves presses on custom suffix controls to them', () => {
+    const onInputClick = cy.stub().as('onInputClick')
+    const onToggle = cy.stub().as('onToggle')
+    mount(
+      <div className="w-96 p-4">
+        <Textbox
+          aria-label="Search specs"
+          onClick={onInputClick}
+          suffix={
+            <>
+              <span role="button" onClick={onToggle}>
+                Regex
+              </span>
+              <details>
+                <summary>Options</summary>
+              </details>
+            </>
+          }
+        />
+      </div>,
+    )
+    cy.contains('[role=button]', 'Regex').click()
+    cy.get('@onToggle').should('have.been.calledOnce')
+    cy.contains('summary', 'Options').click()
+    cy.get('details').should('have.attr', 'open')
+    cy.get('@onInputClick').should('not.have.been.called')
+    cy.get('input').should('not.have.focus')
+  })
+
   it('does not focus a disabled input, and disables suffix controls with it', () => {
     mountWithSuffix({ disabled: true })
     cy.get('[data-cy=field] > div').click('right')
@@ -599,5 +641,6 @@ describe('Suffix', () => {
         expect(disabled.icon).not.to.equal(plain.icon)
       })
     })
+    cy.percySnapshot('Textbox suffix - react')
   })
 })
