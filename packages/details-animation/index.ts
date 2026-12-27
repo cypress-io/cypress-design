@@ -38,6 +38,7 @@ export class DetailsAnimation {
   }
   isClosing: boolean
   isExpanding: boolean
+  private expandFrame = 0
   constructor(
     el: HTMLDetailsElement,
     content: HTMLElement,
@@ -78,7 +79,16 @@ export class DetailsAnimation {
     }
   }
 
+  /** Opens or closes without animating, and stops any animation under way. */
+  setOpen(open: boolean) {
+    window.cancelAnimationFrame(this.expandFrame)
+    this.animation?.cancel()
+    this.onAnimationFinish(open)
+  }
+
   shrink() {
+    // An opening that hasn't drawn its first frame would otherwise undo this
+    window.cancelAnimationFrame(this.expandFrame)
     // Set the element as "being closed"
     this.isClosing = true
 
@@ -114,7 +124,8 @@ export class DetailsAnimation {
     // Force the [open] attribute on the details element
     this.el.open = true
     // Wait for the next frame to call the expand function
-    window.requestAnimationFrame(() => this.expand())
+    window.cancelAnimationFrame(this.expandFrame)
+    this.expandFrame = window.requestAnimationFrame(() => this.expand())
   }
 
   expand() {
