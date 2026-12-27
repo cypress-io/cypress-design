@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
 import { CssClasses } from '@cypress-design/constants-accordion'
 import { DetailsAnimation } from '@cypress-design/details-animation'
@@ -88,79 +88,60 @@ const Accordion: React.FC<
   lazy = false,
   open,
   onClickSummary,
-  onToggle = () => {},
+  onToggle,
   summaryAttributes,
   ...rest
 }) => {
-  const [isOpen, setIsOpen] = useState(open)
+  // `<details>` gets this value for good: re-rendering `open` mid-click would
+  // fight DetailsAnimation, which owns the attribute after mount.
+  const [initialOpen] = useState(open)
   const [hasOpened, setHasOpened] = useState(Boolean(open))
-  if (isOpen && !hasOpened) {
+  if (open && !hasOpened) {
     setHasOpened(true)
   }
-  const details = React.useRef<HTMLDetailsElement>(null)
-  const summary = React.useRef<HTMLDivElement>(null)
-  const content = React.useRef<HTMLDivElement>(null)
+  const isOpen = useRef(Boolean(open))
+  const content = useRef<HTMLDivElement>(null)
+  const animation = useRef<DetailsAnimation | null>(null)
 
-  // Synchronize internal state with the `open` prop
   useEffect(() => {
-    setIsOpen(open)
+    // Not from a ref on `<details>`: React 19 passes a consumer's `ref` in
+    // `rest`, which would replace it.
+    const details = content.current?.parentElement as HTMLDetailsElement | null
+    if (!content.current || !details) return
+    // Each DetailsAnimation adds its own click listener, so a second one (from
+    // StrictMode running effects twice) would undo every toggle.
+    animation.current ??= new DetailsAnimation(details, content.current)
+    const detailsAnimation = animation.current
+
+    // Runs the callbacks and the animation in one listener. With two, React
+    // could apply a new `open` prop in between and the animation would undo it.
+    detailsAnimation.onClick = (event) => {
+      event.preventDefault()
+      // Read before `onClickSummary`, which may change the element itself.
+      const willOpen = detailsAnimation.isClosing || !details.open
+      if (onClickSummary?.(event as MouseEvent) === false) return
+
+      isOpen.current = willOpen
+      detailsAnimation.content.style.overflow = 'hidden'
+      if (willOpen) {
+        detailsAnimation.open()
+        setHasOpened(true)
+      } else {
+        detailsAnimation.shrink()
+      }
+      onToggle?.(willOpen)
+    }
+  }, [onClickSummary, onToggle])
+
+  // Follow the `open` prop when it changes after mount
+  useEffect(() => {
+    if (isOpen.current === Boolean(open)) return
+    isOpen.current = Boolean(open)
+    animation.current?.setOpen(isOpen.current)
   }, [open])
 
-  React.useEffect(() => {
-    if (details.current && content.current) {
-      new DetailsAnimation(details.current, content.current)
-    }
-  }, [])
-
-  useEffect(() => {
-    const summaryElement = summary?.current
-
-    if (summaryElement) {
-      const handleSummaryClick = (event: MouseEvent) => {
-        // Stop the native event
-        event.preventDefault()
-        event.stopPropagation()
-
-        let onClickRet: boolean | undefined = true
-        if (onClickSummary) {
-          onClickRet = onClickSummary(event)
-        }
-
-        // TODO: Clone the original event then check propagation.
-        // If the callback returns false, don't continue.
-        if (onClickRet === false) {
-          return
-        }
-
-        const newIsOpen = !isOpen
-        setIsOpen(newIsOpen)
-
-        onToggle(newIsOpen)
-      }
-
-      summaryElement.addEventListener('click', handleSummaryClick, {
-        capture: true,
-      })
-
-      return () => {
-        if (summaryElement) {
-          summaryElement.removeEventListener('click', handleSummaryClick, {
-            capture: true,
-          })
-        }
-      }
-    }
-
-    return
-  }, [isOpen, onClickSummary, onToggle])
-
   return (
-    <details
-      className={clsx(rest.className)}
-      ref={details}
-      open={isOpen}
-      {...rest}
-    >
+    <details className={clsx(rest.className)} open={initialOpen} {...rest}>
       <summary
         {...summaryAttributes}
         className={clsx(
@@ -168,7 +149,6 @@ const Accordion: React.FC<
           headingClassName ?? CssClasses.summaryColor,
           summaryAttributes?.className,
         )}
-        ref={summary}
       >
         <span className={CssClasses.summaryDiv}>
           {Boolean(iconEl) && <span className={CssClasses.icon}>{iconEl}</span>}

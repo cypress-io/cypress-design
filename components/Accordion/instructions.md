@@ -40,7 +40,7 @@ Other attributes go to the root `<details>` element in both frameworks. Use `sum
 />
 ```
 
-Handle header clicks with `onClickSummary`. In React, a header click doesn't reach an `onClick` on the root `<details>`.
+Handle header clicks with `onClickSummary`. In React, header clicks also bubble to the root `<details>` and the rest of the page, even when `onClickSummary` returns `false`.
 
 ## Events
 

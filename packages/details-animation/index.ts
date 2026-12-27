@@ -4,6 +4,11 @@ function getHiddenHeight(el: HTMLElement, width: number): number | null {
   }
 
   const clone = el.cloneNode(true) as HTMLElement
+  // A cloned checked radio or open exclusive <details> would join its group,
+  // unchecking the original or closing the clone
+  clone
+    .querySelectorAll('input[name], details[name]')
+    .forEach((input) => input.removeAttribute('name'))
 
   Object.assign(clone.style, {
     overflow: 'visible',
@@ -38,6 +43,7 @@ export class DetailsAnimation {
   }
   isClosing: boolean
   isExpanding: boolean
+  private expandFrame = 0
   constructor(
     el: HTMLDetailsElement,
     content: HTMLElement,
@@ -78,20 +84,41 @@ export class DetailsAnimation {
     }
   }
 
-  shrink() {
-    // Set the element as "being closed"
-    this.isClosing = true
+  /** Opens or closes without animating, and stops any animation under way. */
+  setOpen(open: boolean) {
+    this.stopAnimation()
+    this.onAnimationFinish(open)
+  }
 
+  /** Where the Web Animations API is missing, as in jsdom */
+  private get canAnimate() {
+    return typeof this.content.animate === 'function'
+  }
+
+  /**
+   * Stops a pending opening and any animation under way, without running the
+   * animation's handlers: they would land after the next animation started.
+   */
+  private stopAnimation() {
+    window.cancelAnimationFrame(this.expandFrame)
+    if (this.animation) {
+      this.animation.onfinish = this.animation.oncancel = null
+      this.animation.cancel()
+      this.animation = null
+    }
+    this.isClosing = this.isExpanding = false
+  }
+
+  shrink() {
+    if (!this.canAnimate) return this.setOpen(false)
     // Store the current height of the element
     const startHeight = `${this.content.offsetHeight}px`
     // Calculate the height of the summary
     const endHeight = `0`
 
-    // If there is already an animation running
-    if (this.animation) {
-      // Cancel the current animation
-      this.animation.cancel()
-    }
+    this.stopAnimation()
+    // Set the element as "being closed"
+    this.isClosing = true
 
     // Start a WAAPI animation
     this.animation = this.content.animate(
@@ -109,17 +136,18 @@ export class DetailsAnimation {
   }
 
   open() {
+    if (!this.canAnimate) return this.setOpen(true)
     // Apply a fixed height on the element
     this.content.style.height = `${this.content.offsetHeight}px`
+    // A closing left running would finish first and close the element
+    this.stopAnimation()
     // Force the [open] attribute on the details element
     this.el.open = true
     // Wait for the next frame to call the expand function
-    window.requestAnimationFrame(() => this.expand())
+    this.expandFrame = window.requestAnimationFrame(() => this.expand())
   }
 
   expand() {
-    // Set the element as "being expanding"
-    this.isExpanding = true
     // Get the current fixed height of the element
     const startHeight = `0`
     // Calculate the open height of the element (summary height + content height)
@@ -127,11 +155,9 @@ export class DetailsAnimation {
       getHiddenHeight(this.content, this.el.offsetWidth ?? 0) ?? 0
     }px`
 
-    // If there is already an animation running
-    if (this.animation) {
-      // Cancel the current animation
-      this.animation.cancel()
-    }
+    this.stopAnimation()
+    // Set the element as "being expanding"
+    this.isExpanding = true
 
     // Start a WAAPI animation
     this.animation = this.content.animate(

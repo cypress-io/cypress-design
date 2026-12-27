@@ -70,6 +70,382 @@ describe('Accordion', () => {
       .and('have.class', 'card')
   })
 
+  describe('header clicks', () => {
+    const title = () => cy.contains('summary span', 'hi')
+
+    // Holds each animation at its start, so an assertion can't race it.
+    function pauseAnimations() {
+      cy.window().then((win) => {
+        const animate = win.Element.prototype.animate
+        cy.stub(win.Element.prototype, 'animate')
+          .as('animate')
+          .callsFake(function (this: Element, ...args) {
+            const animation = animate.apply(
+              this,
+              args as Parameters<typeof animate>,
+            )
+            animation.pause()
+            return animation
+          })
+      })
+    }
+
+    const finishAnimation = () =>
+      cy
+        .get('@animate')
+        .its('lastCall.returnValue')
+        .then((animation) => (animation as unknown as Animation).finish())
+
+    it('animates the body open and closed', () => {
+      const onToggle = cy.stub().as('onToggle')
+      pauseAnimations()
+      mount(
+        <Accordion title="hi" onToggle={onToggle}>
+          Content
+        </Accordion>,
+      )
+
+      title().realClick()
+      cy.get('@animate').should('have.been.calledOnce')
+      cy.get('details').should('have.attr', 'open')
+      finishAnimation()
+
+      title().realClick()
+      cy.get('@animate').should('have.been.calledTwice')
+      cy.get('details').should('have.attr', 'open')
+      finishAnimation()
+      cy.get('details').should('not.have.attr', 'open')
+      cy.get('@onToggle').should('have.been.calledTwice')
+    })
+
+    it('reopens when clicked while closing', () => {
+      const onToggle = cy.stub().as('onToggle')
+      pauseAnimations()
+      mount(
+        <Accordion title="hi" open onToggle={onToggle}>
+          Content
+        </Accordion>,
+      )
+
+      title().realClick()
+      cy.get('@onToggle').should('have.been.calledOnceWith', false)
+      title().realClick()
+      cy.get('@onToggle').its('lastCall.args').should('deep.equal', [true])
+      cy.get('@animate').should('have.been.calledTwice')
+      finishAnimation()
+      cy.get('details').should('have.attr', 'open')
+    })
+
+    it('toggles once per click in StrictMode', () => {
+      const onToggle = cy.stub().as('onToggle')
+      mount(
+        <React.StrictMode>
+          <Accordion title="hi" onToggle={onToggle}>
+            Content
+          </Accordion>
+        </React.StrictMode>,
+      )
+
+      title().realClick()
+      cy.get('details').should('have.attr', 'open')
+      cy.get('@onToggle').should('have.been.calledOnceWith', true)
+      title().realClick()
+      cy.get('details').should('not.have.attr', 'open')
+      cy.get('@onToggle').should('have.been.calledTwice')
+    })
+
+    it('animates when the parent controls open through onToggle', () => {
+      function Controlled() {
+        const [open, setOpen] = React.useState(false)
+        return (
+          <Accordion title="hi" open={open} onToggle={setOpen}>
+            Content
+          </Accordion>
+        )
+      }
+      pauseAnimations()
+      mount(<Controlled />)
+
+      title().realClick()
+      cy.get('@animate').should('have.been.calledOnce')
+      cy.get('details').should('have.attr', 'open')
+      finishAnimation()
+      title().realClick()
+      cy.get('@animate').should('have.been.calledTwice')
+      finishAnimation()
+      cy.get('details').should('not.have.attr', 'open')
+    })
+
+    it('follows the open prop when it changes during an animation', () => {
+      function Controlled() {
+        const [open, setOpen] = React.useState(false)
+        return (
+          <>
+            <button data-cy="close" onClick={() => setOpen(false)}>
+              Close
+            </button>
+            <Accordion title="hi" open={open} onToggle={setOpen}>
+              Content
+            </Accordion>
+          </>
+        )
+      }
+      pauseAnimations()
+      mount(<Controlled />)
+
+      title().realClick()
+      cy.get('@animate').should('have.been.calledOnce')
+      cy.get('[data-cy=close]').click()
+      cy.get('details').should('not.have.attr', 'open')
+      cy.get('details > div').should(($body) => {
+        expect($body.get(0).style.height).to.equal('')
+      })
+      title().realClick()
+      cy.get('details').should('have.attr', 'open')
+    })
+
+    it('stays closed when the parent closes it before the first frame', () => {
+      const setOpen = cy.stub().as('setOpen')
+      function Controlled() {
+        const [open, set] = React.useState(false)
+        React.useEffect(() => {
+          if (open) set(false)
+        }, [open])
+        return (
+          <Accordion
+            title="hi"
+            open={open}
+            onToggle={(next) => {
+              setOpen(next)
+              set(next)
+            }}
+          >
+            Content
+          </Accordion>
+        )
+      }
+      mount(<Controlled />)
+
+      title().realClick()
+      cy.get('@setOpen').should('have.been.calledOnceWith', true)
+      cy.wait(300) // longer than an opening animation
+      cy.get('details').should('not.have.attr', 'open')
+    })
+
+    it('ends closed after two clicks in one frame', () => {
+      const onToggle = cy.stub().as('onToggle')
+      mount(
+        <Accordion title="hi" onToggle={onToggle}>
+          Content
+        </Accordion>,
+      )
+
+      cy.get('summary').then(($summary) => {
+        $summary.get(0).click()
+        $summary.get(0).click()
+      })
+      cy.get('@onToggle').its('lastCall.args').should('deep.equal', [false])
+      cy.wait(300) // longer than an opening animation
+      cy.get('details').should('not.have.attr', 'open')
+    })
+
+    it('stays open when a closing finishes as it is reopened', () => {
+      const onToggle = cy.stub().as('onToggle')
+      pauseAnimations()
+      mount(
+        <Accordion title="hi" open onToggle={onToggle}>
+          Content
+        </Accordion>,
+      )
+
+      title().realClick()
+      cy.get('@animate')
+        .its('lastCall.returnValue')
+        .then((closing) => {
+          cy.get('summary').then(($summary) => {
+            $summary.get(0).click()
+            ;(closing as unknown as Animation).finish()
+          })
+        })
+      cy.get('@animate').should('have.been.calledTwice')
+      cy.get('details').should('have.attr', 'open')
+      finishAnimation()
+      cy.get('details').should('have.attr', 'open')
+      cy.get('@onToggle')
+        .its('args')
+        .should('deep.equal', [[false], [true]])
+    })
+
+    it('ends closed after two more clicks while closing', () => {
+      const onToggle = cy.stub().as('onToggle')
+      pauseAnimations()
+      mount(
+        <Accordion title="hi" open onToggle={onToggle}>
+          Content
+        </Accordion>,
+      )
+
+      title().realClick()
+      cy.get('summary').then(($summary) => {
+        $summary.get(0).click()
+        $summary.get(0).click()
+      })
+      cy.get('@onToggle')
+        .its('args')
+        .should('deep.equal', [[false], [true], [false]])
+      finishAnimation()
+      cy.get('details').should('not.have.attr', 'open')
+    })
+
+    it('keeps a selected radio button selected when reopened', () => {
+      mount(
+        <Accordion title="hi" open>
+          <label>
+            <input type="radio" name="choice" value="a" defaultChecked /> A
+          </label>
+          <label>
+            <input type="radio" name="choice" value="b" /> B
+          </label>
+        </Accordion>,
+      )
+
+      title().realClick()
+      cy.get('details').should('not.have.attr', 'open')
+      title().realClick()
+      cy.wait(300) // longer than an opening animation
+      cy.get('input[value="a"]').should('be.checked')
+    })
+
+    it('opens to the full height of an open exclusive details inside it', () => {
+      pauseAnimations()
+      mount(
+        <Accordion title="hi" open>
+          <details name="inner" open>
+            <summary>Inner</summary>
+            <p style={{ height: 100 }}>Inner body</p>
+          </details>
+          <details name="inner">
+            <summary>Other</summary>
+          </details>
+        </Accordion>,
+      )
+
+      title().realClick()
+      finishAnimation()
+      title().realClick()
+      cy.get('@animate').should('have.been.calledTwice')
+      cy.get('@animate')
+        .its('lastCall.args.0.height.1')
+        .then((endHeight) => {
+          finishAnimation()
+          cy.get('details')
+            .first()
+            .children('div')
+            .should(($content) =>
+              expect(endHeight).to.equal(`${$content[0].offsetHeight}px`),
+            )
+        })
+    })
+
+    it('opens a lazy body to its full height the first time', () => {
+      pauseAnimations()
+      mount(
+        <Accordion title="hi" lazy>
+          <p style={{ height: 100 }}>Lazy body</p>
+        </Accordion>,
+      )
+
+      title().realClick()
+      cy.get('@animate')
+        .its('lastCall.args.0.height.1')
+        .then((endHeight) => {
+          finishAnimation()
+          cy.get('details')
+            .children('div')
+            .should(($content) => {
+              expect($content[0].offsetHeight).to.be.greaterThan(100)
+              expect(endHeight).to.equal(`${$content[0].offsetHeight}px`)
+            })
+        })
+    })
+
+    it('toggles without animating where Element.animate is missing', () => {
+      const onToggle = cy.stub().as('onToggle')
+      cy.window().then((win) => {
+        cy.stub(win.Element.prototype, 'animate').value(undefined)
+      })
+      mount(
+        <Accordion title="hi" onToggle={onToggle}>
+          Content
+        </Accordion>,
+      )
+
+      title().realClick()
+      cy.get('details').should('have.attr', 'open')
+      cy.wait(50) // past the frame an opening would wait for
+      title().realClick()
+      cy.get('details').should('not.have.attr', 'open')
+      cy.get('@onToggle')
+        .its('args')
+        .should('deep.equal', [[true], [false]])
+    })
+
+    it('opens when onClickSummary already opened the element', () => {
+      const onToggle = cy.stub().as('onToggle')
+      mount(
+        <Accordion
+          title="hi"
+          onToggle={onToggle}
+          onClickSummary={(event) => {
+            const summary = event.currentTarget as HTMLElement
+            summary.closest('details')!.open = true
+            return undefined
+          }}
+        >
+          Content
+        </Accordion>,
+      )
+
+      title().realClick()
+      cy.get('@onToggle').should('have.been.calledOnceWith', true)
+      cy.get('details').should('have.attr', 'open')
+    })
+
+    it('lets the click reach ancestor listeners, toggled or not', () => {
+      const onDetailsClick = cy.stub().as('onDetailsClick')
+      const onDocumentClick = cy.stub().as('onDocumentClick')
+      cy.document().then((doc) =>
+        doc.addEventListener('click', onDocumentClick, { once: true }),
+      )
+      mount(
+        <Accordion
+          title="hi"
+          onClickSummary={() => false}
+          onClick={onDetailsClick}
+        >
+          Content
+        </Accordion>,
+      )
+
+      title().realClick()
+      cy.get('@onDetailsClick').should('have.been.calledOnce')
+      cy.get('@onDocumentClick').should('have.been.calledOnce')
+      cy.get('details').should('not.have.attr', 'open')
+    })
+
+    it('uses the latest callbacks', () => {
+      const first = cy.stub().as('first')
+      const second = cy.stub().as('second')
+      mount(<Accordion title="hi" onToggle={first} />).then(({ rerender }) =>
+        rerender(<Accordion title="hi" onToggle={second} />),
+      )
+
+      title().realClick()
+      cy.get('@second').should('have.been.calledOnceWith', true)
+      cy.get('@first').should('not.have.been.called')
+    })
+  })
+
   describe('lazy', () => {
     it('renders the body only after the first open and keeps it mounted', () => {
       const onToggle = cy.stub().as('onToggle')
