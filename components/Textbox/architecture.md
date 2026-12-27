@@ -27,7 +27,9 @@ components/Textbox/
 ## Wrapper and click-to-focus
 
 - **Vue** — the outermost element is a `<label>`. That gives click-to-focus on the whole control without JavaScript and makes `labelLeft` / `labelRight` text part of the input's accessible name.
-- **React** — the outermost element is a `<div>`, because a `suffix` button inside a `<label>` would join the input's name and share its click target. Both jobs are reimplemented: `labelLeft` / `labelRight` are `<label htmlFor>` elements pointing at the input's `id` (the caller's `id`, or a generated `cy-textbox-…` id; not `useId()`, which repeats across copies of React on one page), and the wrapper's `onMouseDown` focuses the input, and its `onClick` clicks it, unless the event started on a label, on an interactive element, or outside the field's DOM (a portal the suffix renders).
+- **React** — the outermost element is a `<div>`, because a `suffix` button inside a `<label>` would join the input's name and share its click target. Both jobs are reimplemented:
+  - `labelLeft` / `labelRight` are `<label htmlFor>` elements pointing at the input's `id`: the caller's `id`, or a generated `cy-textbox-…` one. It isn't `useId()`, which repeats across copies of React on one page. The generated id differs between a server render and the browser, so a server-rendered Textbox with a side label needs its own `id` to avoid a hydration mismatch.
+  - The wrapper's `onMouseDown` focuses the input, and its `onClick` clicks it, unless the event started on a label, on an interactive element, or outside the field's DOM (a portal the suffix renders).
 
 ## Suffix slot (React)
 
