@@ -43,13 +43,23 @@ function setsNoColor(node) {
   )
 }
 
+function getImportSource(declaration) {
+  if (declaration.type === 'ImportDeclaration') {
+    return declaration.source.value
+  }
+  // TypeScript's `import Icons = require('...')`. `import Icon = Icons.Icon`
+  // has the same node type but no module of its own.
+  return declaration.moduleReference?.expression?.value
+}
+
 function isIconImport(variable) {
-  return variable.defs.some(
-    (def) =>
-      def.type === 'ImportBinding' &&
-      (def.parent.source.value === ICON_PACKAGE ||
-        def.parent.source.value.startsWith(`${ICON_PACKAGE}/`)),
-  )
+  return variable.defs.some((def) => {
+    if (def.type !== 'ImportBinding') {
+      return false
+    }
+    const source = getImportSource(def.parent ?? def.node)
+    return source === ICON_PACKAGE || !!source?.startsWith(`${ICON_PACKAGE}/`)
+  })
 }
 
 /** @type {import('eslint').Rule.RuleModule} */

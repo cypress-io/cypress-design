@@ -194,9 +194,16 @@ new RuleTester({
     ...valid,
     icon("<IconObjectBook strokeColor={'indigo-500' as const} />"),
     icon("<IconObjectBook strokeColor={'indigo-500' satisfies Color} />"),
+    "import * as Lib from './lib'\nimport Chart = Lib.Chart\nconst el = <Chart strokeColor={color} />",
+    "import Charts = require('./charts')\nconst el = <Charts.Bar strokeColor={color} />",
   ],
   invalid: [
     ...invalid,
+    {
+      name: 'import equals require',
+      code: "import Icons = require('@cypress-design/react-icon')\nconst el = <Icons.IconObjectBook strokeColor={color} />",
+      errors: [dynamicColor('strokeColor', 'Icons.IconObjectBook')],
+    },
     {
       name: 'cast variable',
       code: icon('<IconObjectBook strokeColor={color as WindiColor} />'),
