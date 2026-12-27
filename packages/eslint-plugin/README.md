@@ -20,7 +20,7 @@ yarn add --dev eslint @cypress-design/eslint-plugin
 
 ### Recommended config
 
-The `recommended` config turns on every rule that works without options (today that's `no-windicss`):
+The `recommended` config turns on `no-windicss`:
 
 ```js
 // eslint.config.js
@@ -47,6 +47,8 @@ export default [
 ]
 ```
 
+If your project renders icons from `@cypress-design/react-icon`, also turn on [`static-icon-color`](docs/rules/static-icon-color.md#enabling-the-rule). It isn't in `recommended`, because it can report icons that render correctly today.
+
 To lint TypeScript or Vue files, set up `@typescript-eslint/parser` or `vue-eslint-parser` the way you normally would. The plugin doesn't configure a parser.
 
 ### Configure rules yourself
@@ -62,6 +64,7 @@ export default [
     plugins: { '@cypress-design': cypressDesign },
     rules: {
       '@cypress-design/no-windicss': 'error',
+      '@cypress-design/static-icon-color': 'error',
     },
   },
 ]
@@ -82,5 +85,6 @@ The `deprecate-imports` and `deprecate-imports-again` rules are deprecated and w
 | [deprecate-imports](docs/rules/deprecate-imports.md)             | list the imports you want to warn on and the docs to fix it           |     | ❌  |
 | [deprecate-imports-again](docs/rules/deprecate-imports-again.md) | list the imports you want to warn on and the docs to fix it           |     | ❌  |
 | [no-windicss](docs/rules/no-windicss.md)                         | Disallow new WindiCSS imports and references to the `WindiColor` type | ✅  |     |
+| [static-icon-color](docs/rules/static-icon-color.md)             | Require icon colors to be plain strings that Tailwind can find        |     |     |
 
 <!-- end auto-generated rules list -->
