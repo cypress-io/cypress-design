@@ -38,8 +38,11 @@ type ReactButtonProps = ButtonPropsJsx &
 
 const POSITION_CLASS = /(^|\s)(relative|absolute|fixed|sticky)(\s|$)/
 
+// A natively disabled button gets no click at all, so a blocked one stops it
+// from reaching a clickable row or card around it, too
 function preventClick(event: React.MouseEvent) {
   event.preventDefault()
+  event.stopPropagation()
 }
 
 // Handlers that activate a button. Libraries such as Radix triggers and
@@ -265,20 +268,27 @@ export const Button = React.forwardRef<
           ? (...args: unknown[]) => clsx(classes, childClassName(...args))
           : clsx(classes, childClassName),
       ref: mergedRef,
-      children:
-        typeof content === 'function' ? (
-          (...args: unknown[]) => (
-            <>
-              {content(...args)}
-              {indicator}
-            </>
-          )
-        ) : (
-          <>
-            {content as React.ReactNode}
-            {indicator}
-          </>
-        ),
+      // The child's own children are left alone unless the Button takes
+      // `loading`, so a child that expects a string or a single element
+      // still gets one
+      ...('loading' in props
+        ? {
+            children:
+              typeof content === 'function' ? (
+                (...args: unknown[]) => (
+                  <>
+                    {content(...args)}
+                    {indicator}
+                  </>
+                )
+              ) : (
+                <>
+                  {content as React.ReactNode}
+                  {indicator}
+                </>
+              ),
+          }
+        : {}),
     })
   }
 

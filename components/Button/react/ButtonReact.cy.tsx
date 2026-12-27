@@ -430,12 +430,20 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
 
     it('blocks a loading link from navigating or calling onClick', () => {
       mount(
-        <Button href="#navigated" loading onClick={cy.stub().as('linkOnClick')}>
-          Export
-        </Button>,
+        // A clickable row around it doesn't get the click either
+        <div onClick={cy.stub().as('rowOnClick')}>
+          <Button
+            href="#navigated"
+            loading
+            onClick={cy.stub().as('linkOnClick')}
+          >
+            Export
+          </Button>
+        </div>,
       )
       cy.get('a').should('have.attr', 'aria-busy', 'true').click()
       cy.get('@linkOnClick').should('not.have.been.called')
+      cy.get('@rowOnClick').should('not.have.been.called')
       cy.location('hash').should('not.eq', '#navigated')
     })
 
@@ -522,6 +530,48 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
         .should('have.class', 'font-bold')
         .and('have.class', 'border-indigo-500')
         .and('have.text', 'Runs (active)')
+    })
+
+    it('leaves the child its own children unless it takes loading', () => {
+      // A child that needs a string, which a wrapping fragment would break
+      function Upper({ children }: { children: string }) {
+        return <a href="#">{children.toUpperCase()}</a>
+      }
+      mount(
+        <Button asChild>
+          <Upper>runs</Upper>
+        </Button>,
+      )
+      cy.get('a').should('have.text', 'RUNS')
+    })
+
+    it('shows the indicator when the child wraps its content', () => {
+      function WrappingLink({
+        children,
+        ...rest
+      }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+        return (
+          <a {...rest}>
+            <span data-cy="wrapper">{children}</span>
+          </a>
+        )
+      }
+      mount(
+        <Button asChild variant="link" loading>
+          <WrappingLink href="#">
+            <IconActionPower className="mr-2" />
+            Runs
+          </WrappingLink>
+        </Button>,
+      )
+      cy.findByTestId('wrapper').should('have.css', 'opacity', '1')
+      cy.get('a').should(
+        'have.css',
+        'text-decoration-color',
+        'rgba(0, 0, 0, 0)',
+      )
+      cy.get('a svg').first().should('have.css', 'opacity', '0')
+      cy.get('a svg').last().should('be.visible')
     })
 
     it('gives a router link the button classes, refs, focus and click handling', () => {

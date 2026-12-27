@@ -185,8 +185,11 @@ export type ButtonVariants = keyof typeof CssVariantClassesTable
  */
 export const CssLoadingClasses = {
   root: 'relative',
+  // Hides the text (and a `link` variant's underline) and every child
+  // element but the indicator. When an `asChild` child wraps its content,
+  // the wrapper holding the indicator stays and its other children hide.
   content:
-    '[-webkit-text-fill-color:transparent] [&>:not([data-loading-indicator])]:opacity-0',
+    '[-webkit-text-fill-color:transparent] decoration-transparent [&>:not([data-loading-indicator]):not(:has(>[data-loading-indicator]))]:opacity-0 [&>:has(>[data-loading-indicator])>:not([data-loading-indicator])]:opacity-0',
   indicatorWrapper:
     'pointer-events-none absolute inset-0 flex items-center justify-center',
   indicator:
