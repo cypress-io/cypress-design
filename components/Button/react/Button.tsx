@@ -267,7 +267,9 @@ export const Button = React.forwardRef<
         typeof childClassName === 'function'
           ? (...args: unknown[]) => clsx(classes, childClassName(...args))
           : clsx(classes, childClassName),
-      ref: mergedRef,
+      // Only when there's a ref to pass on: React warns when a plain function
+      // component child is given one
+      ...(ref || childRef ? { ref: mergedRef } : {}),
       // The child's own children are left alone unless the Button takes
       // `loading`, so a child that expects a string or a single element
       // still gets one
