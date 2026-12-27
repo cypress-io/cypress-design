@@ -280,6 +280,20 @@ describe('<Button />', { viewportHeight: 600, viewportWidth: 1000 }, () => {
       cy.get('@onPointerDown').should('not.have.been.called')
       cy.get('@onKeyDown').should('not.have.been.called')
       cy.get('@onFocus').should('have.been.called')
+      // Other keys still reach the handler, for arrow key navigation
+      cy.realPress('ArrowRight')
+      cy.get('@onKeyDown').should('have.been.calledOnce')
+    })
+
+    it('keeps a disabled variant natively disabled', () => {
+      mount(
+        <Button variant="disabled" loading>
+          Save
+        </Button>,
+      )
+      cy.get('button')
+        .should('be.disabled')
+        .and('have.attr', 'aria-busy', 'true')
     })
 
     it('keeps keyboard focus when a press starts loading', () => {

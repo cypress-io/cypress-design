@@ -44,17 +44,32 @@ function preventClick(event: React.MouseEvent) {
 
 // Handlers that activate a button. Libraries such as Radix triggers and
 // react-aria's usePress open on pointerdown or keydown, not click, so a
-// blocked button without a native `disabled` drops all of them. Focus and
-// hover handlers stay, so tooltips keep working.
+// blocked button without a native `disabled` drops these. Focus and hover
+// handlers stay, so tooltips keep working.
 const ACTIVATION_HANDLER =
-  /^on(Click|AuxClick|DoubleClick|MouseDown|MouseUp|PointerDown|PointerUp|TouchStart|TouchEnd|KeyDown|KeyUp|KeyPress)(Capture)?$/
+  /^on(Click|AuxClick|DoubleClick|MouseDown|MouseUp|PointerDown|PointerUp|TouchStart|TouchEnd)(Capture)?$/
+// Key handlers still run, except for the keys that press a button, so arrow
+// key navigation and Escape keep working on a focused loading button
+const KEY_HANDLER = /^onKey(Down|Up|Press)(Capture)?$/
+const ACTIVATION_KEYS = new Set(['Enter', ' '])
+
+function skipActivationKeys(handler: (event: React.KeyboardEvent) => void) {
+  return (event: React.KeyboardEvent) => {
+    if (!ACTIVATION_KEYS.has(event.key)) handler(event)
+  }
+}
 
 // Set to `undefined`, not left out: `cloneElement` keeps a child's own props
 // unless they're overridden
 function blockActivation(props: Record<string, unknown>) {
   const blocked: Record<string, unknown> = {}
   for (const key of Object.keys(props)) {
-    blocked[key] = ACTIVATION_HANDLER.test(key) ? undefined : props[key]
+    const value = props[key]
+    blocked[key] = ACTIVATION_HANDLER.test(key)
+      ? undefined
+      : KEY_HANDLER.test(key) && typeof value === 'function'
+        ? skipActivationKeys(value as (event: React.KeyboardEvent) => void)
+        : value
   }
   blocked.onClick = preventClick
   blocked.onAuxClick = preventClick
@@ -130,15 +145,17 @@ export const Button = React.forwardRef<
   // If using disabled variant, use it. Otherwise, keep original variant
   const finalVariant = useDisabledVariant ? 'disabled' : variant
 
-  const finalDisabled =
-    blocked ||
+  const variantDisabled =
     variant === 'disabled' ||
     variant === 'outline-disabled' ||
     variant === 'disabled-dark-mode'
+  const finalDisabled = blocked || variantDisabled
   // Everything but `loading` disables natively. A loading button stays
   // focusable (a native `disabled` would drop keyboard focus to <body>), so it
   // is disabled with `aria-disabled` and blocked clicks instead.
-  const loadingOnly = !!loading && !disabled
+  // Only a button that would otherwise be enabled stays focusable while
+  // loading; a disabled one, by prop or by variant, stays natively disabled
+  const loadingOnly = !!loading && !disabled && !variantDisabled
   const nativeDisabled = finalDisabled && !loadingOnly
 
   const child =
