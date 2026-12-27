@@ -1609,6 +1609,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@cypress-design/eslint-plugin@workspace:packages/eslint-plugin"
   dependencies:
+    "@cypress-design/css": "npm:*"
     "@typescript-eslint/parser": "npm:^8.72.0"
     eslint: "npm:^9.4.0"
     eslint-doc-generator: "npm:^1.7.1"
