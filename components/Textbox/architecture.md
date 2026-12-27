@@ -1,6 +1,6 @@
 ---
 name: components/Textbox/architecture
-description: "How Textbox is built — file layout, the <label> wrapper, CSS-only state handling, focus and hover propagation, icon rendering, divider coupling, and extension points. Fetch alongside instructions.md when changing Textbox's implementation; skip when only using it."
+description: "How Textbox is built — file layout, the wrapper and click-to-focus, the React suffix slot, CSS-only state handling, focus and hover propagation, icon rendering, divider coupling, and extension points. Fetch alongside instructions.md when changing Textbox's implementation; skip when only using it."
 ---
 
 # Textbox — architecture
@@ -24,13 +24,20 @@ components/Textbox/
 └── vue/{Textbox.vue,ReadMe.md}   # framework ReadMes: install, usage, docs-site examples
 ```
 
-## Wrapper is a `<label>`
+## Wrapper and click-to-focus
 
-The outermost element is a `<label>`, not a `<div>`. This gives click-to-focus behavior on the entire control — including the labels, icons, and divider — without any JavaScript. It also makes the input's implicit label, so `labelLeft` / `labelRight` text feeds the input's accessible name. Do not replace the wrapper with a `<div>` without reimplementing both.
+- **Vue** — the outermost element is a `<label>`. That gives click-to-focus on the whole control without JavaScript and makes `labelLeft` / `labelRight` text part of the input's accessible name.
+- **React** — the outermost element is a `<div>`, because a `suffix` button inside a `<label>` would join the input's name and share its click target. Both jobs are reimplemented:
+  - `labelLeft` / `labelRight` are `<label htmlFor>` elements pointing at the input's `id`: the caller's `id`, or a generated `cy-textbox-…` one. It isn't `useId()`, which repeats across copies of React on one page. The generated id differs between a server render and the browser, so a server-rendered Textbox with a side label needs its own `id` to avoid a hydration mismatch.
+  - The wrapper's `onMouseDown` focuses the input, and its `onClick` clicks it, unless the event started on a label, on an interactive element, or outside the field's DOM (a portal the suffix renders).
+
+## Suffix slot (React)
+
+`suffix` renders in a `<fieldset data-textbox-suffix disabled={disabled}>` after `iconRight`, inside the input container, so the field's height and padding don't change. The disabled fieldset disables the suffix's buttons and form controls along with the input. The state selectors skip inputs under `[data-textbox-suffix]` (see below), so keep that attribute if you restructure the slot.
 
 ## State handling is CSS-only
 
-State is driven by CSS pseudo-classes on the wrapper, not by a JS state prop or a discrete state key in constants. The variant class lookup is always `${theme}-${variant}-default`; the class string for that key includes modifiers like `hover:`, `focus-within:`, `has-[:disabled]:`, and `has-[:placeholder-shown]:` that the browser applies automatically.
+State is driven by CSS pseudo-classes on the wrapper, not by a JS state prop or a discrete state key in constants. The variant class lookup is always `${theme}-${variant}-default`; the class string for that key includes modifiers like `hover:`, `focus-within:`, `has-[input:disabled:not([data-textbox-suffix]_input)]:`, and the matching `:placeholder-shown` selector, that the browser applies automatically. The `:not(…)` keeps a disabled or empty control in the React suffix from restyling the field.
 
 Consequences:
 
@@ -75,22 +82,23 @@ The render condition is `divider && iconLeft`. For a right-side divider or one w
 
 ## Component structure
 
-Simplified render tree (React; Vue mirrors this):
+Simplified render tree (React; Vue uses a `<label>` wrapper with `<span>` side labels and has no suffix):
 
 ```text
-<label>  (wrapper; carries the hover / focus-within / has-[...] state classes)
-  {labelLeft && <span>…</span>}
+<div onMouseDown>  (wrapper; carries the hover / focus-within / has-[...] state classes)
+  {labelLeft && <label htmlFor>…</label>}
   <div>  (inputContainer; padding + horizontal flex)
     {iconLeft && <IconLeft />}
     {divider && iconLeft && <div />}
     <input />
     {iconRight && <IconRight />}
+    {suffix && <fieldset data-textbox-suffix>…</fieldset>}
   </div>
-  {labelRight && <span>…</span>}
-</label>
+  {labelRight && <label htmlFor>…</label>}
+</div>
 ```
 
-The `<label>` and input container are the only structural elements that always render. Labels, icons, and the divider are strictly opt-in.
+The wrapper and input container are the only structural elements that always render. Labels, icons, the divider, and the suffix are strictly opt-in.
 
 ## Forwarding and extension points
 

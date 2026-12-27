@@ -8,5 +8,6 @@ export default [
   { name: 'Sizes', title: 'Sizes' },
   { name: 'Rounded', title: 'Rounded' },
   { name: 'IconsLabelsDivider', title: 'Icons, labels, and divider' },
+  { name: 'Suffix', title: 'Suffix' },
   { name: 'DarkTheme', title: 'Dark theme' },
 ]

@@ -495,6 +495,12 @@ Whether to show a divider between iconLeft and input
 
 Label text or element on the right side
 
+### suffix
+
+<p><b>type</b> <code class="bg-gray-50 py-[2px] px-[4px] rounded">ReactNode</code></p>
+
+Interactive content after the input, inside the field border, such as a clear button or a match count. Buttons in it keep their own clicks and Tab stops; see the Suffix example on the docs site.
+
 ## Ref Forwarding
 
 The Textbox component supports ref forwarding, allowing you to access the underlying input element directly:
