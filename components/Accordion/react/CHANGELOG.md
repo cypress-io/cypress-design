@@ -1,5 +1,16 @@
 # @cypress-design/react-accordion
 
+## 1.6.2
+
+### Patch Changes
+
+- [#877](https://github.com/cypress-io/cypress-design/pull/877) [`0df2fe4`](https://github.com/cypress-io/cypress-design/commit/0df2fe4a305a6c910b1dc082af862cbee0025051) Thanks [@jennifer-shehane](https://github.com/jennifer-shehane)! - Clicking a React Accordion's header now animates it open and closed. Its click handler used to stop the click before the animation could see it, so the body snapped open and shut. Changing the `open` prop still switches without animating.
+
+  Header clicks now bubble like any other click, so analytics, click-outside handlers, and an `onClick` on the Accordion all see them. If you worked around the missing animation with your own `DetailsAnimation` or toggle, in `onClickSummary` or another click listener, remove it so a click doesn't toggle twice.
+
+- Updated dependencies [[`0df2fe4`](https://github.com/cypress-io/cypress-design/commit/0df2fe4a305a6c910b1dc082af862cbee0025051)]:
+  - @cypress-design/details-animation@1.1.0
+
 ## 1.6.1
 
 ### Patch Changes
