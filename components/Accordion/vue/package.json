@@ -27,7 +27,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@cypress-design/details-animation": "workspace:^1.0.0",
+    "@cypress-design/details-animation": "workspace:^1.1.0",
     "@cypress-design/vue-icon": "workspace:^3.6.2"
   },
   "devDependencies": {
